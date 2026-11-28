@@ -15,19 +15,17 @@ import type { PacienteDto } from '../../domain/pacientes/types'
  * y editar sus alertas médicas. El alta de entradas vive en useRegistrarEntrada.
  */
 export function useHistoriaClinica(pacienteId: number) {
+  const idValido = Number.isInteger(pacienteId) && pacienteId > 0
   const [paciente, setPaciente] = useState<PacienteDto | null>(null)
   const [historia, setHistoria] = useState<HistoriaClinicaDto | null>(null)
   const [entradas, setEntradas] = useState<EntradaHistoriaClinicaDto[]>([])
   const [odontologos, setOdontologos] = useState<Map<number, string>>(new Map())
-  const [cargando, setCargando] = useState(true)
+  const [cargando, setCargando] = useState(idValido)
   const [guardandoAlertas, setGuardandoAlertas] = useState(false)
   const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
-      setCargando(false)
-      return
-    }
+    if (!idValido) return
     let cancelado = false
 
     async function cargar() {
@@ -60,7 +58,7 @@ export function useHistoriaClinica(pacienteId: number) {
     return () => {
       cancelado = true
     }
-  }, [pacienteId, recarga])
+  }, [pacienteId, idValido, recarga])
 
   const forzarRecarga = useCallback(() => setRecarga((n) => n + 1), [])
 
