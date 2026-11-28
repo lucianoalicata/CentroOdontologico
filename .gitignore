@@ -374,3 +374,5 @@ frontend/dist/
 frontend/.vs/
 # Archivos adjuntos de la historia clinica (almacenamiento local de desarrollo)
 Clinica.Api/App_Data/
+repomix-output.xml
+repomix-output.xml

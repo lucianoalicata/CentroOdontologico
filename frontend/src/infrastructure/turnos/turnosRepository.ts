@@ -1,8 +1,10 @@
 import { apiClient } from '../http/apiClient'
 import type {
+  AgendaDiaDto,
   CrearEntreTurnoDto,
   CrearTurnoProgramadoDto,
   FranjaLibreDto,
+  TurnoItemDto,
 } from '../../domain/turnos/types'
 
 /**
@@ -26,5 +28,28 @@ export const turnosRepository = {
 
   async crearEntreTurno(dto: CrearEntreTurnoDto): Promise<void> {
     await apiClient.post('/api/turnos/entre-turnos', dto)
+  },
+
+  async obtenerAgenda(
+    odontologoId: number,
+    fecha: string,
+    incluirCancelados = false,
+  ): Promise<AgendaDiaDto> {
+    const { data } = await apiClient.get<AgendaDiaDto>('/api/turnos/agenda', {
+      params: { odontologoId, fecha, incluirCancelados },
+    })
+    return data
+  },
+
+  async cancelarTurno(turnoId: number, motivo: string): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/cancelar`, {
+      motivo,
+    })
+    return data
+  },
+
+  async marcarAusente(turnoId: number): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/ausente`)
+    return data
   },
 }

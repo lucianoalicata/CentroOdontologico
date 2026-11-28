@@ -1,5 +1,15 @@
 // Tipos puros de dominio para el módulo de Turnos.
 
+export type TipoTurno = 'Programado' | 'EntreTurno'
+
+export type EstadoTurno =
+  | 'Pendiente'
+  | 'Programado'
+  | 'EnAtencion'
+  | 'Atendido'
+  | 'Ausente'
+  | 'Cancelado'
+
 export interface FranjaLibreDto {
   horaInicio: string // "HH:mm"
   horaFin: string    // "HH:mm"
@@ -16,9 +26,40 @@ export interface CrearTurnoProgramadoDto {
 export interface CrearEntreTurnoDto {
   odontologoId: number
   fecha: string      // "YYYY-MM-DD"
-  horaInicio: string // "HH:mm"
-  nombre: string
-  telefono: string
+  horaInicio?: string | null // "HH:mm" (opcional)
+  nombre?: string | null
+  telefono?: string | null
   dni?: string | null
   motivo?: string | null
+  pacienteId?: number | null
+}
+
+export interface TurnoItemDto {
+  id: number
+  tipo: TipoTurno
+  estado: EstadoTurno
+  odontologoId: number
+  pacienteId: number | null
+  fecha: string // "YYYY-MM-DD"
+  horaInicio: string | null // "HH:mm"
+  horaFin: string | null    // "HH:mm"
+  ordenEntreTurno: number | null
+  pacienteWalkInNombre: string | null
+  pacienteWalkInTelefono: string | null
+  pacienteWalkInDni: string | null
+  motivo: string | null
+  origen?: string | null
+  motivoCancelacion: string | null
+}
+
+export interface TurnoAgendaItemDto {
+  turno: TurnoItemDto
+  nombrePaciente: string
+  tieneFicha: boolean
+}
+
+export interface AgendaDiaDto {
+  odontologoId: number
+  fecha: string // "YYYY-MM-DD"
+  turnos: TurnoAgendaItemDto[]
 }
