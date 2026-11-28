@@ -1,5 +1,5 @@
 // Tipos puros de dominio para la historia clínica del paciente.
-// Reflejan los DTOs de la API (S1-30 / S1-33). Las fechas llegan en UTC.
+// Reflejan los DTOs de la API (HistoriaClinicaDtos.cs). Las fechas llegan en UTC.
 
 export interface PrestacionRealizadaDto {
   id: number
@@ -7,18 +7,20 @@ export interface PrestacionRealizadaDto {
   titulo: string
   precioUnitario: number
   cantidad: number
+  subtotal: number
   piezaDental: number | null
   mesesGarantia: number | null
-  subtotal: number
 }
 
 export interface EntradaHistoriaClinicaDto {
   id: number
+  historiaClinicaId: number
   odontologoId: number
-  odontologoNombre: string
-  fechaCreacion: string // ISO UTC
   comentario: string | null
   corrigeEntradaId: number | null
+  /** Otra entrada posterior la corrige. */
+  fueCorregida: boolean
+  fechaCreacion: string // ISO UTC
   prestaciones: PrestacionRealizadaDto[]
 }
 
@@ -26,21 +28,20 @@ export interface HistoriaClinicaDto {
   id: number
   pacienteId: number
   alertasMedicas: string | null
-  /** Ordenadas de la más reciente a la más antigua. */
-  entradas: EntradaHistoriaClinicaDto[]
 }
 
-export interface PrestacionARegistrarDto {
+export interface RegistrarPrestacionDto {
   prestacionId: number
   cantidad: number
   piezaDental: number | null
   mesesGarantia: number | null
 }
 
+/** El paciente viaja en la ruta; la API ignora el pacienteId del cuerpo. */
 export interface RegistrarEntradaDto {
   comentario: string | null
-  prestaciones: PrestacionARegistrarDto[]
   corrigeEntradaId: number | null
+  prestaciones: RegistrarPrestacionDto[]
 }
 
 export interface ActualizarAlertasDto {

@@ -12,6 +12,8 @@ import { ProhibidoPage } from '../shared/pages/ProhibidoPage'
 import { Spinner } from '../ui/atoms/Spinner/Spinner'
 import { RutaProtegida } from './RutaProtegida'
 import { RUTAS, rutaInicial } from './rutas'
+import { AgendaOdontologoPage } from '../features/turnos/AgendaOdontologoPage'
+import { AtencionProvisoriaPage } from '../features/turnos/AtencionProvisoriaPage'
 
 /** Redirige al usuario a su pantalla inicial según su sesión. */
 function RedirigirSegunSesion() {
@@ -47,9 +49,9 @@ export function AppRouter() {
           </Route>
 
           <Route element={<RutaProtegida roles={['Odontologo']} />}>
-            <Route path={RUTAS.odontologo} element={<PanelProvisorioPage titulo="Mi agenda" />} />
+            <Route path={RUTAS.odontologo} element={<AgendaOdontologoPage />} />
+            <Route path={RUTAS.atencionProvisoria} element={<AtencionProvisoriaPage />} />
           </Route>
-
           <Route element={<RutaProtegida roles={['Paciente']} />}>
             <Route
               path={RUTAS.paciente}
@@ -59,8 +61,12 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
-            <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
+          </Route>
+
+          {/* La historia clínica es solo del odontólogo y el administrador (no de la secretaría) */}
+          <Route element={<RutaProtegida roles={['Odontologo', 'Administrador']} />}>
+            <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
           </Route>
         </Route>
       </Route>
