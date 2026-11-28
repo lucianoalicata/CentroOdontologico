@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { LoginPage } from '../features/identidad/LoginPage'
 import { PacientesPage } from '../features/identidad/PacientesPage'
+import { HistoriaClinicaPage } from '../features/historiaClinica/HistoriaClinicaPage'
 import { PrestacionesPage } from '../features/historiaClinica/PrestacionesPage'
 import { DisponibilidadPage } from '../features/odotologos/DisponibilidadPage'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
@@ -61,6 +62,11 @@ export function AppRouter() {
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
+          </Route>
+
+          {/* La historia clínica es solo del odontólogo y el administrador (no de la secretaría) */}
+          <Route element={<RutaProtegida roles={['Odontologo', 'Administrador']} />}>
+            <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
           </Route>
         </Route>
       </Route>
