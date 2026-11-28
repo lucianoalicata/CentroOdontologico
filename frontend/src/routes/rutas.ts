@@ -5,6 +5,7 @@ export const RUTAS = {
   odontologo: '/odontologo',
   atencionProvisoria: '/atencion/:turnoId',
   secretaria: '/secretaria',
+  agendaRecepcion: '/recepcion/agenda',
   administrador: '/administrador',
   paciente: '/paciente',
   pacientes: '/pacientes',
