@@ -59,6 +59,11 @@ public class PoliticasDeAutorizacionTests
     [InlineData(RolUsuario.Odontologo, Politicas.SoloAdministrador, false)]
     [InlineData(RolUsuario.Administrador, Politicas.SoloAdministrador, true)]
     [InlineData(RolUsuario.Paciente, Politicas.SoloAdministrador, false)]
+    // Política: ConsultaHistoriaClinica (Odontologo y Administrador -> true)
+    [InlineData(RolUsuario.Secretaria, Politicas.ConsultaHistoriaClinica, false)]
+    [InlineData(RolUsuario.Odontologo, Politicas.ConsultaHistoriaClinica, true)]
+    [InlineData(RolUsuario.Administrador, Politicas.ConsultaHistoriaClinica, true)]
+    [InlineData(RolUsuario.Paciente, Politicas.ConsultaHistoriaClinica, false)]
     public async Task EvaluarPolitica_ParaCadaRol_DevuelveResultadoEsperado(
         RolUsuario rol, string politica, bool esperado)
     {
@@ -73,6 +78,7 @@ public class PoliticasDeAutorizacionTests
     [InlineData(Politicas.SoloPersonal)]
     [InlineData(Politicas.SoloOdontologo)]
     [InlineData(Politicas.SoloAdministrador)]
+    [InlineData(Politicas.ConsultaHistoriaClinica)]
     public async Task EvaluarPolitica_CuandoUsuarioAutenticadoSinRoles_NoCumpleNinguna(string politica)
     {
         var usuarioSinRoles = UsuarioCon();
