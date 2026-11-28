@@ -119,6 +119,9 @@ builder.Services.AddScoped<RegistrarEntradaUseCase>();
 builder.Services.AddScoped<ListarEvolucionUseCase>();
 builder.Services.AddScoped<ListarHistorialPrestacionesUseCase>();
 builder.Services.AddScoped<ActualizarAlertasMedicasUseCase>();
+builder.Services.AddScoped<AdjuntarArchivoUseCase>();
+builder.Services.AddScoped<ListarAdjuntosUseCase>();
+builder.Services.AddScoped<DescargarAdjuntoUseCase>();
 
 // 7c. Inyección de dependencias de Turnos
 builder.Services.AddScoped<ITurnoRepository, TurnoRepository>();
