@@ -132,6 +132,7 @@ builder.Services.AddScoped<ProgramarTurnoUseCase>();
 builder.Services.AddScoped<CrearEntreTurnoUseCase>();
 builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
 builder.Services.AddSingleton<IReloj, RelojClinica>();
+builder.Services.AddScoped<ConsultarAgendaUseCase>();
 
 // 8. Usuario actual / Contexto HTTP
 builder.Services.AddHttpContextAccessor();
