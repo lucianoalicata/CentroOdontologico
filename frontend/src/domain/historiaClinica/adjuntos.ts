@@ -1,5 +1,6 @@
 // Tipos y reglas de los archivos adjuntos de una entrada de la historia clínica.
-// Las reglas replican las del dominio (ArchivoAdjunto.cs) para avisar antes de subir.
+// Reflejan AdjuntoDto (AdjuntoDtos.cs). Las reglas replican las del dominio
+// (ArchivoAdjunto.cs) para avisar antes de subir.
 
 export type TipoAdjunto = 'Imagen' | 'Documento'
 
@@ -10,6 +11,7 @@ export interface ArchivoAdjuntoDto {
   tipoContenido: string
   tipo: TipoAdjunto
   tamanoBytes: number
+  subidoPorUsuarioId: number
   fechaCreacion: string // ISO UTC
 }
 
