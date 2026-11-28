@@ -3,6 +3,8 @@ using Clinica.Dominio.Comun;
 using Clinica.Dominio.HistoriaClinica;
 using Clinica.Dominio.Identidad;
 using Clinica.Dominio.Turnos;
+using Clinica.Dominio.Odontograma;
+using OdontogramaEntidad = Clinica.Dominio.Odontograma.Odontograma;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Infraestructura.Persistencia;
@@ -23,6 +25,10 @@ public class ClinicaDbContext : DbContext, IUnitOfWork
     public DbSet<EntradaHistoriaClinica> EntradasHistoriaClinica => Set<EntradaHistoriaClinica>();
     public DbSet<PrestacionRealizada> PrestacionesRealizadas => Set<PrestacionRealizada>();
     public DbSet<ArchivoAdjunto> ArchivosAdjuntos => Set<ArchivoAdjunto>();
+    public DbSet<CondicionDental> CondicionesDentales => Set<CondicionDental>();
+    public DbSet<OdontogramaEntidad> Odontogramas => Set<OdontogramaEntidad>();
+    public DbSet<PiezaOdontograma> PiezasOdontograma => Set<PiezaOdontograma>();
+    public DbSet<EstadoPieza> EstadosPieza => Set<EstadoPieza>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

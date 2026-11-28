@@ -450,6 +450,165 @@ namespace Clinica.Infraestructura.Migrations
                     b.ToTable("UsuarioRoles", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.CondicionDental", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("AplicaPorSuperficie")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("CondicionesDentales", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.EstadoPieza", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CondicionCodigo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("CondicionDentalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CondicionNombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int?>("EntradaHistoriaClinicaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Etapa")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("PiezaOdontogramaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Superficie")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CondicionDentalId");
+
+                    b.HasIndex("PiezaOdontogramaId", "CondicionDentalId", "Superficie");
+
+                    b.ToTable("EstadosPieza", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.Odontograma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CerradoPor")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EstaCerrado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("FechaCierre")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PacienteId", "Tipo");
+
+                    b.ToTable("Odontogramas", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.PiezaOdontograma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CodigoFdi")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("OdontogramaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdontogramaId", "CodigoFdi")
+                        .IsUnique();
+
+                    b.ToTable("PiezasOdontograma", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Dominio.Turnos.HorarioDisponible", b =>
                 {
                     b.Property<int>("Id")
@@ -668,6 +827,39 @@ namespace Clinica.Infraestructura.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.EstadoPieza", b =>
+                {
+                    b.HasOne("Clinica.Dominio.Odontograma.CondicionDental", null)
+                        .WithMany()
+                        .HasForeignKey("CondicionDentalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Dominio.Odontograma.PiezaOdontograma", null)
+                        .WithMany("Estados")
+                        .HasForeignKey("PiezaOdontogramaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.Odontograma", b =>
+                {
+                    b.HasOne("Clinica.Dominio.Identidad.PacientePerfil", null)
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.PiezaOdontograma", b =>
+                {
+                    b.HasOne("Clinica.Dominio.Odontograma.Odontograma", null)
+                        .WithMany("Piezas")
+                        .HasForeignKey("OdontogramaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Clinica.Dominio.Turnos.HorarioDisponible", b =>
                 {
                     b.HasOne("Clinica.Dominio.Identidad.OdontologoPerfil", null)
@@ -704,6 +896,16 @@ namespace Clinica.Infraestructura.Migrations
             modelBuilder.Entity("Clinica.Dominio.Identidad.Usuario", b =>
                 {
                     b.Navigation("Roles");
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.Odontograma", b =>
+                {
+                    b.Navigation("Piezas");
+                });
+
+            modelBuilder.Entity("Clinica.Dominio.Odontograma.PiezaOdontograma", b =>
+                {
+                    b.Navigation("Estados");
                 });
 #pragma warning restore 612, 618
         }
