@@ -1,4 +1,7 @@
 using Clinica.Api.Documentacion;
+using Clinica.Infraestructura.HistoriaClinica.Consultas;
+using Clinica.Aplicacion.HistoriaClinica.Puertos;
+using Clinica.Infraestructura.HistoriaClinica.Almacenamiento;
 using Clinica.Api.Middleware;
 using Clinica.Api.Seguridad;
 using Clinica.Aplicacion.HistoriaClinica.Servicios;
@@ -13,6 +16,13 @@ using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.Persistencia;
+using Clinica.Aplicacion.Turnos.Servicios;
+using Clinica.Dominio.Turnos;
+using Clinica.Infraestructura.Turnos.Repositorios;
+using Clinica.Aplicacion.Comun.Puertos;
+using Clinica.Aplicacion.Turnos.Puertos;
+using Clinica.Infraestructura.Comun;
+using Clinica.Infraestructura.Turnos.Consultas;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -101,11 +111,43 @@ builder.Services.AddScoped<IOdontologoConsulta, OdontologoConsulta>();
 // 7b. Inyección de dependencias de Historia clínica
 builder.Services.AddScoped<IPrestacionRepository, PrestacionRepository>();
 builder.Services.AddScoped<IPrestacionService, PrestacionService>();
+builder.Services.AddScoped<IHistoriaClinicaRepository, HistoriaClinicaRepository>();
+builder.Services.AddScoped<IArchivoAdjuntoRepository, ArchivoAdjuntoRepository>();
+builder.Services.AddScoped<IConsultaPacientes, ConsultaPacientes>();
+builder.Services.AddScoped<ObtenerHistoriaClinicaUseCase>();
+builder.Services.AddScoped<RegistrarEntradaUseCase>();
+builder.Services.AddScoped<ListarEvolucionUseCase>();
+builder.Services.AddScoped<ListarHistorialPrestacionesUseCase>();
+builder.Services.AddScoped<ActualizarAlertasMedicasUseCase>();
+builder.Services.AddScoped<AdjuntarArchivoUseCase>();
+builder.Services.AddScoped<ListarAdjuntosUseCase>();
+builder.Services.AddScoped<DescargarAdjuntoUseCase>();
+
+// 7c. Inyección de dependencias de Turnos
+builder.Services.AddScoped<ITurnoRepository, TurnoRepository>();
+builder.Services.AddScoped<IHorarioDisponibleRepository, HorarioDisponibleRepository>();
+builder.Services.AddScoped<IDisponibilidadService, DisponibilidadService>();
+builder.Services.AddScoped<IConsultaPerfiles, ConsultaPerfiles>();
+builder.Services.AddScoped<ProgramarTurnoUseCase>();
+builder.Services.AddScoped<CrearEntreTurnoUseCase>();
+builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
+builder.Services.AddSingleton<IReloj, RelojClinica>();
 
 // 8. Usuario actual / Contexto HTTP
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
-
+// 8b. Almacenamiento de archivos adjuntos (en disco, solo desarrollo)
+builder.Services.AddOptions<AlmacenamientoSettings>()
+    .Bind(builder.Configuration.GetSection(AlmacenamientoSettings.Seccion))
+    .PostConfigure(s =>
+    {
+        // Una ruta relativa se resuelve contra la carpeta de la API.
+        if (!string.IsNullOrWhiteSpace(s.RutaBase))
+            s.RutaBase = Path.GetFullPath(s.RutaBase, builder.Environment.ContentRootPath);
+    })
+    .Validate(s => !string.IsNullOrWhiteSpace(s.RutaBase), "Almacenamiento:RutaBase es obligatoria.")
+    .ValidateOnStart();
+builder.Services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoLocalArchivos>();
 var app = builder.Build();
 
 // 9. Migraciones automáticas + Seeder (solo en desarrollo)
