@@ -99,6 +99,15 @@ internal class FakeConsultaPerfiles : IConsultaPerfiles
         UltimoDniBuscado = dni;
         return Task.FromResult(PacientesPorDni.FirstOrDefault(p => p.Dni == dni));
     }
+
+    public Dictionary<int, string> NombresPacientes { get; } = new();
+
+    public Task<IReadOnlyDictionary<int, string>> ObtenerNombresPacientesAsync(
+        IEnumerable<int> pacienteIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyDictionary<int, string>>(
+            pacienteIds.Distinct()
+                .Where(NombresPacientes.ContainsKey)
+                .ToDictionary(id => id, id => NombresPacientes[id]));
 }
 
 internal class FakeUsuarioActual : IUsuarioActual

@@ -13,4 +13,10 @@ public interface IConsultaPerfiles
 
     /// <summary>Paciente activo con ese DNI (sin puntos ni espacios), o null si no hay ficha.</summary>
     Task<PacienteSugeridoDto?> BuscarPacienteActivoPorDniAsync(string dni, CancellationToken ct = default);
+
+    /// <summary>
+    /// Nombre para mostrar ("Apellido, Nombre") de cada paciente, incluidos los dados de baja,
+    /// para que la agenda siga mostrando turnos viejos.
+    /// </summary>
+    Task<IReadOnlyDictionary<int, string>> ObtenerNombresPacientesAsync(IEnumerable<int> pacienteIds, CancellationToken ct = default);
 }

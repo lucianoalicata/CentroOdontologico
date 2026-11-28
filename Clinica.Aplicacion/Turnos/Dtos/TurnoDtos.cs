@@ -36,6 +36,17 @@ public record PacienteSugeridoDto(int Id, string Nombre, string Apellido, string
 
 public record EntreTurnoCreadoDto(TurnoDto Turno, PacienteSugeridoDto? PacienteSugerido);
 
+/// <summary>
+/// Agenda de un odontólogo en un día: primero los programados por hora y al final los entre-turnos por orden.
+/// </summary>
+public record AgendaDiaDto(int OdontologoId, DateOnly Fecha, IReadOnlyList<TurnoAgendaDto> Turnos);
+
+/// <summary>
+/// Turno de la agenda con el nombre a mostrar: el de la ficha si está vinculada,
+/// o el provisorio si todavía no tiene ficha (TieneFicha = false).
+/// </summary>
+public record TurnoAgendaDto(TurnoDto Turno, string NombrePaciente, bool TieneFicha);
+
 public record TurnoDto(
     int Id,
     TipoTurno Tipo,

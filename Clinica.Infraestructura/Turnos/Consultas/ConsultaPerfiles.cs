@@ -27,4 +27,18 @@ public class ConsultaPerfiles : IConsultaPerfiles
             .Where(p => p.Dni == dni)
             .Select(p => new PacienteSugeridoDto(p.Id, p.Nombre, p.Apellido, p.Dni))
             .FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyDictionary<int, string>> ObtenerNombresPacientesAsync(
+        IEnumerable<int> pacienteIds, CancellationToken ct = default)
+    {
+        var ids = pacienteIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<int, string>();
+
+        return await _db.Pacientes
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.Apellido + ", " + p.Nombre, ct);
+    }
 }
