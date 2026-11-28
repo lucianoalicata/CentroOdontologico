@@ -8,6 +8,7 @@ import type { EntradaHistoriaClinicaDto } from '../../../domain/historiaClinica/
 
 interface Props {
   entradas: EntradaHistoriaClinicaDto[]
+  nombreOdontologo: (odontologoId: number) => string
   puedeCorregir: boolean
   onCorregir: (entrada: EntradaHistoriaClinicaDto) => void
   /** Contenido extra por entrada (por ejemplo, los adjuntos). */
@@ -18,7 +19,13 @@ interface Props {
  * Organism: evolución cronológica de la historia clínica (de la más reciente a la más antigua).
  * Las entradas son inmutables: un error se corrige con una entrada nueva que la referencia.
  */
-export function EvolucionHistoriaClinica({ entradas, puedeCorregir, onCorregir, renderExtra }: Props) {
+export function EvolucionHistoriaClinica({
+  entradas,
+  nombreOdontologo,
+  puedeCorregir,
+  onCorregir,
+  renderExtra,
+}: Props) {
   if (entradas.length === 0) {
     return (
       <Paper withBorder p="md" radius="md">
@@ -26,8 +33,6 @@ export function EvolucionHistoriaClinica({ entradas, puedeCorregir, onCorregir, 
       </Paper>
     )
   }
-
-  const corregidas = new Set(entradas.map((e) => e.corrigeEntradaId).filter((id) => id !== null))
 
   return (
     <Paper withBorder p="md" radius="md">
@@ -40,14 +45,14 @@ export function EvolucionHistoriaClinica({ entradas, puedeCorregir, onCorregir, 
               <Group gap="xs">
                 <Text fw={600}>{formatearFechaHora(entrada.fechaCreacion)}</Text>
                 <Text size="sm" c="dimmed">
-                  {entrada.odontologoNombre}
+                  {nombreOdontologo(entrada.odontologoId)}
                 </Text>
                 {entrada.corrigeEntradaId !== null && (
                   <Badge size="sm" color="orange" variant="light">
                     Corrige la entrada #{entrada.corrigeEntradaId}
                   </Badge>
                 )}
-                {corregidas.has(entrada.id) && (
+                {entrada.fueCorregida && (
                   <Badge size="sm" color="gray" variant="light">
                     Corregida
                   </Badge>

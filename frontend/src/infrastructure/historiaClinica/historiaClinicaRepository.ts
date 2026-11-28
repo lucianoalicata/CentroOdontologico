@@ -9,12 +9,18 @@ import type {
 const base = (pacienteId: number) => `/api/pacientes/${pacienteId}/historia-clinica`
 
 /**
- * Repositorio de la historia clínica de un paciente.
+ * Repositorio de la historia clínica de un paciente (HistoriaClinicaController).
  * La API crea la historia en el primer acceso (obtener o crear).
  */
 export const historiaClinicaRepository = {
   async obtener(pacienteId: number): Promise<HistoriaClinicaDto> {
     const { data } = await apiClient.get<HistoriaClinicaDto>(base(pacienteId))
+    return data
+  },
+
+  /** Entradas en orden cronológico (de la más antigua a la más reciente). */
+  async listarEvolucion(pacienteId: number): Promise<EntradaHistoriaClinicaDto[]> {
+    const { data } = await apiClient.get<EntradaHistoriaClinicaDto[]>(`${base(pacienteId)}/evolucion`)
     return data
   },
 
@@ -27,10 +33,7 @@ export const historiaClinicaRepository = {
     pacienteId: number,
     dto: RegistrarEntradaDto,
   ): Promise<EntradaHistoriaClinicaDto> {
-    const { data } = await apiClient.post<EntradaHistoriaClinicaDto>(
-      `${base(pacienteId)}/entradas`,
-      dto,
-    )
+    const { data } = await apiClient.post<EntradaHistoriaClinicaDto>(`${base(pacienteId)}/entradas`, dto)
     return data
   },
 }

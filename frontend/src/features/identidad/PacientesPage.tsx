@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconPlus } from '@tabler/icons-react'
 import { Stack } from '@mantine/core'
+import { useAuth } from '../../auth/useAuth'
 import { usePacientes } from '../../application/pacientes/usePacientes'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { TablaPacientes } from '../../ui/organisms/TablaPacientes/TablaPacientes'
@@ -26,6 +27,7 @@ export function PacientesPage() {
     darDeBaja,
   } = usePacientes()
 
+  const { tieneRol } = useAuth()
   const [modalAbierto, setModalAbierto] = useState(false)
   const [pacienteEditar, setPacienteEditar] = useState<PacienteDto | null>(null)
 
@@ -66,6 +68,7 @@ export function PacientesPage() {
         onCambiarPagina={cambiarPagina}
         onEditar={abrirEditar}
         onDarDeBaja={confirmarBaja}
+        mostrarHistoriaClinica={tieneRol('Odontologo', 'Administrador')}
       />
 
       <PacienteFormModal

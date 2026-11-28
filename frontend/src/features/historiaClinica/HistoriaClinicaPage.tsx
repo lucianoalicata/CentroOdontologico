@@ -14,7 +14,7 @@ import type { EntradaHistoriaClinicaDto } from '../../domain/historiaClinica/typ
 
 /**
  * Page: historia clínica de un paciente (ruta con el id del paciente).
- * Todo el personal puede verla; solo el odontólogo registra entradas y edita alertas.
+ * La ven el odontólogo y el administrador; solo el odontólogo registra entradas y edita alertas.
  */
 export function HistoriaClinicaPage() {
   const { pacienteId: parametro } = useParams()
@@ -22,8 +22,16 @@ export function HistoriaClinicaPage() {
   const { tieneRol } = useAuth()
   const esOdontologo = tieneRol('Odontologo')
 
-  const { paciente, historia, cargando, guardandoAlertas, guardarAlertas, forzarRecarga } =
-    useHistoriaClinica(pacienteId)
+  const {
+    paciente,
+    historia,
+    entradas,
+    cargando,
+    guardandoAlertas,
+    guardarAlertas,
+    nombreOdontologo,
+    forzarRecarga,
+  } = useHistoriaClinica(pacienteId)
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [corrigeEntrada, setCorrigeEntrada] = useState<EntradaHistoriaClinicaDto | null>(null)
@@ -70,7 +78,7 @@ export function HistoriaClinicaPage() {
 
       <CabeceraPagina
         titulo={`Historia clínica: ${paciente.apellido}, ${paciente.nombre}`}
-        descripcion={`DNI ${paciente.dni} · ${historia.entradas.length} entradas`}
+        descripcion={`DNI ${paciente.dni} · ${entradas.length} entradas`}
         etiquetaAccion={esOdontologo ? 'Nueva entrada' : undefined}
         iconoAccion={<IconPlus size={16} />}
         onAccion={esOdontologo ? abrirNueva : undefined}
@@ -85,7 +93,8 @@ export function HistoriaClinicaPage() {
 
       <Text fw={600}>Evolución</Text>
       <EvolucionHistoriaClinica
-        entradas={historia.entradas}
+        entradas={entradas}
+        nombreOdontologo={nombreOdontologo}
         puedeCorregir={esOdontologo}
         onCorregir={abrirCorreccion}
       />

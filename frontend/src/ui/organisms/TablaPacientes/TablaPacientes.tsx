@@ -20,6 +20,8 @@ interface Props {
   onCambiarPagina: (pagina: number) => void
   onEditar: (paciente: PacienteDto) => void
   onDarDeBaja: (paciente: PacienteDto) => void
+  /** Muestra el acceso a la historia clínica (odontólogo y administrador). */
+  mostrarHistoriaClinica?: boolean
 }
 
 /**
@@ -36,6 +38,7 @@ export function TablaPacientes({
   onCambiarPagina,
   onEditar,
   onDarDeBaja,
+  mostrarHistoriaClinica = false,
 }: Props) {
   return (
     <Paper withBorder p="md" radius="md">
@@ -81,17 +84,19 @@ export function TablaPacientes({
                     </Table.Td>
                     <Table.Td>
                       <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        <Tooltip label="Historia clínica">
-                          <ActionIcon
-                            component={Link}
-                            to={rutaHistoriaClinica(p.id)}
-                            variant="subtle"
-                            color="teal"
-                            aria-label="Historia clínica"
-                          >
-                            <IconFileText size={16} />
-                          </ActionIcon>
-                        </Tooltip>
+                        {mostrarHistoriaClinica && (
+                          <Tooltip label="Historia clínica">
+                            <ActionIcon
+                              component={Link}
+                              to={rutaHistoriaClinica(p.id)}
+                              variant="subtle"
+                              color="teal"
+                              aria-label="Historia clínica"
+                            >
+                              <IconFileText size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                        )}
                         <AccionesTabla
                           onEditar={() => onEditar(p)}
                           onEliminar={() => onDarDeBaja(p)}

@@ -61,8 +61,12 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
-            <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
+          </Route>
+
+          {/* La historia clínica es solo del odontólogo y el administrador (no de la secretaría) */}
+          <Route element={<RutaProtegida roles={['Odontologo', 'Administrador']} />}>
+            <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
           </Route>
         </Route>
       </Route>
