@@ -2,30 +2,25 @@
 
 export type TipoTurno = 'Programado' | 'EntreTurno'
 
-export type EstadoTurno =
-  | 'Pendiente'
-  | 'Programado'
-  | 'EnAtencion'
-  | 'Atendido'
-  | 'Ausente'
-  | 'Cancelado'
+// Mismos valores que el enum EstadoTurno del backend (se serializa como texto).
+export type EstadoTurno = 'Pendiente' | 'EnCurso' | 'Finalizado' | 'Ausente' | 'Cancelado'
 
 export interface FranjaLibreDto {
   horaInicio: string // "HH:mm"
-  horaFin: string    // "HH:mm"
+  horaFin: string // "HH:mm"
 }
 
 export interface CrearTurnoProgramadoDto {
   odontologoId: number
   pacienteId: number
-  fecha: string      // "YYYY-MM-DD"
+  fecha: string // "YYYY-MM-DD"
   horaInicio: string // "HH:mm"
   motivo?: string | null
 }
 
 export interface CrearEntreTurnoDto {
   odontologoId: number
-  fecha: string      // "YYYY-MM-DD"
+  fecha: string // "YYYY-MM-DD"
   horaInicio?: string | null // "HH:mm" (opcional)
   nombre?: string | null
   telefono?: string | null
@@ -42,7 +37,7 @@ export interface TurnoItemDto {
   pacienteId: number | null
   fecha: string // "YYYY-MM-DD"
   horaInicio: string | null // "HH:mm"
-  horaFin: string | null    // "HH:mm"
+  horaFin: string | null // "HH:mm"
   ordenEntreTurno: number | null
   pacienteWalkInNombre: string | null
   pacienteWalkInTelefono: string | null

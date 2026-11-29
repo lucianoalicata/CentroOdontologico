@@ -23,7 +23,8 @@ public static class HistoriaClinicaMapeo
         e.CorrigeEntradaId,
         fueCorregida,
         e.FechaCreacion,
-        e.Prestaciones.Select(PrestacionADto).ToList());
+        e.Prestaciones.Select(PrestacionADto).ToList(),
+        e.TurnoId);
 
     public static IReadOnlyList<EntradaHistoriaClinicaDto> EntradasADto(IReadOnlyList<EntradaHistoriaClinica> entradas)
     {

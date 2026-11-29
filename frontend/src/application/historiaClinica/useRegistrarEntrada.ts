@@ -31,6 +31,8 @@ interface Opciones {
   pacienteId: number
   /** Si se indica, la entrada nueva corrige a esta (las entradas no se editan). */
   corrigeEntrada?: EntradaHistoriaClinicaDto | null
+  /** Turno en curso desde el que se registra la atención. */
+  turnoId?: number | null
   onRegistrada: (entrada: EntradaHistoriaClinicaDto) => void
   onCerrar: () => void
 }
@@ -46,6 +48,7 @@ export function useRegistrarEntrada({
   abierto,
   pacienteId,
   corrigeEntrada,
+  turnoId,
   onRegistrada,
   onCerrar,
 }: Opciones) {
@@ -110,6 +113,7 @@ export function useRegistrarEntrada({
       const dto: RegistrarEntradaDto = {
         comentario: valores.comentario.trim() || null,
         corrigeEntradaId: corrigeEntrada?.id ?? null,
+        turnoId: turnoId ?? null,
         prestaciones: valores.lineas.map((l) => ({
           prestacionId: l.prestacion.id,
           cantidad: Number(l.cantidad),

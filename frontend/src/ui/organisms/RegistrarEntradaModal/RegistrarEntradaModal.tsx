@@ -23,6 +23,8 @@ interface Props {
   abierto: boolean
   pacienteId: number
   corrigeEntrada?: EntradaHistoriaClinicaDto | null
+  /** Si se registra desde una atención, el turno en curso. */
+  turnoId?: number | null
   onCerrar: () => void
   onRegistrada: (entrada: EntradaHistoriaClinicaDto) => void
 }
@@ -35,12 +37,13 @@ export function RegistrarEntradaModal({
   abierto,
   pacienteId,
   corrigeEntrada,
+  turnoId,
   onCerrar,
   onRegistrada,
 }: Props) {
   const { prestaciones, cargando } = usePrestacionesActivas(abierto)
   const { form, guardando, total, agregarPrestacion, quitarPrestacion, guardar } =
-    useRegistrarEntrada({ abierto, pacienteId, corrigeEntrada, onRegistrada, onCerrar })
+    useRegistrarEntrada({ abierto, pacienteId, corrigeEntrada, turnoId, onRegistrada, onCerrar })
 
   const opciones = prestaciones.map((p) => ({
     value: String(p.id),

@@ -24,6 +24,7 @@ using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.Odontograma.Consultas;
+using Clinica.Infraestructura.Odontograma.Datos;
 using Clinica.Infraestructura.Odontograma.Repositorios;
 using Clinica.Infraestructura.Persistencia;
 using Clinica.Infraestructura.Turnos.Consultas;
@@ -119,6 +120,7 @@ builder.Services.AddScoped<IPrestacionService, PrestacionService>();
 builder.Services.AddScoped<IHistoriaClinicaRepository, HistoriaClinicaRepository>();
 builder.Services.AddScoped<IArchivoAdjuntoRepository, ArchivoAdjuntoRepository>();
 builder.Services.AddScoped<IConsultaPacientes, ConsultaPacientes>();
+builder.Services.AddScoped<IConsultaTurnos, ConsultaTurnos>();
 builder.Services.AddScoped<ObtenerHistoriaClinicaUseCase>();
 builder.Services.AddScoped<RegistrarEntradaUseCase>();
 builder.Services.AddScoped<ListarEvolucionUseCase>();
@@ -138,6 +140,7 @@ builder.Services.AddScoped<CrearEntreTurnoUseCase>();
 builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
 builder.Services.AddSingleton<IReloj, RelojClinica>();
 builder.Services.AddScoped<ConsultarAgendaUseCase>();
+builder.Services.AddScoped<ObtenerTurnoUseCase>();
 
 // 7d. Inyección de dependencias de Odontograma
 builder.Services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
@@ -145,6 +148,7 @@ builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdont
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
+builder.Services.AddScoped<ListarCondicionesDentalesUseCase>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();
 
 // 8. Usuario actual / Contexto HTTP
@@ -182,6 +186,7 @@ if (app.Environment.IsDevelopment())
     }
 
     await NomencladorSeeder.SeedAsync(db);
+    await CondicionesDentalesSeeder.SeedAsync(db);
 }
 
 // 10. Pipeline HTTP y Middlewares

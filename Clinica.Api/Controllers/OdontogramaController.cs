@@ -20,18 +20,28 @@ public class OdontogramaController : ControllerBase
     private readonly RegistrarEstadoPiezaUseCase _registrarEstadoPieza;
     private readonly CerrarOdontogramaInicialUseCase _cerrarOdontogramaInicial;
     private readonly ObtenerHistorialPiezaUseCase _obtenerHistorialPieza;
+    private readonly ListarCondicionesDentalesUseCase _listarCondiciones;
 
     public OdontogramaController(
         ObtenerOdontogramaUseCase obtenerOdontograma,
         RegistrarEstadoPiezaUseCase registrarEstadoPieza,
         CerrarOdontogramaInicialUseCase cerrarOdontogramaInicial,
-        ObtenerHistorialPiezaUseCase obtenerHistorialPieza)
+        ObtenerHistorialPiezaUseCase obtenerHistorialPieza,
+        ListarCondicionesDentalesUseCase listarCondiciones)
     {
         _obtenerOdontograma = obtenerOdontograma;
         _registrarEstadoPieza = registrarEstadoPieza;
         _cerrarOdontogramaInicial = cerrarOdontogramaInicial;
         _obtenerHistorialPieza = obtenerHistorialPieza;
+        _listarCondiciones = listarCondiciones;
     }
+
+    /// <summary>Catálogo de condiciones dentales activas (para resolver el id por código).</summary>
+    [HttpGet("condiciones")]
+    [Authorize(Policy = Politicas.ConsultaHistoriaClinica)]
+    [ProducesResponseType<IReadOnlyList<CondicionDentalDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<CondicionDentalDto>>> ListarCondiciones(CancellationToken ct = default) =>
+        Ok(await _listarCondiciones.EjecutarAsync(ct));
 
     /// <summary>Obtiene el odontograma inicial o evolutivo de un paciente.</summary>
     [HttpGet("pacientes/{pacienteId:int}")]

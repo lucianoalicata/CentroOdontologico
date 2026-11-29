@@ -106,3 +106,11 @@ internal class FakeCatalogoPrestaciones : IPrestacionRepository
         Task.FromResult<IReadOnlyList<Prestacion>>(
             Lista.Where(p => incluirInactivas || p.Activo).ToList());
 }
+
+internal class FakeConsultaTurnos : IConsultaTurnos
+{
+    public Dictionary<int, TurnoAtencionDto> Turnos { get; } = new();
+
+    public Task<TurnoAtencionDto?> ObtenerAsync(int turnoId, CancellationToken ct = default) =>
+        Task.FromResult(Turnos.TryGetValue(turnoId, out var turno) ? turno : null);
+}

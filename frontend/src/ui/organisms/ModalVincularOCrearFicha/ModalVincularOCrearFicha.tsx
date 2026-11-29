@@ -1,186 +1,135 @@
-import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  Stack,
-  Tabs,
-  Text,
-  TextInput,
-} from '@mantine/core';
-import type {
-  NuevaFichaRapidaInput,
-  PacienteResumenFicha,
-  TurnoAgendaOdontologo,
-} from '../../../domain/turnos/agendaOdontologo';
-import { agendaOdontologoRepository } from '../../../infrastructure/turnos/agendaOdontologoRespository';
+import { useState } from 'react'
+import { Alert, Button, Group, Loader, Modal, Paper, Stack, Text } from '@mantine/core'
+import { IconLink, IconUserPlus } from '@tabler/icons-react'
+import { useBuscarPacientes } from '../../../application/pacientes/useBuscarPacientes'
+import { valoresInicialesDesdeTurno } from '../../../domain/turnos/reglas'
+import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
+import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
+import { BuscadorTexto } from '../../molecules/BuscadorTexto/BuscadorTexto'
+import { PacienteFormModal } from '../PacienteFormModal/PacienteFormModal'
 
 interface ModalVincularOCrearFichaProps {
-  turno: TurnoAgendaOdontologo | null;
-  enviando: boolean;
-  onClose: () => void;
-  onVincular: (turnoId: string, ficha: PacienteResumenFicha) => Promise<void>;
-  onCrearYVincular: (
-    turnoId: string,
-    input: NuevaFichaRapidaInput,
-  ) => Promise<void>;
+  item: TurnoAgendaItemDto | null
+  enviando: boolean
+  onClose: () => void
+  /** Vincula la ficha al turno e inicia la atención. */
+  onVincular: (turnoId: number, pacienteId: number) => Promise<void>
 }
 
+/**
+ * Organism: un turno sin ficha no se puede atender. Ofrece vincular una ficha
+ * existente o crear una nueva con los datos provisorios del entre-turno precargados.
+ */
 export function ModalVincularOCrearFicha({
-  turno,
+  item,
   enviando,
   onClose,
   onVincular,
-  onCrearYVincular,
 }: ModalVincularOCrearFichaProps) {
-  const [busqueda, setBusqueda] = useState('');
-  const [resultados, setResultados] = useState<PacienteResumenFicha[]>([]);
-  const [fichaSeleccionadaId, setFichaSeleccionadaId] = useState<string | null>(
-    null,
-  );
-  const [nombreCompleto, setNombreCompleto] = useState('');
-  const [dni, setDni] = useState('');
-  const [errorLocal, setErrorLocal] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState(item?.turno.pacienteWalkInDni ?? '')
+  const [crearAbierto, setCrearAbierto] = useState(false)
+  const { resultados, buscando, error } = useBuscarPacientes(filtro, item !== null)
 
-  useEffect(() => {
-    if (!turno) return;
-    let activo = true;
-    void agendaOdontologoRepository.buscarFichasExistentes('').then((items) => {
-      if (activo) {
-        setResultados(items);
-      }
-    });
-    return () => {
-      activo = false;
-    };
-  }, [turno]);
-
-  const handleBuscar = async (valor: string) => {
-    setBusqueda(valor);
-    const items = await agendaOdontologoRepository.buscarFichasExistentes(valor);
-    setResultados(items);
-  };
-
-  const handleConfirmarVinculacion = async () => {
-    if (!turno) return;
-    const ficha = resultados.find((r) => r.id === fichaSeleccionadaId);
-    if (!ficha) {
-      setErrorLocal('Seleccioná una ficha clínica existente para vincular.');
-      return;
-    }
-    setErrorLocal(null);
-    await onVincular(turno.id, ficha);
-  };
-
-  const handleConfirmarCreacion = async () => {
-    if (!turno) return;
-    if (!nombreCompleto.trim() || !dni.trim()) {
-      setErrorLocal('Completá nombre completo y DNI para crear la ficha.');
-      return;
-    }
-    setErrorLocal(null);
-    await onCrearYVincular(turno.id, {
-      nombreCompleto,
-      dni,
-      motivoConsulta: turno.motivo,
-    });
-  };
+  if (!item) return null
+  const { turno } = item
 
   return (
-    <Modal
-      opened={Boolean(turno)}
-      onClose={onClose}
-      title="Ficha clínica requerida para iniciar atención"
-      centered
-    >
-      <Stack gap="md">
-        <Text size="sm" c="dimmed">
-          El turno de {turno?.horaInicio} a {turno?.horaFin} no tiene ficha
-          clínica vinculada. Elegí una existente o creá una nueva para iniciar.
-        </Text>
-
-        {errorLocal && (
-          <Alert color="red" variant="light">
-            {errorLocal}
+    <>
+      <Modal
+        opened={!crearAbierto}
+        onClose={onClose}
+        title="Vincular ficha antes de atender"
+        size="lg"
+        centered
+      >
+        <Stack>
+          <Alert color="orange" variant="light">
+            Para iniciar la atención el turno necesita una ficha de paciente. Buscá una existente o
+            creá una nueva con los datos provisorios.
           </Alert>
-        )}
 
-        <Tabs defaultValue="vincular">
-          <Tabs.List>
-            <Tabs.Tab value="vincular">Vincular ficha</Tabs.Tab>
-            <Tabs.Tab value="crear">Crear nueva ficha</Tabs.Tab>
-          </Tabs.List>
+          <Paper withBorder p="sm" radius="md" bg="gray.0">
+            <Text size="sm" fw={600}>
+              {item.nombrePaciente}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {turno.pacienteWalkInTelefono
+                ? `Tel. ${turno.pacienteWalkInTelefono}`
+                : 'Sin teléfono'}
+              {turno.pacienteWalkInDni ? ` · DNI ${turno.pacienteWalkInDni}` : ''}
+            </Text>
+          </Paper>
 
-          <Tabs.Panel value="vincular" pt="md">
-            <Stack gap="sm">
-              <TextInput
-                label="Buscar por apellido, nombre o DNI"
-                placeholder="Ej. Camila Pereyra o 38452910"
-                value={busqueda}
-                onChange={(e) => void handleBuscar(e.currentTarget.value)}
-              />
+          <BuscadorTexto
+            value={filtro}
+            onChange={setFiltro}
+            placeholder="Buscar ficha por DNI o apellido..."
+          />
 
-              <Stack gap="xs">
-                {resultados.map((ficha) => {
-                  const activa = ficha.id === fichaSeleccionadaId;
-                  return (
+          {error && (
+            <Alert color="red" variant="light">
+              {error}
+            </Alert>
+          )}
+
+          {buscando ? (
+            <Group justify="center" py="md">
+              <Loader size="sm" />
+            </Group>
+          ) : resultados.length === 0 ? (
+            <EstadoVacio mensaje="No hay fichas que coincidan con la búsqueda." />
+          ) : (
+            <Stack gap="xs">
+              {resultados.map((p) => (
+                <Paper key={p.id} withBorder p="xs" radius="md">
+                  <Group justify="space-between" wrap="nowrap">
+                    <div>
+                      <Text size="sm" fw={500}>
+                        {p.apellido}, {p.nombre}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        DNI {p.dni} · Tel. {p.telefono}
+                      </Text>
+                    </div>
                     <Button
-                      key={ficha.id}
-                      variant={activa ? 'filled' : 'light'}
-                      justify="space-between"
-                      onClick={() => setFichaSeleccionadaId(ficha.id)}
+                      size="xs"
+                      variant="light"
+                      leftSection={<IconLink size={14} />}
+                      loading={enviando}
+                      onClick={() => void onVincular(turno.id, p.id)}
                     >
-                      <span>{ficha.nombreCompleto}</span>
-                      <span>DNI {ficha.dni}</span>
+                      Vincular
                     </Button>
-                  );
-                })}
-              </Stack>
-
-              <Group justify="flex-end" mt="xs">
-                <Button variant="subtle" onClick={onClose} disabled={enviando}>
-                  Cancelar
-                </Button>
-                <Button
-                  onClick={() => void handleConfirmarVinculacion()}
-                  loading={enviando}
-                >
-                  Vincular e iniciar
-                </Button>
-              </Group>
+                  </Group>
+                </Paper>
+              ))}
             </Stack>
-          </Tabs.Panel>
+          )}
 
-          <Tabs.Panel value="crear" pt="md">
-            <Stack gap="sm">
-              <TextInput
-                label="Nombre y apellido"
-                placeholder="Ej. Lucas Fernández"
-                value={nombreCompleto}
-                onChange={(e) => setNombreCompleto(e.currentTarget.value)}
-              />
-              <TextInput
-                label="DNI"
-                placeholder="Ej. 39112233"
-                value={dni}
-                onChange={(e) => setDni(e.currentTarget.value)}
-              />
-              <Group justify="flex-end" mt="xs">
-                <Button variant="subtle" onClick={onClose} disabled={enviando}>
-                  Cancelar
-                </Button>
-                <Button
-                  onClick={() => void handleConfirmarCreacion()}
-                  loading={enviando}
-                >
-                  Crear e iniciar
-                </Button>
-              </Group>
-            </Stack>
-          </Tabs.Panel>
-        </Tabs>
-      </Stack>
-    </Modal>
-  );
+          <Group justify="space-between">
+            <Button variant="default" onClick={onClose} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button
+              leftSection={<IconUserPlus size={16} />}
+              onClick={() => setCrearAbierto(true)}
+              disabled={enviando}
+            >
+              Crear ficha
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+
+      <PacienteFormModal
+        abierto={crearAbierto}
+        onCerrar={() => setCrearAbierto(false)}
+        valoresIniciales={valoresInicialesDesdeTurno(turno)}
+        onGuardado={(paciente) => {
+          setCrearAbierto(false)
+          void onVincular(turno.id, paciente.id)
+        }}
+      />
+    </>
+  )
 }

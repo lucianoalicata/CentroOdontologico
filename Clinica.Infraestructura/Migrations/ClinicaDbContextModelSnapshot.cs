@@ -104,11 +104,16 @@ namespace Clinica.Infraestructura.Migrations
                     b.Property<int>("OdontologoId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("TurnoId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CorrigeEntradaId");
 
                     b.HasIndex("OdontologoId");
+
+                    b.HasIndex("TurnoId");
 
                     b.HasIndex("HistoriaClinicaId", "FechaCreacion");
 

@@ -24,7 +24,8 @@ public record EntradaHistoriaClinicaDto(
     int? CorrigeEntradaId,
     bool FueCorregida,
     DateTime FechaCreacion,
-    IReadOnlyList<PrestacionRealizadaDto> Prestaciones);
+    IReadOnlyList<PrestacionRealizadaDto> Prestaciones,
+    int? TurnoId = null);
 
 /// <summary>Una prestación realizada, con los datos de su entrada (para el historial de prestaciones).</summary>
 public record PrestacionHistorialDto(
@@ -52,6 +53,7 @@ public record RegistrarEntradaDto(
     int PacienteId,
     string? Comentario,
     int? CorrigeEntradaId,
-    IReadOnlyList<RegistrarPrestacionDto>? Prestaciones);
+    IReadOnlyList<RegistrarPrestacionDto>? Prestaciones,
+    int? TurnoId = null);
 
 public record ActualizarAlertasDto(string? AlertasMedicas);

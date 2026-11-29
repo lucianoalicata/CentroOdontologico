@@ -15,7 +15,7 @@ import { RutaProtegida } from './RutaProtegida'
 import { RUTAS, rutaInicial } from './rutas'
 import { AgendaOdontologoPage } from '../features/turnos/AgendaOdontologoPage'
 import { AgendaRecepcionPage } from '../features/turnos/AgendaRecepcionPage'
-import { AtencionProvisoriaPage } from '../features/turnos/AtencionProvisoriaPage'
+import { AtencionPage } from '../features/atencion/AtencionPage'
 
 /** Redirige al usuario a su pantalla inicial según su sesión. */
 function RedirigirSegunSesion() {
@@ -54,7 +54,7 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Odontologo']} />}>
             <Route path={RUTAS.odontologo} element={<AgendaOdontologoPage />} />
-            <Route path={RUTAS.atencionProvisoria} element={<AtencionProvisoriaPage />} />
+            <Route path={RUTAS.atencion} element={<AtencionPage />} />
           </Route>
           <Route element={<RutaProtegida roles={['Paciente']} />}>
             <Route

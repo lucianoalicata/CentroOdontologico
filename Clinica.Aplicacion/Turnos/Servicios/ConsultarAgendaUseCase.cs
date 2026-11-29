@@ -43,12 +43,7 @@ public class ConsultarAgendaUseCase
         var nombres = await _perfiles.ObtenerNombresPacientesAsync(
             turnos.Where(t => t.PacienteId.HasValue).Select(t => t.PacienteId!.Value), ct);
 
-        var items = turnos
-            .Select(t => new TurnoAgendaDto(
-                TurnoMapeo.ADto(t),
-                NombreAMostrar(t, nombres),
-                t.TienePacienteVinculado))
-            .ToList();
+        var items = turnos.Select(t => TurnoMapeo.AAgendaDto(t, nombres)).ToList();
 
         return new AgendaDiaDto(odontologoId, fecha, items);
     }
@@ -66,13 +61,5 @@ public class ConsultarAgendaUseCase
         }
 
         throw new AccesoDenegadoException("No tenés permiso para ver agendas.");
-    }
-
-    private static string NombreAMostrar(Turno turno, IReadOnlyDictionary<int, string> nombres)
-    {
-        if (turno.PacienteId.HasValue && nombres.TryGetValue(turno.PacienteId.Value, out var nombre))
-            return nombre;
-
-        return turno.PacienteWalkInNombre ?? "Paciente sin nombre";
     }
 }

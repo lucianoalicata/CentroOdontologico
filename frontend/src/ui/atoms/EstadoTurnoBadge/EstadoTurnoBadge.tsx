@@ -1,27 +1,17 @@
-import { Badge } from '@mantine/core';
-import type { EstadoTurnoAgenda } from '../../../domain/turnos/agendaOdontologo';
+import { Badge } from '@mantine/core'
+import { ETIQUETA_ESTADO } from '../../../domain/turnos/reglas'
+import type { EstadoTurno } from '../../../domain/turnos/types'
 
 interface EstadoTurnoBadgeProps {
-  estado: EstadoTurnoAgenda;
+  estado: EstadoTurno
 }
 
-const CONFIG_ESTADO: Record<
-  EstadoTurnoAgenda,
-  { label: string; color: string }
-> = {
-  Programado: { label: 'Programado', color: 'blue' },
-  Confirmado: { label: 'Confirmado', color: 'teal' },
-  EnAtencion: { label: 'En atención', color: 'orange' },
-  Finalizado: { label: 'Finalizado', color: 'green' },
-  Cancelado: { label: 'Cancelado', color: 'red' },
-  Ausente: { label: 'Ausente', color: 'gray' },
-};
-
+/** Atom: estado del turno con su color. */
 export function EstadoTurnoBadge({ estado }: EstadoTurnoBadgeProps) {
-  const cfg = CONFIG_ESTADO[estado];
+  const { etiqueta, color } = ETIQUETA_ESTADO[estado]
   return (
-    <Badge color={cfg.color} variant="light">
-      {cfg.label}
+    <Badge color={color} variant="light">
+      {etiqueta}
     </Badge>
-  );
+  )
 }

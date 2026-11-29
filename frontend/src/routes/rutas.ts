@@ -3,7 +3,7 @@ import type { Rol } from '../auth/tipos'
 export const RUTAS = {
   login: '/login',
   odontologo: '/odontologo',
-  atencionProvisoria: '/atencion/:turnoId',
+  atencion: '/atencion/:turnoId',
   secretaria: '/secretaria',
   agendaRecepcion: '/recepcion/agenda',
   administrador: '/administrador',
@@ -18,6 +18,8 @@ export const RUTAS = {
 
 export const rutaHistoriaClinica = (pacienteId: number) =>
   `/pacientes/${pacienteId}/historia-clinica`
+
+export const rutaAtencion = (turnoId: number) => `/atencion/${turnoId}`
 
 export const rutaOdontograma = (pacienteId: number) => `/pacientes/${pacienteId}/odontograma`
 

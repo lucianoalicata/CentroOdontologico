@@ -15,6 +15,7 @@ namespace Clinica.Api.Controllers;
 public class TurnosController : ControllerBase
 {
     private readonly ConsultarAgendaUseCase _consultarAgenda;
+    private readonly ObtenerTurnoUseCase _obtenerTurno;
     private readonly IAccionesTurnoService _accionesTurno;
     private readonly CrearEntreTurnoUseCase _crearEntreTurno;
     private readonly ProgramarTurnoUseCase _programarTurno;
@@ -22,12 +23,14 @@ public class TurnosController : ControllerBase
 
     public TurnosController(
         ConsultarAgendaUseCase consultarAgenda,
+        ObtenerTurnoUseCase obtenerTurno,
         IAccionesTurnoService accionesTurno,
         CrearEntreTurnoUseCase crearEntreTurno,
         ProgramarTurnoUseCase programarTurno,
         IDisponibilidadService disponibilidad)
     {
         _consultarAgenda = consultarAgenda;
+        _obtenerTurno = obtenerTurno;
         _accionesTurno = accionesTurno;
         _crearEntreTurno = crearEntreTurno;
         _programarTurno = programarTurno;
@@ -77,6 +80,33 @@ public class TurnosController : ControllerBase
         return CreatedAtAction(nameof(ObtenerAgenda), new { odontologoId = creado.Turno.OdontologoId, fecha = creado.Turno.Fecha }, creado);
     }
 
+    /// <summary>Detalle de un turno con el nombre del paciente (pantalla de atención).</summary>
+    [HttpGet("{turnoId:int}")]
+    [ProducesResponseType<TurnoAgendaDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TurnoAgendaDto>> Obtener(int turnoId, CancellationToken ct = default) =>
+        Ok(await _obtenerTurno.EjecutarAsync(turnoId, ct));
+
+    /// <summary>Inicia la atención de un turno del día. Exige paciente vinculado.</summary>
+    [HttpPost("{turnoId:int}/iniciar")]
+    [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TurnoDto>> Iniciar(int turnoId, CancellationToken ct = default) =>
+        Ok(await _accionesTurno.IniciarAsync(turnoId, ct));
+
+    /// <summary>Finaliza un turno en curso.</summary>
+    [HttpPost("{turnoId:int}/finalizar")]
+    [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TurnoDto>> Finalizar(int turnoId, CancellationToken ct = default) =>
+        Ok(await _accionesTurno.FinalizarAsync(turnoId, ct));
+
+    /// <summary>Vincula una ficha de paciente a un turno (por ejemplo, un entre-turno con datos provisorios).</summary>
+    [HttpPost("{turnoId:int}/vincular-paciente")]
+    [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TurnoDto>> VincularPaciente(
+        int turnoId,
+        [FromBody] VincularPacienteRequest request,
+        CancellationToken ct = default) =>
+        Ok(await _accionesTurno.VincularPacienteAsync(turnoId, request.PacienteId, ct));
+
     [HttpPost("{turnoId:int}/cancelar")]
     [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<TurnoDto>> Cancelar(
@@ -100,3 +130,5 @@ public class TurnosController : ControllerBase
 }
 
 public record CancelarTurnoRequest(string Motivo);
+
+public record VincularPacienteRequest(int PacienteId);

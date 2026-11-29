@@ -2,16 +2,9 @@ import { useEffect, useState } from 'react'
 import { useForm } from '@mantine/form'
 import { pacientesRepository } from '../../infrastructure/pacientes/pacientesRepository'
 import { avisarError, avisarExito } from '../../shared/utils/avisos'
-import type { PacienteDto } from '../../domain/pacientes/types'
+import type { PacienteDto, ValoresInicialesPaciente } from '../../domain/pacientes/types'
 
-export interface ValoresInicialesPaciente {
-  nombre?: string
-  apellido?: string
-  dni?: string
-  telefono?: string
-  fechaNacimiento?: string
-  domicilio?: string
-}
+export type { ValoresInicialesPaciente }
 
 interface UsePacienteFormOptions {
   abierto: boolean

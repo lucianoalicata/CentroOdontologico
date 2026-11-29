@@ -14,13 +14,15 @@ namespace Clinica.Aplicacion.HistoriaClinica.Servicios;
 /// Registra una entrada de la historia clínica con sus prestaciones realizadas.
 /// Solo un odontólogo; el autor sale del usuario logueado. Si el paciente no tiene
 /// historia, se crea en este mismo guardado. Las prestaciones se copian del catálogo
-/// (código, título y precio de ese momento).
+/// (código, título y precio de ese momento). Si se informa el turno, debe estar en curso
+/// y ser del mismo paciente y del odontólogo que registra.
 /// </summary>
 public class RegistrarEntradaUseCase
 {
     private readonly IHistoriaClinicaRepository _historias;
     private readonly IConsultaPacientes _pacientes;
     private readonly IPrestacionRepository _prestaciones;
+    private readonly IConsultaTurnos _turnos;
     private readonly IUsuarioActual _usuario;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -28,12 +30,14 @@ public class RegistrarEntradaUseCase
         IHistoriaClinicaRepository historias,
         IConsultaPacientes pacientes,
         IPrestacionRepository prestaciones,
+        IConsultaTurnos turnos,
         IUsuarioActual usuario,
         IUnitOfWork unitOfWork)
     {
         _historias = historias;
         _pacientes = pacientes;
         _prestaciones = prestaciones;
+        _turnos = turnos;
         _usuario = usuario;
         _unitOfWork = unitOfWork;
     }
@@ -46,6 +50,9 @@ public class RegistrarEntradaUseCase
         if (!await _pacientes.ExistePacienteActivoAsync(dto.PacienteId, ct))
             throw new NoEncontradoException("el paciente");
 
+        if (dto.TurnoId.HasValue)
+            await VerificarTurnoEnAtencionAsync(dto.TurnoId.Value, dto.PacienteId, odontologoId, ct);
+
         var realizadas = await ArmarPrestacionesAsync(dto.Prestaciones, ct);
 
         // Con las entradas cargadas, porque la historia valida que la entrada a corregir le pertenezca
@@ -53,13 +60,26 @@ public class RegistrarEntradaUseCase
         var esNueva = historia is null;
         historia ??= new HistoriaClinicaPaciente(dto.PacienteId);
 
-        var entrada = historia.AgregarEntrada(odontologoId, dto.Comentario, realizadas, dto.CorrigeEntradaId);
+        var entrada = historia.AgregarEntrada(odontologoId, dto.Comentario, realizadas, dto.CorrigeEntradaId, dto.TurnoId);
 
         if (esNueva)
             await _historias.AgregarAsync(historia, ct);
 
         await _unitOfWork.GuardarCambiosAsync(ct);
         return HistoriaClinicaMapeo.EntradaADto(entrada);
+    }
+
+    private async Task VerificarTurnoEnAtencionAsync(int turnoId, int pacienteId, int odontologoId, CancellationToken ct)
+    {
+        Guard.IdValido(turnoId, "Turno");
+        var turno = await _turnos.ObtenerAsync(turnoId, ct) ?? throw new NoEncontradoException("el turno");
+
+        if (turno.OdontologoId != odontologoId)
+            throw new AccesoDenegadoException("El turno pertenece a la agenda de otro odontólogo.");
+        if (turno.PacienteId != pacienteId)
+            throw new DomainException("El turno no corresponde a este paciente.");
+        if (!turno.EnCurso)
+            throw new DomainException("Solo se puede registrar la atención de un turno en curso.");
     }
 
     private async Task<List<PrestacionRealizada>> ArmarPrestacionesAsync(

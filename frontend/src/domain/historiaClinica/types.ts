@@ -22,6 +22,8 @@ export interface EntradaHistoriaClinicaDto {
   fueCorregida: boolean
   fechaCreacion: string // ISO UTC
   prestaciones: PrestacionRealizadaDto[]
+  /** Turno en el que se registró la atención, si se cargó desde un turno. */
+  turnoId: number | null
 }
 
 export interface HistoriaClinicaDto {
@@ -42,6 +44,7 @@ export interface RegistrarEntradaDto {
   comentario: string | null
   corrigeEntradaId: number | null
   prestaciones: RegistrarPrestacionDto[]
+  turnoId?: number | null
 }
 
 export interface ActualizarAlertasDto {

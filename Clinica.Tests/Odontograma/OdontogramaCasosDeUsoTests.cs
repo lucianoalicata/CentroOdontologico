@@ -30,7 +30,7 @@ public class OdontogramaCasosDeUsoTests
     {
         var repo = new FakeOdontogramas();
         var condicion = repo.SembrarCondicion("CAR", "Caries");
-        var pacientes = new FakeConsultaPacientesOdontograma { Activos = { 7 } };
+        var pacientes = new FakeConsultaPacientesOdontograma { Activos = { 7 }, Entradas = { (42, 7) } };
         var usuario = new FakeUsuarioActualOdontograma { Roles = new[] { "Odontologo" }, OdontologoId = 3 };
         var uow = new FakeUnitOfWorkOdontograma();
         var useCase = new RegistrarEstadoPiezaUseCase(repo, pacientes, usuario, uow);
@@ -53,6 +53,23 @@ public class OdontogramaCasosDeUsoTests
         Assert.Equal(EtapaPieza.Planificado, estado.Etapa);
         Assert.Equal(42, estado.EntradaHistoriaClinicaId);
         Assert.Equal(1, uow.Guardados);
+    }
+
+    [Fact]
+    public async Task RegistrarEstadoPieza_CuandoLaEntradaEsDeOtroPaciente_EntoncesLanzaDomainExceptionYNoGuarda()
+    {
+        var repo = new FakeOdontogramas();
+        var condicion = repo.SembrarCondicion("CAR", "Caries");
+        var pacientes = new FakeConsultaPacientesOdontograma { Activos = { 7 }, Entradas = { (42, 8) } };
+        var usuario = new FakeUsuarioActualOdontograma { Roles = new[] { "Odontologo" }, OdontologoId = 3 };
+        var uow = new FakeUnitOfWorkOdontograma();
+        var useCase = new RegistrarEstadoPiezaUseCase(repo, pacientes, usuario, uow);
+
+        var dto = new RegistrarEstadoPiezaDto(7, TipoOdontograma.Evolutivo, 16, condicion.Id,
+            EtapaPieza.Realizado, EntradaHistoriaClinicaId: 42);
+
+        await Assert.ThrowsAsync<DomainException>(() => useCase.EjecutarAsync(dto));
+        Assert.Equal(0, uow.Guardados);
     }
 
     [Fact]

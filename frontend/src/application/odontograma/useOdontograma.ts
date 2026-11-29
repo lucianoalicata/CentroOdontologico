@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
+import { idCondicionEnCatalogo } from '../../domain/odontograma/condiciones';
 import {
   odontogramaRepository,
-  resolverCondicionDentalId,
   type IOdontogramaRepository,
 } from '../../infrastructure/odontograma/odontogramaRepository';
+import { parsearError } from '../../infrastructure/http/errorParser';
 import type {
   HistorialPiezaItem,
   MarcaOdontograma,
   TipoOdontogramaApi,
 } from '../../domain/odontograma/types';
 
+/**
+ * Caso de uso: ver y cargar el odontograma inicial o evolutivo de un paciente.
+ * Si se indica una entrada de historia clínica, los estados guardados quedan vinculados a ella
+ * (por ejemplo, los registrados durante una atención).
+ */
 export function useOdontograma(
   pacienteId: number,
+  entradaHistoriaClinicaId: number | null = null,
   repo: IOdontogramaRepository = odontogramaRepository,
 ) {
   const [tipo, setTipo] = useState<TipoOdontogramaApi>('Inicial');
@@ -40,7 +47,7 @@ export function useOdontograma(
         setMarcasGuardadas(res.marcas);
         setMarcasPendientes([]);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error al cargar el odontograma.');
+        setError(parsearError(err));
       } finally {
         setCargando(false);
       }
@@ -69,9 +76,7 @@ export function useOdontograma(
       })
       .catch((err) => {
         if (!activo) return;
-        setError(
-          err instanceof Error ? err.message : 'Error al cargar el odontograma.',
-        );
+        setError(parsearError(err));
       })
       .finally(() => {
         if (activo) setCargando(false);
@@ -93,7 +98,7 @@ export function useOdontograma(
         setHistorial(items);
       } catch (err) {
         setErrorHistorial(
-          err instanceof Error ? err.message : 'No se pudo obtener el historial de la pieza.',
+          parsearError(err),
         );
       } finally {
         setCargandoHistorial(false);
@@ -108,15 +113,17 @@ export function useOdontograma(
     setError(null);
     setMensajeExito(null);
     try {
+      const catalogo = await repo.listarCondiciones();
       let ultimoEstado = null;
       for (const marca of marcasPendientes) {
         ultimoEstado = await repo.registrarEstadoPieza(pacienteId, {
           tipoOdontograma: tipo,
           codigoFdi: marca.pieza,
-          condicionDentalId: resolverCondicionDentalId(marca.condicion),
+          condicionDentalId: idCondicionEnCatalogo(marca.condicion, catalogo),
           etapa: marca.etapa,
           superficie: marca.cara,
           observaciones: marca.observaciones ?? null,
+          entradaHistoriaClinicaId,
         });
       }
 
@@ -134,14 +141,13 @@ export function useOdontograma(
         await consultarHistorialPieza(piezaHistorial);
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'No se pudieron guardar los estados.',
-      );
+      setError(parsearError(err));
     } finally {
       setGuardando(false);
     }
   }, [
     pacienteId,
+    entradaHistoriaClinicaId,
     marcasPendientes,
     repo,
     tipo,

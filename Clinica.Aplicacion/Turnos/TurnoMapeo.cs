@@ -25,6 +25,17 @@ public static class TurnoMapeo
         t.Origen,
         t.MotivoCancelacion);
 
+    /// <summary>
+    /// Turno con el nombre a mostrar: el de la ficha si está vinculada, o el provisorio
+    /// del entre-turno si todavía no la tiene.
+    /// </summary>
+    public static TurnoAgendaDto AAgendaDto(Turno t, IReadOnlyDictionary<int, string> nombresPacientes) => new(
+        ADto(t),
+        t.PacienteId.HasValue && nombresPacientes.TryGetValue(t.PacienteId.Value, out var nombre)
+            ? nombre
+            : t.PacienteWalkInNombre ?? "Paciente sin nombre",
+        t.TienePacienteVinculado);
+
     /// <summary>Formato fijo "HH:mm", independiente de la configuración regional del servidor.</summary>
     public static string AHoraTexto(TimeOnly hora) =>
         hora.ToString("HH\\:mm", CultureInfo.InvariantCulture);

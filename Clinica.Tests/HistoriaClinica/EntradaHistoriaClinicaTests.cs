@@ -77,4 +77,18 @@ public class EntradaHistoriaClinicaTests
 
         Assert.Throws<NotSupportedException>(() => coleccion.Add(new PrestacionRealizada("01.01", "Consulta", 5000m)));
     }
+
+    [Fact]
+    public void Constructor_CuandoSeInformaElTurno_EntoncesQuedaRegistrado()
+    {
+        var entrada = new EntradaHistoriaClinica(3, "Control", turnoId: 30);
+
+        Assert.Equal(30, entrada.TurnoId);
+    }
+
+    [Fact]
+    public void Constructor_CuandoElTurnoEsInvalido_EntoncesLanzaDomainException()
+    {
+        Assert.Throws<DomainException>(() => new EntradaHistoriaClinica(3, "Control", turnoId: 0));
+    }
 }

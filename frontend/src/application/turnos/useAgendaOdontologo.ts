@@ -1,184 +1,110 @@
-import { useCallback, useEffect, useState } from 'react';
-import type {
-  NuevaFichaRapidaInput,
-  PacienteResumenFicha,
-  ResultadoInicioAtencion,
-  TurnoAgendaOdontologo,
-} from '../../domain/turnos/agendaOdontologo';
-import { turnoRequiereFicha } from '../../domain/turnos/agendaOdontologo';
-import {
-  agendaOdontologoRepository,
-  type AgendaOdontologoRepository,
-} from '../../infrastructure/turnos/agendaOdontologoRespository';
-import { parsearError } from '../../infrastructure/http/errorParser';
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../../auth/useAuth'
+import type { TurnoAgendaItemDto } from '../../domain/turnos/types'
+import { parsearError } from '../../infrastructure/http/errorParser'
+import { turnosRepository } from '../../infrastructure/turnos/turnosRepository'
 
 export function obtenerFechaHoyIso(): string {
-  const ahora = new Date();
-  const offsetMs = ahora.getTimezoneOffset() * 60_000;
-  return new Date(ahora.getTime() - offsetMs).toISOString().slice(0, 10);
+  const ahora = new Date()
+  const offsetMs = ahora.getTimezoneOffset() * 60_000
+  return new Date(ahora.getTime() - offsetMs).toISOString().slice(0, 10)
 }
 
-export function useAgendaOdontologo(
-  repo: AgendaOdontologoRepository = agendaOdontologoRepository,
-) {
-  const [fechaIso, setFechaIso] = useState<string>(() => obtenerFechaHoyIso());
-  const [turnos, setTurnos] = useState<TurnoAgendaOdontologo[]>([]);
-  const [cargando, setCargando] = useState<boolean>(false);
-  const [procesandoTurnoId, setProcesandoTurnoId] = useState<string | null>(
-    null,
-  );
-  const [error, setError] = useState<string | null>(null);
-  const [turnoPendienteFicha, setTurnoPendienteFicha] =
-    useState<TurnoAgendaOdontologo | null>(null);
+/**
+ * Caso de uso: agenda del día del odontólogo logueado e inicio de la atención.
+ * Si el turno no tiene ficha vinculada, queda pendiente para vincular o crear una
+ * (el backend rechaza iniciar sin paciente).
+ */
+export function useAgendaOdontologo() {
+  const { usuario } = useAuth()
+  const odontologoId = usuario?.odontologoId ?? null
 
-  const recargarAgenda = useCallback(async () => {
-    setCargando(true);
-    setError(null);
-    try {
-      const datos = await repo.obtenerAgendaDia(fechaIso);
-      setTurnos(datos);
-    } catch (err) {
-      setError(parsearError(err));
-    } finally {
-      setCargando(false);
-    }
-  }, [fechaIso, repo]);
+  const [fechaIso, setFechaIso] = useState<string>(() => obtenerFechaHoyIso())
+  const [turnos, setTurnos] = useState<TurnoAgendaItemDto[]>([])
+  const [cargando, setCargando] = useState(odontologoId !== null)
+  const [error, setError] = useState<string | null>(null)
+  const [procesandoTurnoId, setProcesandoTurnoId] = useState<number | null>(null)
+  const [turnoPendienteFicha, setTurnoPendienteFicha] = useState<TurnoAgendaItemDto | null>(null)
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    let activo = true;
+    if (odontologoId === null) return
+    let activo = true
 
-    Promise.resolve().then(() => {
-      if (!activo) return;
-      setCargando(true);
-      setError(null);
-    });
+    async function cargar(id: number) {
+      setCargando(true)
+      setError(null)
+      try {
+        const agenda = await turnosRepository.obtenerAgenda(id, fechaIso)
+        if (activo) setTurnos(agenda.turnos)
+      } catch (err) {
+        if (activo) setError(parsearError(err))
+      } finally {
+        if (activo) setCargando(false)
+      }
+    }
 
-    repo
-      .obtenerAgendaDia(fechaIso)
-      .then((datos) => {
-        if (!activo) return;
-        setTurnos(datos);
-      })
-      .catch((err) => {
-        if (!activo) return;
-        setError(parsearError(err));
-      })
-      .finally(() => {
-        if (activo) setCargando(false);
-      });
-
+    void cargar(odontologoId)
     return () => {
-      activo = false;
-    };
-  }, [fechaIso, repo]);
+      activo = false
+    }
+  }, [odontologoId, fechaIso, recarga])
 
-  const confirmarInicio = useCallback(
-    async (turno: TurnoAgendaOdontologo): Promise<TurnoAgendaOdontologo | null> => {
-      setProcesandoTurnoId(turno.id);
-      setError(null);
+  const recargar = useCallback(() => setRecarga((n) => n + 1), [])
+
+  /** Inicia el turno; devuelve su id si quedó en curso, o null si falta la ficha o hubo un error. */
+  const iniciarAtencion = useCallback(async (item: TurnoAgendaItemDto): Promise<number | null> => {
+    if (!item.tieneFicha) {
+      setTurnoPendienteFicha(item)
+      return null
+    }
+    setProcesandoTurnoId(item.turno.id)
+    setError(null)
+    try {
+      await turnosRepository.iniciar(item.turno.id)
+      return item.turno.id
+    } catch (err) {
+      setError(parsearError(err))
+      return null
+    } finally {
+      setProcesandoTurnoId(null)
+    }
+  }, [])
+
+  /** Vincula la ficha elegida (o recién creada) al turno pendiente e inicia la atención. */
+  const vincularEIniciar = useCallback(
+    async (turnoId: number, pacienteId: number): Promise<number | null> => {
+      setProcesandoTurnoId(turnoId)
+      setError(null)
       try {
-        const turnoActualizado = await repo.iniciarAtencion(turno.id);
-        setTurnos((prev) =>
-          prev.map((item) =>
-            item.id === turnoActualizado.id ? turnoActualizado : item,
-          ),
-        );
-        setTurnoPendienteFicha(null);
-        return turnoActualizado;
+        await turnosRepository.vincularPaciente(turnoId, pacienteId)
+        await turnosRepository.iniciar(turnoId)
+        setTurnoPendienteFicha(null)
+        return turnoId
       } catch (err) {
-        setError(parsearError(err));
-        return null;
+        setError(parsearError(err))
+        setTurnoPendienteFicha(null)
+        setRecarga((n) => n + 1)
+        return null
       } finally {
-        setProcesandoTurnoId(null);
+        setProcesandoTurnoId(null)
       }
     },
-    [repo],
-  );
-
-  const solicitarInicioAtencion = useCallback(
-    async (turno: TurnoAgendaOdontologo): Promise<ResultadoInicioAtencion | null> => {
-      if (turnoRequiereFicha(turno)) {
-        setTurnoPendienteFicha(turno);
-        return { estado: 'REQUIERE_FICHA', turno };
-      }
-
-      const iniciado = await confirmarInicio(turno);
-      if (!iniciado) return null;
-      return { estado: 'LISTO', turno: iniciado };
-    },
-    [confirmarInicio],
-  );
-
-  const vincularFichaEIniciar = useCallback(
-    async (
-      turnoId: string,
-      ficha: PacienteResumenFicha,
-    ): Promise<TurnoAgendaOdontologo | null> => {
-      setProcesandoTurnoId(turnoId);
-      setError(null);
-      try {
-        const turnoVinculado = await repo.vincularFichaATurno(turnoId, ficha);
-        const turnoEnAtencion = await repo.iniciarAtencion(turnoVinculado.id);
-        setTurnos((prev) =>
-          prev.map((item) =>
-            item.id === turnoEnAtencion.id ? turnoEnAtencion : item,
-          ),
-        );
-        setTurnoPendienteFicha(null);
-        return turnoEnAtencion;
-      } catch (err) {
-        setError(parsearError(err));
-        return null;
-      } finally {
-        setProcesandoTurnoId(null);
-      }
-    },
-    [repo],
-  );
-
-  const crearFichaEIniciar = useCallback(
-    async (
-      turnoId: string,
-      input: NuevaFichaRapidaInput,
-    ): Promise<TurnoAgendaOdontologo | null> => {
-      setProcesandoTurnoId(turnoId);
-      setError(null);
-      try {
-        const turnoVinculado = await repo.crearYVincularFicha(turnoId, input);
-        const turnoEnAtencion = await repo.iniciarAtencion(turnoVinculado.id);
-        setTurnos((prev) =>
-          prev.map((item) =>
-            item.id === turnoEnAtencion.id ? turnoEnAtencion : item,
-          ),
-        );
-        setTurnoPendienteFicha(null);
-        return turnoEnAtencion;
-      } catch (err) {
-        setError(parsearError(err));
-        return null;
-      } finally {
-        setProcesandoTurnoId(null);
-      }
-    },
-    [repo],
-  );
-
-  const cerrarModalFicha = useCallback(() => {
-    setTurnoPendienteFicha(null);
-  }, []);
+    [],
+  )
 
   return {
+    odontologoId,
     fechaIso,
     setFechaIso,
     turnos,
     cargando,
-    procesandoTurnoId,
     error,
+    procesandoTurnoId,
     turnoPendienteFicha,
-    recargarAgenda,
-    solicitarInicioAtencion,
-    vincularFichaEIniciar,
-    crearFichaEIniciar,
-    cerrarModalFicha,
-  };
+    cerrarModalFicha: () => setTurnoPendienteFicha(null),
+    recargar,
+    iniciarAtencion,
+    vincularEIniciar,
+  }
 }

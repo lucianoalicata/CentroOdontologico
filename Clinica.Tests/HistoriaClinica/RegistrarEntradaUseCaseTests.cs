@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Clinica.Aplicacion.Comun.Excepciones;
 using Clinica.Aplicacion.HistoriaClinica.Dtos;
+using Clinica.Aplicacion.HistoriaClinica.Puertos;
 using Clinica.Aplicacion.HistoriaClinica.Servicios;
 using Clinica.Dominio.Comun;
 using Clinica.Dominio.HistoriaClinica;
@@ -19,6 +20,7 @@ public class RegistrarEntradaUseCaseTests
     private readonly FakeConsultaPacientes _pacientes = new();
     private readonly FakeCatalogoPrestaciones _catalogo = new();
     private readonly FakeUnitOfWork _uow = new();
+    private readonly FakeConsultaTurnos _turnos = new();
 
     public RegistrarEntradaUseCaseTests()
     {
@@ -27,13 +29,14 @@ public class RegistrarEntradaUseCaseTests
     }
 
     private RegistrarEntradaUseCase Crear(FakeUsuarioActual usuario) =>
-        new(_historias, _pacientes, _catalogo, usuario, _uow);
+        new(_historias, _pacientes, _catalogo, _turnos, usuario, _uow);
 
     private static RegistrarEntradaDto Dto(
         string? comentario = "Control de rutina",
         IReadOnlyList<RegistrarPrestacionDto>? prestaciones = null,
-        int? corrige = null) =>
-        new(Paciente, comentario, corrige, prestaciones);
+        int? corrige = null,
+        int? turnoId = null) =>
+        new(Paciente, comentario, corrige, prestaciones, turnoId);
 
     // ---------- Caso de exito ----------
 
@@ -183,5 +186,54 @@ public class RegistrarEntradaUseCaseTests
         await Assert.ThrowsAsync<DomainException>(() =>
             Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(corrige: 1)));
         Assert.Empty(_historias.Lista);
+    }
+
+    // ---------- Vínculo con el turno en atención ----------
+
+    [Fact]
+    public async Task Ejecutar_CuandoSeInformaElTurnoEnCursoDelPaciente_EntoncesLaEntradaQuedaVinculadaAlTurno()
+    {
+        _turnos.Turnos[30] = new TurnoAtencionDto(Odontologo, Paciente, EnCurso: true);
+
+        var resultado = await Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(turnoId: 30));
+
+        Assert.Equal(30, resultado.TurnoId);
+        Assert.Equal(30, Assert.Single(Assert.Single(_historias.Lista).Entradas).TurnoId);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElTurnoNoExiste_EntoncesLanzaNoEncontrado()
+    {
+        await Assert.ThrowsAsync<NoEncontradoException>(() =>
+            Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(turnoId: 99)));
+        Assert.Equal(0, _uow.Guardados);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElTurnoNoEstaEnCurso_EntoncesLanzaDomainException()
+    {
+        _turnos.Turnos[30] = new TurnoAtencionDto(Odontologo, Paciente, EnCurso: false);
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(turnoId: 30)));
+        Assert.Contains("en curso", ex.Message);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElTurnoEsDeOtroPaciente_EntoncesLanzaDomainException()
+    {
+        _turnos.Turnos[30] = new TurnoAtencionDto(Odontologo, PacienteId: 25, EnCurso: true);
+
+        await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(turnoId: 30)));
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElTurnoEsDeOtroOdontologo_EntoncesLanzaAccesoDenegado()
+    {
+        _turnos.Turnos[30] = new TurnoAtencionDto(OdontologoId: 8, Paciente, EnCurso: true);
+
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
+            Crear(FakeUsuarioActual.Odontologo(Odontologo)).EjecutarAsync(Dto(turnoId: 30)));
     }
 }
