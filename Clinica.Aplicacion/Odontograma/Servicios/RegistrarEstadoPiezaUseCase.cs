@@ -46,6 +46,10 @@ public class RegistrarEstadoPiezaUseCase
         if (!await _pacientes.ExistePacienteActivoAsync(dto.PacienteId, ct))
             throw new NoEncontradoException("el paciente");
 
+        if (dto.EntradaHistoriaClinicaId.HasValue
+            && !await _pacientes.ExisteEntradaDelPacienteAsync(dto.EntradaHistoriaClinicaId.Value, dto.PacienteId, ct))
+            throw new DomainException("La entrada de historia clínica no pertenece a este paciente.");
+
         var condicion = await _odontogramas.ObtenerCondicionPorIdAsync(dto.CondicionDentalId, ct)
             ?? throw new NoEncontradoException("la condición dental");
 

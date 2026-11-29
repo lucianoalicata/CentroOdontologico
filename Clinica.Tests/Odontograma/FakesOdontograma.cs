@@ -78,6 +78,12 @@ internal class FakeConsultaPacientesOdontograma : IConsultaPacientesOdontograma
 
     public Task<bool> ExistePacienteActivoAsync(int pacienteId, CancellationToken ct = default) =>
         Task.FromResult(Activos.Contains(pacienteId));
+
+    /// <summary>Pares (entrada, paciente) de historia clínica existentes.</summary>
+    public HashSet<(int EntradaId, int PacienteId)> Entradas { get; } = new();
+
+    public Task<bool> ExisteEntradaDelPacienteAsync(int entradaId, int pacienteId, CancellationToken ct = default) =>
+        Task.FromResult(Entradas.Contains((entradaId, pacienteId)));
 }
 
 internal class FakeUsuarioActualOdontograma : IUsuarioActual

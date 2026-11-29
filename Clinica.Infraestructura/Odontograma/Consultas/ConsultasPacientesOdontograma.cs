@@ -19,4 +19,10 @@ public class ConsultaPacientesOdontograma : IConsultaPacientesOdontograma
             .AsNoTracking()
             .AnyAsync(p => p.Id == pacienteId, ct);
     }
+
+    public Task<bool> ExisteEntradaDelPacienteAsync(int entradaId, int pacienteId, CancellationToken ct = default) =>
+        _context.EntradasHistoriaClinica
+            .AsNoTracking()
+            .AnyAsync(e => e.Id == entradaId
+                && _context.HistoriasClinicas.Any(h => h.Id == e.HistoriaClinicaId && h.PacienteId == pacienteId), ct);
 }
