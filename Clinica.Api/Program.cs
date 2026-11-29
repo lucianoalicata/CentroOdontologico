@@ -11,6 +11,8 @@ using Clinica.Aplicacion.ObrasSociales.Puertos;
 using Clinica.Aplicacion.ObrasSociales.Servicios;
 using Clinica.Aplicacion.Odontograma.Puertos;
 using Clinica.Aplicacion.Odontograma.Servicios;
+using Clinica.Aplicacion.Pagos.Puertos;
+using Clinica.Aplicacion.Pagos.Servicios;
 using Clinica.Aplicacion.Turnos.Puertos;
 using Clinica.Aplicacion.Turnos.Servicios;
 using Clinica.Dominio.Comun;
@@ -18,6 +20,7 @@ using Clinica.Dominio.HistoriaClinica;
 using Clinica.Dominio.Identidad;
 using Clinica.Dominio.ObrasSociales;
 using Clinica.Dominio.Odontograma;
+using Clinica.Dominio.Pagos;
 using Clinica.Dominio.Turnos;
 using Clinica.Infraestructura.Comun;
 using Clinica.Infraestructura.HistoriaClinica.Almacenamiento;
@@ -33,6 +36,8 @@ using Clinica.Infraestructura.ObrasSociales.Servicios;
 using Clinica.Infraestructura.Odontograma.Consultas;
 using Clinica.Infraestructura.Odontograma.Datos;
 using Clinica.Infraestructura.Odontograma.Repositorios;
+using Clinica.Infraestructura.Pagos.Consultas;
+using Clinica.Infraestructura.Pagos.Repositorios;
 using Clinica.Infraestructura.Persistencia;
 using Clinica.Infraestructura.Turnos.Consultas;
 using Clinica.Infraestructura.Turnos.Repositorios;
@@ -164,6 +169,16 @@ builder.Services.AddScoped<IConsultaPacientesObrasSociales, ConsultaPacientesObr
 builder.Services.AddScoped<IVerificadorAfiliacion, VerificadorAfiliacionSimulado>();
 builder.Services.AddScoped<ObraSocialService>();
 builder.Services.AddScoped<AfiliacionService>();
+
+// 7f. Inyección de dependencias de Pagos (presupuestos y cuenta corriente)
+builder.Services.AddScoped<ICargoRepository, CargoRepository>();
+builder.Services.AddScoped<IPresupuestoRepository, PresupuestoRepository>();
+builder.Services.AddScoped<IConsultaAtenciones, ConsultaAtenciones>();
+builder.Services.AddScoped<IConsultaCoberturas, ConsultaCoberturas>();
+builder.Services.AddScoped<IConsultaCatalogoPrestaciones, ConsultaCatalogoPrestaciones>();
+builder.Services.AddScoped<IConsultaPacientesPagos, ConsultaPacientesPagos>();
+builder.Services.AddScoped<CuentaCorrienteService>();
+builder.Services.AddScoped<PresupuestoService>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();
 
 // 8. Usuario actual / Contexto HTTP

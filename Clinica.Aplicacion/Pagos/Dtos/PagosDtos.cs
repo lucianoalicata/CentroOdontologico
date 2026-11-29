@@ -56,7 +56,6 @@ public record AtencionPendienteDto(
     int EntradaId,
     DateOnly Fecha,
     int? TurnoId,
-    string? Comentario,
     IReadOnlyList<LineaPrestacionDto> Prestaciones,
     decimal Total);
 

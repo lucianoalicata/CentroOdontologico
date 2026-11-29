@@ -21,6 +21,7 @@ public class MatrizAutorizacionTests
     private static readonly Rol[] Clinicos = [Rol.Odontologo, Rol.Administrador];
     private static readonly Rol[] SoloOdontologo = [Rol.Odontologo];
     private static readonly Rol[] SoloAdministrador = [Rol.Administrador];
+    private static readonly Rol[] Cobros = [Rol.Secretaria, Rol.Administrador];
     private static readonly Rol[] Autenticados = [Rol.Secretaria, Rol.Odontologo, Rol.Administrador, Rol.Paciente];
 
     /// <summary>Marca los endpoints que reciben un archivo (multipart/form-data) en lugar de JSON.</summary>
@@ -80,6 +81,19 @@ public class MatrizAutorizacionTests
         ("PUT", $"/api/afiliaciones/{Inexistente}", Personal, new { numeroAfiliado = "123456" }),
         ("DELETE", $"/api/afiliaciones/{Inexistente}", Personal, null),
         ("POST", $"/api/afiliaciones/{Inexistente}/verificar", Personal, null),
+
+        // Cuenta corriente y presupuestos
+        ("GET", $"/api/pacientes/{Inexistente}/cuenta-corriente", Personal, null),
+        ("GET", $"/api/pacientes/{Inexistente}/atenciones-pendientes", Personal, null),
+        ("POST", "/api/cargos/atencion", Personal, new { entradaId = 999999 }),
+        ("POST", $"/api/pacientes/{Inexistente}/cargos", Cobros, new { concepto = "Matriz", importe = 1 }),
+        ("POST", $"/api/cargos/{Inexistente}/cuotas", Cobros, new { cantidad = 3, primerVencimiento = "2099-01-05" }),
+        ("POST", $"/api/cargos/{Inexistente}/pagos", Cobros, new { monto = 1, medio = "Efectivo" }),
+        ("POST", $"/api/cargos/{Inexistente}/anular", Cobros, new { motivo = "Matriz" }),
+        ("GET", $"/api/pacientes/{Inexistente}/presupuestos", Personal, null),
+        ("POST", $"/api/pacientes/{Inexistente}/presupuestos", SoloOdontologo, new { items = Array.Empty<object>() }),
+        ("POST", $"/api/presupuestos/{Inexistente}/aceptar", Personal, new { }),
+        ("POST", $"/api/presupuestos/{Inexistente}/rechazar", Personal, null),
 
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),

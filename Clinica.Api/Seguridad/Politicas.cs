@@ -8,5 +8,8 @@
 
         // Ver la historia clínica: odontólogo o administrador (la secretaría no accede a datos clínicos)
         public const string ConsultaHistoriaClinica = nameof(ConsultaHistoriaClinica);
+
+        // Cobros: pagos, cuotas, anulaciones y presentaciones a obras sociales (secretaría o administrador)
+        public const string GestionCobros = nameof(GestionCobros);
     }
 }

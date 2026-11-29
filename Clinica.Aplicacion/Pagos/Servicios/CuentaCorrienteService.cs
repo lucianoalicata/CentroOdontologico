@@ -73,7 +73,7 @@ public class CuentaCorrienteService
 
         return (await _atenciones.ListarConPrestacionesAsync(pacienteId, ct))
             .Where(a => !facturadas.Contains(a.EntradaId))
-            .Select(a => new AtencionPendienteDto(a.EntradaId, a.Fecha, a.TurnoId, a.Comentario, a.Prestaciones,
+            .Select(a => new AtencionPendienteDto(a.EntradaId, a.Fecha, a.TurnoId, a.Prestaciones,
                 a.Prestaciones.Sum(p => p.PrecioUnitario * p.Cantidad)))
             .ToList();
     }

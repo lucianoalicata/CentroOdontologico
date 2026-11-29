@@ -3,13 +3,15 @@ namespace Clinica.Aplicacion.Pagos.Puertos;
 /// <summary>Una prestación tal como se registró o cotizó (código, título y precio del momento).</summary>
 public record LineaPrestacionDto(string Codigo, string Titulo, decimal PrecioUnitario, int Cantidad, int? PiezaDental);
 
-/// <summary>Entrada de historia clínica con sus prestaciones, para facturarla.</summary>
+/// <summary>
+/// Entrada de historia clínica con sus prestaciones, para facturarla. No incluye el comentario
+/// clínico: la secretaría factura sin acceder a datos clínicos.
+/// </summary>
 public record AtencionCobrableDto(
     int EntradaId,
     int PacienteId,
     int? TurnoId,
     DateOnly Fecha,
-    string? Comentario,
     IReadOnlyList<LineaPrestacionDto> Prestaciones);
 
 /// <summary>Afiliación con los datos de cobertura que necesita la cuenta corriente.</summary>

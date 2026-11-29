@@ -28,7 +28,7 @@ public class PagosServiciosTests
         _pacientes.Activos.Add(Paciente);
         _catalogo.Prestaciones.Add(new PrestacionCotizableDto(5, "02.01", "Obturación simple", 28000m));
         _catalogo.Prestaciones.Add(new PrestacionCotizableDto(6, "04.05", "Corona", 220000m));
-        _atenciones.Atenciones.Add(new AtencionCobrableDto(100, Paciente, 30, Hoy.AddDays(-2), "Control",
+        _atenciones.Atenciones.Add(new AtencionCobrableDto(100, Paciente, 30, Hoy.AddDays(-2),
             [new LineaPrestacionDto("02.01", "Obturación simple", 28000m, 2, 16)]));
         _coberturas.Coberturas.Add(new CoberturaDisponibleDto(7, Paciente, 3, "OSDE", "61234561", 80m, PuedeFacturarse: true));
     }
@@ -101,7 +101,7 @@ public class PagosServiciosTests
     [Fact]
     public async Task ListarAtencionesPendientes_CuandoUnaYaSeFacturo_EntoncesNoLaIncluye()
     {
-        _atenciones.Atenciones.Add(new AtencionCobrableDto(101, Paciente, null, Hoy, null,
+        _atenciones.Atenciones.Add(new AtencionCobrableDto(101, Paciente, null, Hoy,
             [new LineaPrestacionDto("04.05", "Corona", 220000m, 1, 16)]));
         await Cuenta().GenerarCargoDeAtencionAsync(new GenerarCargoDeAtencionDto(100, null));
 

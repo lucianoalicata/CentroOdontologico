@@ -12,6 +12,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `ConsultaHistoriaClinica` | O, A | Lectura de historia clínica, adjuntos y odontograma |
 | `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar y cerrar el odontograma |
 | `SoloAdministrador` | A | Alta, edición, baja y reactivación de prestaciones y obras sociales; listados completos |
+| `GestionCobros` | S, A | Pagos, cuotas, cargos manuales y anulaciones; presentaciones a obras sociales |
 | Autenticado | S, O, A, P | Turnos: la regla por rol y pertenencia está en cada caso de uso |
 
 ## Endpoints
@@ -34,6 +35,12 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/obras-sociales/todas`, `POST`, `PUT`, `DELETE`, `PATCH .../reactivar` | No | No | Sí | No |
 | `GET, POST /api/pacientes/{id}/afiliaciones` | Sí | Sí | Sí | No |
 | `PUT, DELETE /api/afiliaciones/{id}`, `POST .../verificar` | Sí | Sí | Sí | No |
+| `GET /api/pacientes/{id}/cuenta-corriente`, `GET .../atenciones-pendientes` | Sí | Sí | Sí | No |
+| `POST /api/cargos/atencion` | Sí | Sí | Sí | No |
+| `POST /api/pacientes/{id}/cargos`, `POST /api/cargos/{id}/cuotas`, `/pagos`, `/anular` | Sí | No | Sí | No |
+| `GET /api/pacientes/{id}/presupuestos` | Sí | Sí | Sí | No |
+| `POST /api/pacientes/{id}/presupuestos` | No | Sí | No | No |
+| `POST /api/presupuestos/{id}/aceptar`, `/rechazar` | Sí | Sí | Sí | No |
 | `GET /api/turnos/agenda` | Sí | Solo la propia | Sí | No |
 | `GET /api/turnos/franjas-libres` | Sí | Sí | Sí | Sí |
 | `POST /api/turnos/programados` | Sí | Solo en su agenda | Sí | Solo para sí mismo |
