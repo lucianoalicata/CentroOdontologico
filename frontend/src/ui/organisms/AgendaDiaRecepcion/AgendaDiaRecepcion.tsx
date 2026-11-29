@@ -1,4 +1,7 @@
+import { Alert, Paper, Stack, Text, Title } from '@mantine/core'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
+import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
+import { Spinner } from '../../atoms/Spinner/Spinner'
 import { FilaTurnoRecepcion } from '../../molecules/FilaTurnoRecepcion/FilaTurnoRecepcion'
 
 export interface AgendaDiaRecepcionProps {
@@ -11,93 +14,87 @@ export interface AgendaDiaRecepcionProps {
   onMarcarAusente: (turnoId: number) => void
 }
 
+interface SeccionProps {
+  titulo: string
+  color: string
+  vacio: string
+  items: TurnoAgendaItemDto[]
+  accionandoTurnoId: number | null
+  onSolicitarCancelar: (item: TurnoAgendaItemDto) => void
+  onMarcarAusente: (turnoId: number) => void
+}
+
+function SeccionTurnos({ titulo, color, vacio, items, accionandoTurnoId, ...acciones }: SeccionProps) {
+  return (
+    <Stack gap="xs">
+      <Title order={5} c={color} tt="uppercase">
+        {titulo} ({items.length})
+      </Title>
+      {items.length === 0 ? (
+        <Paper withBorder radius="md" p="sm" bg="gray.0">
+          <Text size="xs" c="dimmed">
+            {vacio}
+          </Text>
+        </Paper>
+      ) : (
+        items.map((item) => (
+          <FilaTurnoRecepcion
+            key={item.turno.id}
+            item={item}
+            ocupado={accionandoTurnoId === item.turno.id}
+            {...acciones}
+          />
+        ))
+      )}
+    </Stack>
+  )
+}
+
+/**
+ * Organism: agenda del día de recepción. Programados ordenados por hora y
+ * entre-turnos al final, por orden de llegada.
+ */
 export function AgendaDiaRecepcion({
   turnosProgramados,
   entreTurnos,
   cargando,
   error,
-  accionandoTurnoId,
-  onSolicitarCancelar,
-  onMarcarAusente,
+  ...resto
 }: AgendaDiaRecepcionProps) {
-  if (cargando) {
-    return (
-      <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">
-        Cargando agenda del día...
-      </div>
-    )
-  }
+  if (cargando) return <Spinner altura={200} />
 
   if (error) {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+      <Alert color="red" variant="light">
         {error}
-      </div>
+      </Alert>
     )
   }
 
-  const sinTurnos = turnosProgramados.length === 0 && entreTurnos.length === 0
-  if (sinTurnos) {
+  if (turnosProgramados.length === 0 && entreTurnos.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
-        No hay turnos registrados para el odontólogo y la fecha seleccionados.
-      </div>
+      <Paper withBorder radius="md">
+        <EstadoVacio mensaje="No hay turnos registrados para el odontólogo y la fecha seleccionados." />
+      </Paper>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-sky-800">
-            Turnos programados ({turnosProgramados.length})
-          </h2>
-        </div>
-
-        {turnosProgramados.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-            Sin turnos programados en esta fecha.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {turnosProgramados.map((item) => (
-              <FilaTurnoRecepcion
-                key={item.turno.id}
-                item={item}
-                ocupado={accionandoTurnoId === item.turno.id}
-                onSolicitarCancelar={onSolicitarCancelar}
-                onMarcarAusente={onMarcarAusente}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-amber-800">
-            Entre-turnos ({entreTurnos.length})
-          </h2>
-        </div>
-
-        {entreTurnos.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-            Sin entre-turnos registrados en esta fecha.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {entreTurnos.map((item) => (
-              <FilaTurnoRecepcion
-                key={item.turno.id}
-                item={item}
-                ocupado={accionandoTurnoId === item.turno.id}
-                onSolicitarCancelar={onSolicitarCancelar}
-                onMarcarAusente={onMarcarAusente}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+    <Stack gap="lg">
+      <SeccionTurnos
+        titulo="Turnos programados"
+        color="blue.8"
+        vacio="Sin turnos programados en esta fecha."
+        items={turnosProgramados}
+        {...resto}
+      />
+      <SeccionTurnos
+        titulo="Entre-turnos"
+        color="yellow.8"
+        vacio="Sin entre-turnos registrados en esta fecha."
+        items={entreTurnos}
+        {...resto}
+      />
+    </Stack>
   )
 }
