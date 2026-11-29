@@ -138,6 +138,7 @@ builder.Services.AddScoped<CrearEntreTurnoUseCase>();
 builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
 builder.Services.AddSingleton<IReloj, RelojClinica>();
 builder.Services.AddScoped<ConsultarAgendaUseCase>();
+builder.Services.AddScoped<ObtenerTurnoUseCase>();
 
 // 7d. Inyección de dependencias de Odontograma
 builder.Services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
