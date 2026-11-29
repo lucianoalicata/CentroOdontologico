@@ -34,3 +34,11 @@ export function formatearFechaCalendario(fecha: string | null | undefined): stri
   const [, anio, mes, dia] = coincidencia;
   return dayjs(`${anio}-${mes}-${dia}`).isValid() ? `${dia}/${mes}/${anio}` : '-';
 }
+
+// Fecha local de hoy (o a unos días) como YYYY-MM-DD, para los campos de tipo fecha.
+export function fechaLocalIso(diasDesdeHoy = 0, hoy: Date = new Date()): string {
+  const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diasDesdeHoy)
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+  const dia = String(fecha.getDate()).padStart(2, '0')
+  return `${fecha.getFullYear()}-${mes}-${dia}`
+}
