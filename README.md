@@ -196,7 +196,7 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 | Rol | Correo | Ruta inicial |
 |---|---|---|
 | Administrador | `admin@clinica.test` | `/administrador` |
-| Secretaría | `secretaria@clinica.test` | `/secretaria` |
+| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` |
 | Odontólogo | `odontologo@clinica.test` | `/odontologo` |
 | Paciente | `paciente@clinica.test` | `/paciente` |
 
