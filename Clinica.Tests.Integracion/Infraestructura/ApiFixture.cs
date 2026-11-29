@@ -15,8 +15,7 @@ public sealed class ApiFixture : IAsyncLifetime
     public const string Password = "Integracion123!";
     public const string Coleccion = "API";
 
-    private readonly MySqlContainer _mysql = new MySqlBuilder()
-        .WithImage("mysql:8.0")
+    private readonly MySqlContainer _mysql = new MySqlBuilder("mysql:8.0")
         .WithDatabase("sigo_integracion")
         .WithCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci")
         .Build();

@@ -22,6 +22,9 @@
 	<ItemGroup>
 		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
 		<PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.2" />
+		<!-- Pomelo 8.0.2 trae MySqlConnector 2.3.5, con una vulnerabilidad conocida (GHSA-473q-m89c-ghf8).
+		     Se fija una versión corregida de la misma rama 2.x, compatible con Pomelo. -->
+		<PackageReference Include="MySqlConnector" Version="2.6.2" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.11" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
 			<PrivateAssets>all</PrivateAssets>
