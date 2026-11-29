@@ -8,4 +8,5 @@
   <Project Path="Clinica.Dominio/Clinica.Dominio.csproj" Id="f01e9a7a-9599-4f40-8c5d-7c457f33f81b" />
   <Project Path="Clinica.Infraestructura/Clinica.Infraestructura.csproj" Id="720b92c5-91f5-4f06-a69a-8ee37ff9e976" />
   <Project Path="Clinica.Tests/Clinica.Tests.csproj" Id="cb3dfbf9-87ee-4354-a71a-21d56d2c4961" />
+  <Project Path="Clinica.Tests.Integracion/Clinica.Tests.Integracion.csproj" />
 </Solution>

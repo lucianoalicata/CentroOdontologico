@@ -1,0 +1,41 @@
+# Matriz de autorización de la API
+
+Qué rol puede usar cada endpoint. La verifica automáticamente `MatrizAutorizacionTests` (proyecto `Clinica.Tests.Integracion`): sin token cada endpoint responde 401, un rol no permitido recibe 403 y un rol permitido recibe cualquier otra respuesta. Si se agrega o modifica un endpoint, se actualizan la prueba y esta tabla.
+
+Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** paciente. "Sí" significa que el rol pasa la autorización; el caso de uso puede igualmente rechazar la operación por reglas de negocio.
+
+## Políticas
+
+| Política | Roles | Dónde se usa |
+|---|---|---|
+| `SoloPersonal` | S, O, A | Pacientes, odontólogos y horarios, catálogo de prestaciones (lectura) |
+| `ConsultaHistoriaClinica` | O, A | Lectura de historia clínica, adjuntos y odontograma |
+| `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar y cerrar el odontograma |
+| `SoloAdministrador` | A | Alta, edición, baja y reactivación de prestaciones; listado completo |
+| Autenticado | S, O, A, P | Turnos: la regla por rol y pertenencia está en cada caso de uso |
+
+## Endpoints
+
+| Endpoint | S | O | A | P |
+|---|---|---|---|---|
+| `GET /api/auth/me` | Sí | Sí | Sí | Sí |
+| `GET, POST /api/pacientes` | Sí | Sí | Sí | No |
+| `GET, PUT, DELETE /api/pacientes/{id}`, `PATCH .../reactivar` | Sí | Sí | Sí | No |
+| `GET /api/odontologos`, `GET, POST .../{id}/horarios` | Sí | Sí | Sí | No |
+| `GET /api/prestaciones`, `GET /api/prestaciones/{id}` | Sí | Sí | Sí | No |
+| `GET /api/prestaciones/todas`, `POST`, `PUT`, `DELETE`, `PATCH .../reactivar` | No | No | Sí | No |
+| `GET /api/pacientes/{id}/historia-clinica` (`/evolucion`, `/prestaciones`) | No | Sí | Sí | No |
+| `POST .../historia-clinica/entradas`, `PUT .../historia-clinica/alertas` | No | Sí | No | No |
+| `GET /api/historia-clinica/entradas/{id}/adjuntos`, `GET .../adjuntos/{id}/contenido` | No | Sí | Sí | No |
+| `POST /api/historia-clinica/entradas/{id}/adjuntos` | No | Sí | No | No |
+| `GET /api/odontograma/condiciones`, `GET .../pacientes/{id}`, `GET .../piezas/{fdi}/historial` | No | Sí | Sí | No |
+| `POST /api/odontograma/pacientes/{id}/piezas/estados`, `POST .../inicial/cerrar` | No | Sí | No | No |
+| `GET /api/turnos/agenda` | Sí | Solo la propia | Sí | No |
+| `GET /api/turnos/franjas-libres` | Sí | Sí | Sí | Sí |
+| `POST /api/turnos/programados` | Sí | Solo en su agenda | Sí | Solo para sí mismo |
+| `POST /api/turnos/entre-turnos` | Sí | Solo en su agenda | Sí | No |
+| `GET /api/turnos/{id}` | Sí | Turnos propios | Sí | Turnos propios |
+| `POST /api/turnos/{id}/iniciar`, `/finalizar`, `/ausente`, `/vincular-paciente` | Sí | Turnos propios | Sí | No |
+| `POST /api/turnos/{id}/cancelar` | Sí | Turnos propios | Sí | Turnos propios |
+
+Las restricciones "propios" las aplican los casos de uso (`AccionesTurnoService`, `ObtenerTurnoUseCase`, `ConsultarAgendaUseCase`, `CrearEntreTurnoUseCase`) y están cubiertas por sus pruebas unitarias.

@@ -1,0 +1,140 @@
+using System.Net;
+using System.Net.Http.Json;
+using Clinica.Tests.Integracion.Infraestructura;
+
+namespace Clinica.Tests.Integracion.Autorizacion;
+
+/// <summary>
+/// Matriz de autorización: para cada endpoint, qué roles pueden usarlo.
+/// - Sin token: siempre 401.
+/// - Rol no permitido: 403.
+/// - Rol permitido: cualquier respuesta que no sea 401 ni 403 (puede ser 200, 400 o 404:
+///   lo que se prueba acá es el acceso, no el resultado del caso de uso).
+/// Las rutas usan ids inexistentes (999999) en las operaciones que modifican datos, para no
+/// alterar los datos de prueba. La documentación de esta matriz está en docs/matriz-autorizacion.md.
+/// </summary>
+[Collection(ApiFixture.Coleccion)]
+public class MatrizAutorizacionTests
+{
+    private const string Inexistente = "999999";
+    private static readonly Rol[] Personal = [Rol.Secretaria, Rol.Odontologo, Rol.Administrador];
+    private static readonly Rol[] Clinicos = [Rol.Odontologo, Rol.Administrador];
+    private static readonly Rol[] SoloOdontologo = [Rol.Odontologo];
+    private static readonly Rol[] SoloAdministrador = [Rol.Administrador];
+    private static readonly Rol[] Autenticados = [Rol.Secretaria, Rol.Odontologo, Rol.Administrador, Rol.Paciente];
+
+    /// <summary>Marca los endpoints que reciben un archivo (multipart/form-data) en lugar de JSON.</summary>
+    private static readonly object Multipart = new();
+
+    /// <summary>{od} se reemplaza por el id de perfil del odontólogo de prueba.</summary>
+    public static readonly IReadOnlyList<(string Metodo, string Ruta, Rol[] Permitidos, object? Cuerpo)> Matriz =
+    [
+        // Identidad
+        ("GET", "/api/auth/me", Autenticados, null),
+        ("GET", "/api/pacientes?pageIndex=1&pageSize=5", Personal, null),
+        ("GET", $"/api/pacientes/{Inexistente}", Personal, null),
+        ("POST", "/api/pacientes", Personal, new { }),
+        ("PUT", $"/api/pacientes/{Inexistente}", Personal, new { }),
+        ("DELETE", $"/api/pacientes/{Inexistente}", Personal, null),
+        ("PATCH", $"/api/pacientes/{Inexistente}/reactivar", Personal, null),
+        ("GET", "/api/odontologos", Personal, null),
+        ("GET", $"/api/odontologos/{Inexistente}/horarios", Personal, null),
+        ("POST", $"/api/odontologos/{Inexistente}/horarios", Personal, new { }),
+
+        // Prestaciones
+        ("GET", "/api/prestaciones", Personal, null),
+        ("GET", $"/api/prestaciones/{Inexistente}", Personal, null),
+        ("GET", "/api/prestaciones/todas", SoloAdministrador, null),
+        ("POST", "/api/prestaciones", SoloAdministrador, new { }),
+        ("PUT", $"/api/prestaciones/{Inexistente}", SoloAdministrador, new { }),
+        ("DELETE", $"/api/prestaciones/{Inexistente}", SoloAdministrador, null),
+        ("PATCH", $"/api/prestaciones/{Inexistente}/reactivar", SoloAdministrador, null),
+
+        // Historia clínica y adjuntos
+        ("GET", $"/api/pacientes/{Inexistente}/historia-clinica", Clinicos, null),
+        ("GET", $"/api/pacientes/{Inexistente}/historia-clinica/evolucion", Clinicos, null),
+        ("GET", $"/api/pacientes/{Inexistente}/historia-clinica/prestaciones", Clinicos, null),
+        ("POST", $"/api/pacientes/{Inexistente}/historia-clinica/entradas", SoloOdontologo, new { comentario = "Matriz" }),
+        ("PUT", $"/api/pacientes/{Inexistente}/historia-clinica/alertas", SoloOdontologo, new { alertasMedicas = "Matriz" }),
+        ("GET", $"/api/historia-clinica/entradas/{Inexistente}/adjuntos", Clinicos, null),
+        ("POST", $"/api/historia-clinica/entradas/{Inexistente}/adjuntos", SoloOdontologo, Multipart),
+        ("GET", $"/api/historia-clinica/adjuntos/{Inexistente}/contenido", Clinicos, null),
+
+        // Odontograma
+        ("GET", "/api/odontograma/condiciones", Clinicos, null),
+        ("GET", $"/api/odontograma/pacientes/{Inexistente}", Clinicos, null),
+        ("GET", $"/api/odontograma/pacientes/{Inexistente}/piezas/16/historial", Clinicos, null),
+        ("POST", $"/api/odontograma/pacientes/{Inexistente}/piezas/estados", SoloOdontologo, new { }),
+        ("POST", $"/api/odontograma/pacientes/{Inexistente}/inicial/cerrar", SoloOdontologo, null),
+
+        // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
+        ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),
+        ("POST", "/api/turnos/entre-turnos", Personal,
+            new { odontologoId = "{od}", fecha = "2099-01-05", nombre = "Matriz", telefono = "1100000000" }),
+        ("GET", $"/api/turnos/{Inexistente}", Autenticados, null),
+        ("POST", $"/api/turnos/{Inexistente}/iniciar", Autenticados, null),
+        ("POST", $"/api/turnos/{Inexistente}/finalizar", Autenticados, null),
+        ("POST", $"/api/turnos/{Inexistente}/ausente", Autenticados, null),
+        ("POST", $"/api/turnos/{Inexistente}/cancelar", Autenticados, new { motivo = "Matriz" }),
+        ("POST", $"/api/turnos/{Inexistente}/vincular-paciente", Autenticados, new { pacienteId = 1 }),
+    ];
+
+    public static TheoryData<string, string, string> Casos()
+    {
+        var datos = new TheoryData<string, string, string>();
+        foreach (var (metodo, ruta, _, _) in Matriz)
+        {
+            datos.Add(metodo, ruta, "Anonimo");
+            foreach (var rol in Enum.GetValues<Rol>())
+                datos.Add(metodo, ruta, rol.ToString());
+        }
+        return datos;
+    }
+
+    private readonly ApiFixture _api;
+
+    public MatrizAutorizacionTests(ApiFixture api) => _api = api;
+
+    [Theory]
+    [MemberData(nameof(Casos))]
+    public async Task Endpoint_CuandoLoUsaCadaRol_EntoncesRespetaLaMatriz(string metodo, string ruta, string rol)
+    {
+        var fila = Matriz.Single(f => f.Metodo == metodo && f.Ruta == ruta);
+        var odontologoId = await _api.OdontologoDePruebaIdAsync();
+        var cliente = rol == "Anonimo"
+            ? _api.ClienteAnonimo()
+            : await _api.ClienteComoAsync(Enum.Parse<Rol>(rol));
+
+        var pedido = new HttpRequestMessage(new HttpMethod(metodo), ruta.Replace("{od}", odontologoId.ToString()));
+        if (ReferenceEquals(fila.Cuerpo, Multipart))
+            pedido.Content = FormularioConArchivo();
+        else if (fila.Cuerpo is not null)
+            pedido.Content = JsonContent.Create(Reemplazar(fila.Cuerpo, odontologoId));
+
+        var respuesta = await cliente.SendAsync(pedido);
+        var estado = respuesta.StatusCode;
+
+        if (rol == "Anonimo")
+            Assert.Equal(HttpStatusCode.Unauthorized, estado);
+        else if (fila.Permitidos.Contains(Enum.Parse<Rol>(rol)))
+            Assert.True(estado is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden),
+                $"{rol} debería poder usar {metodo} {ruta}, pero respondió {(int)estado}.");
+        else
+            Assert.Equal(HttpStatusCode.Forbidden, estado);
+    }
+
+    private static MultipartFormDataContent FormularioConArchivo()
+    {
+        var archivo = new ByteArrayContent("%PDF-1.4"u8.ToArray());
+        archivo.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
+        return new MultipartFormDataContent { { archivo, "archivo", "matriz.pdf" } };
+    }
+
+    /// <summary>Sustituye el marcador {od} en los cuerpos anónimos por el id real del odontólogo.</summary>
+    private static object Reemplazar(object cuerpo, int odontologoId)
+    {
+        var propiedades = cuerpo.GetType().GetProperties()
+            .ToDictionary(p => p.Name, p => p.GetValue(cuerpo) is "{od}" ? odontologoId : p.GetValue(cuerpo));
+        return propiedades;
+    }
+}
