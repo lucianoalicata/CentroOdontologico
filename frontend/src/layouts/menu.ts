@@ -16,11 +16,14 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   Secretaria: [
     { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes },
+    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad },
   ],
   Administrador: [
     { etiqueta: 'Administración', ruta: RUTAS.administrador },
     { etiqueta: 'Prestaciones', ruta: RUTAS.prestaciones },
+    { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales },
+    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad },
   ],

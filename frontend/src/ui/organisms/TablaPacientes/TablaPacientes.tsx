@@ -1,7 +1,7 @@
 import { ActionIcon, Center, Group, Loader, Paper, Stack, Table, Tooltip } from '@mantine/core'
-import { IconDental, IconFileText } from '@tabler/icons-react'
+import { IconDental, IconFileText, IconReceipt2 } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
-import { rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
+import { rutaCuentaPaciente, rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
 import { formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
 import { BuscadorTexto } from '../../molecules/BuscadorTexto/BuscadorTexto'
@@ -110,6 +110,17 @@ export function TablaPacientes({
                             </ActionIcon>
                           </Tooltip>
                         )}
+                        <Tooltip label="Cuenta y cobertura">
+                          <ActionIcon
+                            component={Link}
+                            to={rutaCuentaPaciente(p.id)}
+                            variant="subtle"
+                            color="orange"
+                            aria-label="Cuenta y cobertura"
+                          >
+                            <IconReceipt2 size={16} />
+                          </ActionIcon>
+                        </Tooltip>
                         <AccionesTabla
                           onEditar={() => onEditar(p)}
                           onEliminar={() => onDarDeBaja(p)}

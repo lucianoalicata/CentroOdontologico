@@ -9,6 +9,12 @@ public class RelojClinica : IReloj
 
     public DateTime AhoraEnClinica => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ZonaClinica);
 
+    public DateTime AhoraUtc => DateTime.UtcNow;
+
+    /// <summary>Fecha en la clínica de un instante guardado en UTC (por ejemplo, la creación de una entrada).</summary>
+    public static DateOnly FechaEnClinica(DateTime utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), ZonaClinica));
+
     private static TimeZoneInfo ObtenerZona()
     {
         // Id IANA (Linux/macOS y Windows con ICU); el id de Windows queda como respaldo.

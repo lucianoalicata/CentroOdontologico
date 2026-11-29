@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatearFecha, formatearFechaCalendario } from './fechas';
+import { fechaLocalIso, formatearFecha, formatearFechaCalendario } from './fechas';
 
 describe('formatearFechaCalendario', () => {
   it('formatearFechaCalendario_CuandoRecibeFechaSinHora_EntoncesNoCorreElDia', () => {
@@ -21,5 +21,11 @@ describe('formatearFecha', () => {
   it('formatearFecha_CuandoRecibeMarcaUtc_EntoncesLaMuestraEnHoraLocal', () => {
     // 02:00 UTC del 11/05 son las 23:00 del 10/05 en Argentina (UTC-3).
     expect(formatearFecha('2000-05-11T02:00:00Z')).toBe('10/05/2000');
+  });
+});
+
+describe('fechaLocalIso', () => {
+  it('fechaLocalIso_CuandoSumaDiasQueCruzanElMes_EntoncesDevuelveLaFechaLocal', () => {
+    expect(fechaLocalIso(3, new Date(2026, 10, 29, 23, 30))).toBe('2026-12-02');
   });
 });

@@ -10,4 +10,7 @@ public interface IReloj
     /// la fecha y hora de un turno, que se cargan en hora local.
     /// </summary>
     DateTime AhoraEnClinica { get; }
+
+    /// <summary>Instante actual en UTC, para las fechas que se guardan (verificaciones, pagos).</summary>
+    DateTime AhoraUtc { get; }
 }

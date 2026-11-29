@@ -45,6 +45,15 @@ const AgendaRecepcionPage = lazy(() =>
     default: m.AgendaRecepcionPage,
   })),
 )
+const ObrasSocialesPage = lazy(() =>
+  import('../features/obrasSociales/ObrasSocialesPage').then((m) => ({ default: m.ObrasSocialesPage })),
+)
+const PresentacionesPage = lazy(() =>
+  import('../features/obrasSociales/PresentacionesPage').then((m) => ({ default: m.PresentacionesPage })),
+)
+const CuentaPacientePage = lazy(() =>
+  import('../features/pagos/CuentaPacientePage').then((m) => ({ default: m.CuentaPacientePage })),
+)
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
@@ -76,6 +85,7 @@ export function AppRouter() {
               element={<PanelProvisorioPage titulo="Administración" />}
             />
             <Route path={RUTAS.prestaciones} element={<PrestacionesPage />} />
+            <Route path={RUTAS.obrasSociales} element={<ObrasSocialesPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria']} />}>
@@ -98,8 +108,14 @@ export function AppRouter() {
             />
           </Route>
 
+          {/* Cobros y presentaciones a obras sociales: secretaría y administrador */}
+          <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
+            <Route path={RUTAS.presentaciones} element={<PresentacionesPage />} />
+          </Route>
+
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
+            <Route path={RUTAS.cuentaPaciente} element={<CuentaPacientePage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
           </Route>
 

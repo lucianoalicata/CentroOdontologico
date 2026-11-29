@@ -5,3 +5,24 @@ body,
 #root {
   min-height: 100%;
 }
+
+/* Planilla para el Círculo Odontológico: oculta en pantalla, es lo único que se imprime. */
+.planilla-imprimible {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .planilla-imprimible,
+  .planilla-imprimible * {
+    visibility: visible;
+  }
+  .planilla-imprimible {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 16px;
+  }
+}

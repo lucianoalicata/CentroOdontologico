@@ -21,6 +21,7 @@ public class MatrizAutorizacionTests
     private static readonly Rol[] Clinicos = [Rol.Odontologo, Rol.Administrador];
     private static readonly Rol[] SoloOdontologo = [Rol.Odontologo];
     private static readonly Rol[] SoloAdministrador = [Rol.Administrador];
+    private static readonly Rol[] Cobros = [Rol.Secretaria, Rol.Administrador];
     private static readonly Rol[] Autenticados = [Rol.Secretaria, Rol.Odontologo, Rol.Administrador, Rol.Paciente];
 
     /// <summary>Marca los endpoints que reciben un archivo (multipart/form-data) en lugar de JSON.</summary>
@@ -66,6 +67,41 @@ public class MatrizAutorizacionTests
         ("GET", $"/api/odontograma/pacientes/{Inexistente}/piezas/16/historial", Clinicos, null),
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/piezas/estados", SoloOdontologo, new { }),
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/inicial/cerrar", SoloOdontologo, null),
+
+        // Obras sociales y afiliaciones
+        ("GET", "/api/obras-sociales", Personal, null),
+        ("GET", "/api/obras-sociales/todas", SoloAdministrador, null),
+        ("GET", $"/api/obras-sociales/{Inexistente}", Personal, null),
+        ("POST", "/api/obras-sociales", SoloAdministrador, new { }),
+        ("PUT", $"/api/obras-sociales/{Inexistente}", SoloAdministrador, new { }),
+        ("DELETE", $"/api/obras-sociales/{Inexistente}", SoloAdministrador, null),
+        ("PATCH", $"/api/obras-sociales/{Inexistente}/reactivar", SoloAdministrador, null),
+        ("GET", $"/api/pacientes/{Inexistente}/afiliaciones", Personal, null),
+        ("POST", $"/api/pacientes/{Inexistente}/afiliaciones", Personal, new { obraSocialId = 1, numeroAfiliado = "123456" }),
+        ("PUT", $"/api/afiliaciones/{Inexistente}", Personal, new { numeroAfiliado = "123456" }),
+        ("DELETE", $"/api/afiliaciones/{Inexistente}", Personal, null),
+        ("POST", $"/api/afiliaciones/{Inexistente}/verificar", Personal, null),
+
+        // Cuenta corriente y presupuestos
+        ("GET", $"/api/pacientes/{Inexistente}/cuenta-corriente", Personal, null),
+        ("GET", $"/api/pacientes/{Inexistente}/atenciones-pendientes", Personal, null),
+        ("POST", "/api/cargos/atencion", Personal, new { entradaId = 999999 }),
+        ("POST", $"/api/pacientes/{Inexistente}/cargos", Cobros, new { concepto = "Matriz", importe = 1 }),
+        ("POST", $"/api/cargos/{Inexistente}/cuotas", Cobros, new { cantidad = 3, primerVencimiento = "2099-01-05" }),
+        ("POST", $"/api/cargos/{Inexistente}/pagos", Cobros, new { monto = 1, medio = "Efectivo" }),
+        ("POST", $"/api/cargos/{Inexistente}/anular", Cobros, new { motivo = "Matriz" }),
+        ("GET", $"/api/pacientes/{Inexistente}/presupuestos", Personal, null),
+        ("POST", $"/api/pacientes/{Inexistente}/presupuestos", SoloOdontologo, new { items = Array.Empty<object>() }),
+        ("POST", $"/api/presupuestos/{Inexistente}/aceptar", Personal, new { }),
+        ("POST", $"/api/presupuestos/{Inexistente}/rechazar", Personal, null),
+
+        // Presentaciones a obras sociales
+        ("GET", "/api/presentaciones", Cobros, null),
+        ("GET", $"/api/presentaciones/{Inexistente}", Cobros, null),
+        ("POST", "/api/presentaciones/armar", Cobros, new { obraSocialId = 999999, anio = 2026, mes = 1 }),
+        ("POST", $"/api/presentaciones/{Inexistente}/items/1/cargado-en-portal", Cobros, new { codigoAutorizacion = "X" }),
+        ("POST", $"/api/presentaciones/{Inexistente}/presentar", Cobros, null),
+        ("POST", $"/api/presentaciones/{Inexistente}/items/1/resultado", Cobros, new { aceptado = true }),
 
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),

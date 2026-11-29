@@ -11,6 +11,9 @@ export const RUTAS = {
   pacientes: '/pacientes',
   disponibilidad: '/disponibilidad',
   prestaciones: '/prestaciones',
+  obrasSociales: '/obras-sociales',
+  presentaciones: '/presentaciones',
+  cuentaPaciente: '/pacientes/:pacienteId/cuenta',
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',
   odontograma: '/pacientes/:pacienteId/odontograma',
   prohibido: '/prohibido',
@@ -18,6 +21,8 @@ export const RUTAS = {
 
 export const rutaHistoriaClinica = (pacienteId: number) =>
   `/pacientes/${pacienteId}/historia-clinica`
+
+export const rutaCuentaPaciente = (pacienteId: number) => `/pacientes/${pacienteId}/cuenta`
 
 export const rutaAtencion = (turnoId: number) => `/atencion/${turnoId}`
 
