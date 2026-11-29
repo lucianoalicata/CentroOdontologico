@@ -30,6 +30,7 @@ export interface BocaOdontogramaSvgProps {
   marcas: MarcaOdontograma[];
   denticion?: Denticion;
   piezaSeleccionada?: number | null;
+  caraSeleccionada?: CaraDental | null;
   soloLectura?: boolean;
   modoCara?: boolean;
   onCaraClick?: (pieza: number, cara: CaraDental) => void;
@@ -40,6 +41,7 @@ export function BocaOdontogramaSvg({
   marcas,
   denticion = 'permanente',
   piezaSeleccionada = null,
+  caraSeleccionada = null,
   soloLectura = true,
   modoCara = false,
   onCaraClick,
@@ -173,6 +175,7 @@ export function BocaOdontogramaSvg({
           geo={p}
           marcas={marcas}
           piezaSeleccionada={piezaSeleccionada}
+          caraSeleccionada={piezaSeleccionada === p.pieza ? caraSeleccionada : null}
           soloLectura={soloLectura}
           modoCara={modoCara}
           onCaraClick={onCaraClick}
@@ -189,6 +192,7 @@ function PiezaSvg({
   geo,
   marcas,
   piezaSeleccionada,
+  caraSeleccionada,
   soloLectura,
   modoCara,
   onCaraClick,
@@ -244,21 +248,21 @@ function PiezaSvg({
             {regiones.map((r) => {
               const marca = propias.find((m) => m.cara === r.cara);
               const color = marca ? condicionPorId(marca.condicion).color : 'transparent';
+              const caraActiva = caraSeleccionada === r.cara;
               return (
                 <path
                   key={r.cara}
                   d={r.path}
                   fill={color}
                   fillOpacity={marca ? 0.85 : 0}
-                  stroke={hover ? '#1971c2' : '#ced4da'}
-                  strokeOpacity={0.55}
-                  strokeWidth={0.8}
+                  stroke={caraActiva ? '#1864ab' : hover ? '#1971c2' : '#ced4da'}
+                  strokeOpacity={caraActiva ? 1 : 0.55}
+                  strokeWidth={caraActiva ? 1.8 : 0.8}
                   pointerEvents="all"
                   onClick={() => {
-                    if (modoCara && onCaraClick) {
+                    onPiezaClick?.(geo.pieza);
+                    if (onCaraClick) {
                       onCaraClick(geo.pieza, r.cara);
-                    } else {
-                      onPiezaClick?.(geo.pieza);
                     }
                   }}
                 >
