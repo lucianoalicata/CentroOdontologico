@@ -92,4 +92,18 @@ public class AfiliacionTests
 
         Assert.False(afiliacion.PuedeFacturarse);
     }
+
+    [Fact]
+    public void Reincorporar_CuandoVuelveConElMismoNumero_EntoncesQuedaActivaPeroSinVerificar()
+    {
+        var afiliacion = Nueva();
+        afiliacion.RegistrarVerificacion(EstadoVerificacion.Activa, Ahora, null);
+        afiliacion.Desactivar();
+
+        afiliacion.Reincorporar("123456789", null);
+
+        Assert.True(afiliacion.Activo);
+        Assert.Equal(EstadoVerificacion.SinVerificar, afiliacion.EstadoVerificacion);
+        Assert.Null(afiliacion.Plan);
+    }
 }

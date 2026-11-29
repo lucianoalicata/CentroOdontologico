@@ -4,6 +4,7 @@ using Clinica.Dominio.HistoriaClinica;
 using Clinica.Dominio.Identidad;
 using Clinica.Dominio.Turnos;
 using Clinica.Dominio.Odontograma;
+using Clinica.Dominio.ObrasSociales;
 using OdontogramaEntidad = Clinica.Dominio.Odontograma.Odontograma;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,6 +30,8 @@ public class ClinicaDbContext : DbContext, IUnitOfWork
     public DbSet<OdontogramaEntidad> Odontogramas => Set<OdontogramaEntidad>();
     public DbSet<PiezaOdontograma> PiezasOdontograma => Set<PiezaOdontograma>();
     public DbSet<EstadoPieza> EstadosPieza => Set<EstadoPieza>();
+    public DbSet<ObraSocial> ObrasSociales => Set<ObraSocial>();
+    public DbSet<Afiliacion> Afiliaciones => Set<Afiliacion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

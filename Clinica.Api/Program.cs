@@ -7,6 +7,8 @@ using Clinica.Aplicacion.HistoriaClinica.Servicios;
 using Clinica.Aplicacion.Identidad.Puertos;
 using Clinica.Aplicacion.Identidad.Servicios;
 using Clinica.Aplicacion.Identidad;
+using Clinica.Aplicacion.ObrasSociales.Puertos;
+using Clinica.Aplicacion.ObrasSociales.Servicios;
 using Clinica.Aplicacion.Odontograma.Puertos;
 using Clinica.Aplicacion.Odontograma.Servicios;
 using Clinica.Aplicacion.Turnos.Puertos;
@@ -14,6 +16,7 @@ using Clinica.Aplicacion.Turnos.Servicios;
 using Clinica.Dominio.Comun;
 using Clinica.Dominio.HistoriaClinica;
 using Clinica.Dominio.Identidad;
+using Clinica.Dominio.ObrasSociales;
 using Clinica.Dominio.Odontograma;
 using Clinica.Dominio.Turnos;
 using Clinica.Infraestructura.Comun;
@@ -23,6 +26,10 @@ using Clinica.Infraestructura.HistoriaClinica.Datos;
 using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
+using Clinica.Infraestructura.ObrasSociales.Consultas;
+using Clinica.Infraestructura.ObrasSociales.Datos;
+using Clinica.Infraestructura.ObrasSociales.Repositorios;
+using Clinica.Infraestructura.ObrasSociales.Servicios;
 using Clinica.Infraestructura.Odontograma.Consultas;
 using Clinica.Infraestructura.Odontograma.Datos;
 using Clinica.Infraestructura.Odontograma.Repositorios;
@@ -149,6 +156,14 @@ builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
 builder.Services.AddScoped<ListarCondicionesDentalesUseCase>();
+
+// 7e. Inyección de dependencias de Obras sociales
+builder.Services.AddScoped<IObraSocialRepository, ObraSocialRepository>();
+builder.Services.AddScoped<IAfiliacionRepository, AfiliacionRepository>();
+builder.Services.AddScoped<IConsultaPacientesObrasSociales, ConsultaPacientesObrasSociales>();
+builder.Services.AddScoped<IVerificadorAfiliacion, VerificadorAfiliacionSimulado>();
+builder.Services.AddScoped<ObraSocialService>();
+builder.Services.AddScoped<AfiliacionService>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();
 
 // 8. Usuario actual / Contexto HTTP
@@ -188,6 +203,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosCli
 
     await NomencladorSeeder.SeedAsync(db);
     await CondicionesDentalesSeeder.SeedAsync(db);
+    await ObrasSocialesSeeder.SeedAsync(db);
 }
 
 // 10. Pipeline HTTP y Middlewares

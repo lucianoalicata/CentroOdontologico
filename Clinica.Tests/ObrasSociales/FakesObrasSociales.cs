@@ -1,0 +1,83 @@
+using Clinica.Aplicacion.ObrasSociales.Puertos;
+using Clinica.Dominio.ObrasSociales;
+using Clinica.Tests.Turnos;
+
+namespace Clinica.Tests.ObrasSociales;
+
+internal class FakeObrasSociales : IObraSocialRepository
+{
+    private int _siguienteId = 1;
+    public List<ObraSocial> Lista { get; } = new();
+
+    public ObraSocial Sembrar(ObraSocial obraSocial)
+    {
+        Lista.Add(AsignadorId.ConId(obraSocial, _siguienteId++));
+        return obraSocial;
+    }
+
+    public Task AgregarAsync(ObraSocial obraSocial, CancellationToken ct = default)
+    {
+        Sembrar(obraSocial);
+        return Task.CompletedTask;
+    }
+
+    public Task<ObraSocial?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(o => o.Id == id && o.Activo));
+
+    public Task<ObraSocial?> ObtenerPorIdIncluyendoInactivasAsync(int id, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(o => o.Id == id));
+
+    public Task<ObraSocial?> ObtenerPorCodigoIncluyendoInactivasAsync(string codigo, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(o => o.Codigo == codigo.Trim().ToUpperInvariant()));
+
+    public Task<IReadOnlyList<ObraSocial>> ListarAsync(bool incluirInactivas, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<ObraSocial>>(
+            Lista.Where(o => incluirInactivas || o.Activo).OrderBy(o => o.Nombre).ToList());
+}
+
+internal class FakeAfiliaciones : IAfiliacionRepository
+{
+    private int _siguienteId = 1;
+    public List<Afiliacion> Lista { get; } = new();
+
+    public Afiliacion Sembrar(Afiliacion afiliacion)
+    {
+        Lista.Add(AsignadorId.ConId(afiliacion, _siguienteId++));
+        return afiliacion;
+    }
+
+    public Task AgregarAsync(Afiliacion afiliacion, CancellationToken ct = default)
+    {
+        Sembrar(afiliacion);
+        return Task.CompletedTask;
+    }
+
+    public Task<Afiliacion?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(a => a.Id == id && a.Activo));
+
+    public Task<Afiliacion?> ObtenerDelPacienteIncluyendoInactivasAsync(int pacienteId, int obraSocialId, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(a => a.PacienteId == pacienteId && a.ObraSocialId == obraSocialId));
+
+    public Task<IReadOnlyList<Afiliacion>> ListarPorPacienteAsync(int pacienteId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Afiliacion>>(Lista.Where(a => a.PacienteId == pacienteId && a.Activo).ToList());
+}
+
+internal class FakeConsultaPacientesObrasSociales : IConsultaPacientesObrasSociales
+{
+    public HashSet<int> Activos { get; } = new();
+
+    public Task<bool> ExistePacienteActivoAsync(int pacienteId, CancellationToken ct = default) =>
+        Task.FromResult(Activos.Contains(pacienteId));
+}
+
+internal class FakeVerificador : IVerificadorAfiliacion
+{
+    public ResultadoVerificacion Resultado { get; set; } = new(EstadoVerificacion.Activa, "Afiliado al día");
+    public (string Codigo, string Numero)? UltimaConsulta { get; private set; }
+
+    public Task<ResultadoVerificacion> VerificarAsync(string codigoObraSocial, string numeroAfiliado, CancellationToken ct = default)
+    {
+        UltimaConsulta = (codigoObraSocial, numeroAfiliado);
+        return Task.FromResult(Resultado);
+    }
+}

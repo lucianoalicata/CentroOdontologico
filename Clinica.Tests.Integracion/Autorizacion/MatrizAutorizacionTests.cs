@@ -67,6 +67,20 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/piezas/estados", SoloOdontologo, new { }),
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/inicial/cerrar", SoloOdontologo, null),
 
+        // Obras sociales y afiliaciones
+        ("GET", "/api/obras-sociales", Personal, null),
+        ("GET", "/api/obras-sociales/todas", SoloAdministrador, null),
+        ("GET", $"/api/obras-sociales/{Inexistente}", Personal, null),
+        ("POST", "/api/obras-sociales", SoloAdministrador, new { }),
+        ("PUT", $"/api/obras-sociales/{Inexistente}", SoloAdministrador, new { }),
+        ("DELETE", $"/api/obras-sociales/{Inexistente}", SoloAdministrador, null),
+        ("PATCH", $"/api/obras-sociales/{Inexistente}/reactivar", SoloAdministrador, null),
+        ("GET", $"/api/pacientes/{Inexistente}/afiliaciones", Personal, null),
+        ("POST", $"/api/pacientes/{Inexistente}/afiliaciones", Personal, new { obraSocialId = 1, numeroAfiliado = "123456" }),
+        ("PUT", $"/api/afiliaciones/{Inexistente}", Personal, new { numeroAfiliado = "123456" }),
+        ("DELETE", $"/api/afiliaciones/{Inexistente}", Personal, null),
+        ("POST", $"/api/afiliaciones/{Inexistente}/verificar", Personal, null),
+
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),
         ("POST", "/api/turnos/entre-turnos", Personal,

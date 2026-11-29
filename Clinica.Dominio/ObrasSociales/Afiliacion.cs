@@ -51,6 +51,23 @@ public class Afiliacion : EntidadConBorradoLogico
         Plan = planNormalizado;
     }
 
+    /// <summary>
+    /// Vuelve a dar de alta una afiliación dada de baja. La verificación anterior no vale
+    /// (pudo cambiar su situación mientras estuvo de baja), aunque el número sea el mismo.
+    /// </summary>
+    public void Reincorporar(string numeroAfiliado, string? plan)
+    {
+        var numero = NormalizarNumero(numeroAfiliado);
+        var planNormalizado = NormalizarPlan(plan);
+
+        NumeroAfiliado = numero;
+        Plan = planNormalizado;
+        EstadoVerificacion = EstadoVerificacion.SinVerificar;
+        FechaVerificacion = null;
+        DetalleVerificacion = null;
+        Reactivar();
+    }
+
     public void RegistrarVerificacion(EstadoVerificacion resultado, DateTime fechaUtc, string? detalle)
     {
         if (resultado == EstadoVerificacion.SinVerificar || !Enum.IsDefined(resultado))
