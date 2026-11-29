@@ -92,6 +92,10 @@ Se utiliza [Conventional Commits](https://www.conventionalcommits.org/lang/es/).
    Si el cambio agrega o modifica un endpoint, actualizar la matriz de autorización
    (`Clinica.Tests.Integracion/Autorizacion/MatrizAutorizacionTests.cs` y `docs/matriz-autorizacion.md`).
 
+   El flujo de CI (`.github/workflows/ci.yml`) repite estas verificaciones en cada pull request:
+   compila en Release, corre las pruebas unitarias y de integración, rechaza paquetes NuGet con
+   vulnerabilidades conocidas, y en el frontend ejecuta `lint`, Vitest y `build`.
+
 3. **Abrir el pull request** hacia `development` completando la [plantilla](#10-plantilla-de-pull-request). El título sigue la convención de commits.
 4. **Solicitar revisión** a otro integrante. El autor no aprueba su propio *pull request*.
 5. **Resolver los comentarios** con nuevos commits en la misma rama.
