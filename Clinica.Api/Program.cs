@@ -21,6 +21,11 @@ using Clinica.Dominio.Turnos;
 using Clinica.Dominio.Odontograma;
 using Clinica.Aplicacion.Odontograma.Puertos;
 using Clinica.Aplicacion.Odontograma.Servicios;
+using Clinica.Dominio.Odontograma;
+using Clinica.Infraestructura.Odontograma.Consultas;
+using Clinica.Infraestructura.Odontograma.Repositorios;
+using Clinica.Aplicacion.Odontograma.Puertos;
+using Clinica.Aplicacion.Odontograma.Servicios;
 using Clinica.Infraestructura.Odontograma.Repositorios;
 using Clinica.Infraestructura.Turnos.Repositorios;
 using Clinica.Aplicacion.Comun.Puertos;
@@ -140,6 +145,7 @@ builder.Services.AddScoped<ConsultarAgendaUseCase>();
 
 // 7d. Inyección de dependencias de Odontograma
 builder.Services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
+builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdontograma>();
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
