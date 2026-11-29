@@ -57,3 +57,5 @@ public record HistorialPiezaItemDto(
     int? EntradaHistoriaClinicaId,
     DateTime FechaRegistro
 );
+/// <summary>Condición del catálogo que se puede registrar en una pieza o superficie.</summary>
+public record CondicionDentalDto(int Id, string Codigo, string Nombre, bool AplicaPorSuperficie);

@@ -24,6 +24,7 @@ using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.Odontograma.Consultas;
+using Clinica.Infraestructura.Odontograma.Datos;
 using Clinica.Infraestructura.Odontograma.Repositorios;
 using Clinica.Infraestructura.Persistencia;
 using Clinica.Infraestructura.Turnos.Consultas;
@@ -147,6 +148,7 @@ builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdont
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
+builder.Services.AddScoped<ListarCondicionesDentalesUseCase>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();
 
 // 8. Usuario actual / Contexto HTTP
@@ -184,6 +186,7 @@ if (app.Environment.IsDevelopment())
     }
 
     await NomencladorSeeder.SeedAsync(db);
+    await CondicionesDentalesSeeder.SeedAsync(db);
 }
 
 // 10. Pipeline HTTP y Middlewares
