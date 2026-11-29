@@ -48,6 +48,9 @@ const AgendaRecepcionPage = lazy(() =>
 const ObrasSocialesPage = lazy(() =>
   import('../features/obrasSociales/ObrasSocialesPage').then((m) => ({ default: m.ObrasSocialesPage })),
 )
+const PresentacionesPage = lazy(() =>
+  import('../features/obrasSociales/PresentacionesPage').then((m) => ({ default: m.PresentacionesPage })),
+)
 const CuentaPacientePage = lazy(() =>
   import('../features/pagos/CuentaPacientePage').then((m) => ({ default: m.CuentaPacientePage })),
 )
@@ -103,6 +106,11 @@ export function AppRouter() {
               path={RUTAS.paciente}
               element={<PanelProvisorioPage titulo="Portal del paciente" />}
             />
+          </Route>
+
+          {/* Cobros y presentaciones a obras sociales: secretaría y administrador */}
+          <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
+            <Route path={RUTAS.presentaciones} element={<PresentacionesPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
