@@ -84,7 +84,7 @@ public class HistoriaClinicaModeloEfTests
     {
         var tipo = Tipo<PrestacionRealizada>();
 
-        Assert.Empty(tipo.GetForeignKeys().Where(fk => fk.PrincipalEntityType.ClrType == typeof(Prestacion)));
+        Assert.DoesNotContain(tipo.GetForeignKeys(), fk => fk.PrincipalEntityType.ClrType == typeof(Prestacion));
         Assert.Null(tipo.FindProperty(nameof(PrestacionRealizada.Subtotal)));
     }
 
@@ -116,8 +116,8 @@ public class HistoriaClinicaModeloEfTests
 
         contexto.Add(historia);
 
-        Assert.Equal(1, contexto.ChangeTracker.Entries<EntradaHistoriaClinica>().Count());
-        Assert.Equal(1, contexto.ChangeTracker.Entries<PrestacionRealizada>().Count());
+        Assert.Single(contexto.ChangeTracker.Entries<EntradaHistoriaClinica>());
+        Assert.Single(contexto.ChangeTracker.Entries<PrestacionRealizada>());
         Assert.All(contexto.ChangeTracker.Entries(), e => Assert.Equal(EntityState.Added, e.State));
     }
 }
