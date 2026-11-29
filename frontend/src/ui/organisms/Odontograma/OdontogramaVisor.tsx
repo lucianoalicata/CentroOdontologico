@@ -1,9 +1,19 @@
 import { useState } from 'react';
-import { Badge, Box, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Group,
+  Paper,
+  SegmentedControl,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { MARCAS_ODONTOGRAMA_PRUEBA } from '../../../domain/odontograma/datosPrueba';
 import {
   COLOR_ETAPA,
   condicionPorId,
+  denticionSugerida,
   NOMBRE_CARA,
   type CaraDental,
   type Denticion,
@@ -18,6 +28,8 @@ export interface OdontogramaVisorProps {
   marcasIniciales?: MarcaOdontograma[];
   onChangeMarcas?: (marcas: MarcaOdontograma[]) => void;
   denticion?: Denticion;
+  onDenticionChange?: (denticion: Denticion) => void;
+  edadPaciente?: number | null;
   soloLectura?: boolean;
   modoCara?: boolean;
   piezaSeleccionada?: number | null;
@@ -30,7 +42,9 @@ export function OdontogramaVisor({
   marcas: marcasControladas,
   marcasIniciales = MARCAS_ODONTOGRAMA_PRUEBA,
   onChangeMarcas,
-  denticion = 'permanente',
+  denticion: denticionControlada,
+  onDenticionChange,
+  edadPaciente = null,
   soloLectura = true,
   modoCara = true,
   piezaSeleccionada: piezaControlada,
@@ -38,12 +52,24 @@ export function OdontogramaVisor({
   onCaraClick,
   onPiezaClick,
 }: OdontogramaVisorProps) {
+  const sugerida = denticionSugerida(edadPaciente);
+  const [denticionInterna, setDenticionInterna] = useState<Denticion>(
+    sugerida === 'temporal' ? 'temporal' : 'permanente',
+  );
   const [marcasInternas, setMarcasInternas] = useState<MarcaOdontograma[]>(marcasIniciales);
   const [piezaInterna, setPiezaInterna] = useState<number | null>(null);
   const [caraSeleccionada, setCaraSeleccionada] = useState<CaraDental | null>(null);
 
+  const denticionActual = denticionControlada ?? denticionInterna;
   const marcasActuales = marcasControladas ?? marcasInternas;
   const piezaActual = piezaControlada !== undefined ? piezaControlada : piezaInterna;
+
+  const cambiarDenticion = (siguiente: Denticion) => {
+    if (!denticionControlada) {
+      setDenticionInterna(siguiente);
+    }
+    onDenticionChange?.(siguiente);
+  };
 
   const actualizarMarcas = (siguiente: MarcaOdontograma[]) => {
     if (!marcasControladas) {
@@ -90,12 +116,35 @@ export function OdontogramaVisor({
 
   return (
     <Stack gap="md">
+      <Group justify="space-between" align="center" wrap="wrap">
+        <Group gap="xs">
+          <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+            Dentición
+          </Text>
+          {sugerida === 'mixta' && edadPaciente !== null && (
+            <Badge size="xs" color="yellow" variant="light">
+              Dentición mixta ({edadPaciente} años)
+            </Badge>
+          )}
+        </Group>
+
+        <SegmentedControl
+          size="xs"
+          value={denticionActual}
+          onChange={(val) => cambiarDenticion(val as Denticion)}
+          data={[
+            { label: 'Permanente (11–48)', value: 'permanente' },
+            { label: 'Temporal (51–85)', value: 'temporal' },
+          ]}
+        />
+      </Group>
+
       <SimpleGrid cols={{ base: 1, md: soloLectura ? 1 : 2 }} spacing="md">
         <Paper withBorder p="md" radius="md" bg="gray.0">
           <Box maw={540} mx="auto">
             <BocaOdontogramaSvg
               marcas={marcasActuales}
-              denticion={denticion}
+              denticion={denticionActual}
               piezaSeleccionada={piezaActual}
               caraSeleccionada={caraSeleccionada}
               soloLectura={soloLectura}

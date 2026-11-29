@@ -54,6 +54,17 @@ export const NOMBRE_CARA: Record<CaraDental, string> = {
   O: 'Oclusal / Incisal',
 };
 
+export type SugerenciaDenticion = 'permanente' | 'temporal' | 'mixta';
+
+export function denticionSugerida(edadPaciente: number | null | undefined): SugerenciaDenticion {
+  if (edadPaciente === null || edadPaciente === undefined || Number.isNaN(edadPaciente)) {
+    return 'permanente';
+  }
+  if (edadPaciente <= 6) return 'temporal';
+  if (edadPaciente <= 12) return 'mixta';
+  return 'permanente';
+}
+
 export const CONDICIONES_DENTALES: DefinicionCondicion[] = [
   { id: 'caries', nombre: 'Caries', signo: 'C', porCara: true, color: '#e03131' },
   { id: 'obturacion', nombre: 'Obturación / Restauración', signo: 'OB', porCara: true, color: '#1971c2' },
