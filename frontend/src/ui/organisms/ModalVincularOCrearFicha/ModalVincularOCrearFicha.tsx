@@ -45,14 +45,15 @@ export function ModalVincularOCrearFicha({
 
   useEffect(() => {
     if (!turno) return;
-    setErrorLocal(null);
-    setBusqueda('');
-    setFichaSeleccionadaId(null);
-    setNombreCompleto('');
-    setDni('');
-    void agendaOdontologoRepository
-      .buscarFichasExistentes('')
-      .then(setResultados);
+    let activo = true;
+    void agendaOdontologoRepository.buscarFichasExistentes('').then((items) => {
+      if (activo) {
+        setResultados(items);
+      }
+    });
+    return () => {
+      activo = false;
+    };
   }, [turno]);
 
   const handleBuscar = async (valor: string) => {
