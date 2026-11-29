@@ -16,6 +16,12 @@ public class EntradaHistoriaClinica : Entidad
     public int OdontologoId { get; private set; }
     public string? Comentario { get; private set; }
     public int? CorrigeEntradaId { get; private set; }
+
+    /// <summary>
+    /// Turno en el que se hizo la atención (referencia a Turno.Id, sin navegación entre módulos).
+    /// Es opcional: una entrada también puede cargarse fuera de un turno, por ejemplo una corrección.
+    /// </summary>
+    public int? TurnoId { get; private set; }
     public IReadOnlyCollection<PrestacionRealizada> Prestaciones => _prestaciones.AsReadOnly();
 
     protected EntradaHistoriaClinica() { }
@@ -24,13 +30,15 @@ public class EntradaHistoriaClinica : Entidad
         int odontologoId,
         string? comentario,
         IEnumerable<PrestacionRealizada>? prestaciones = null,
-        int? corrigeEntradaId = null)
+        int? corrigeEntradaId = null,
+        int? turnoId = null)
     {
         OdontologoId = Guard.IdValido(odontologoId, "Odontólogo");
         Comentario = NormalizarComentario(comentario);
         CorrigeEntradaId = corrigeEntradaId.HasValue
             ? Guard.IdValido(corrigeEntradaId.Value, "Entrada a corregir")
             : null;
+        TurnoId = turnoId.HasValue ? Guard.IdValido(turnoId.Value, "Turno") : null;
 
         if (prestaciones is not null)
             _prestaciones.AddRange(prestaciones);

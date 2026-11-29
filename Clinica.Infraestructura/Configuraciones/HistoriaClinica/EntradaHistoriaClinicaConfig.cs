@@ -17,6 +17,9 @@ public class EntradaHistoriaClinicaConfig : IEntityTypeConfiguration<EntradaHist
         // Listado cronológico de una historia
         builder.HasIndex(e => new { e.HistoriaClinicaId, e.FechaCreacion });
 
+        // Turno se referencia solo por Id (otro módulo): índice para consultar la atención, sin FK.
+        builder.HasIndex(e => e.TurnoId);
+
         // Autor de la entrada
         builder.HasOne<OdontologoPerfil>()
             .WithMany()

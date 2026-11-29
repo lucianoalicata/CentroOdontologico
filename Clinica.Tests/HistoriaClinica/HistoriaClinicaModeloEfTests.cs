@@ -89,6 +89,17 @@ public class HistoriaClinicaModeloEfTests
     }
 
     [Fact]
+    public void TurnoId_CuandoSeConfigura_EntoncesTieneIndiceYNoTieneFkAlModuloDeTurnos()
+    {
+        var tipo = Tipo<EntradaHistoriaClinica>();
+        var propiedad = tipo.FindProperty(nameof(EntradaHistoriaClinica.TurnoId))!;
+
+        Assert.True(propiedad.IsNullable);
+        Assert.NotNull(tipo.FindIndex(propiedad));
+        Assert.Empty(propiedad.GetContainingForeignKeys());
+    }
+
+    [Fact]
     public void Textos_CuandoSeConfiguran_EntoncesUsanLasLongitudesDelDominio()
     {
         Assert.Equal((int?)HistoriaClinicaPaciente.LongitudMaximaAlertas,

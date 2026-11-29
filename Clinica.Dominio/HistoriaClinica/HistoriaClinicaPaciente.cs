@@ -48,12 +48,13 @@ public class HistoriaClinicaPaciente : Entidad
         int odontologoId,
         string? comentario,
         IEnumerable<PrestacionRealizada>? prestaciones = null,
-        int? corrigeEntradaId = null)
+        int? corrigeEntradaId = null,
+        int? turnoId = null)
     {
         if (corrigeEntradaId.HasValue && _entradas.All(e => e.Id != corrigeEntradaId.Value))
             throw new DomainException("La entrada que se quiere corregir no pertenece a esta historia clínica.");
 
-        var entrada = new EntradaHistoriaClinica(odontologoId, comentario, prestaciones, corrigeEntradaId);
+        var entrada = new EntradaHistoriaClinica(odontologoId, comentario, prestaciones, corrigeEntradaId, turnoId);
         _entradas.Add(entrada);
         return entrada;
     }

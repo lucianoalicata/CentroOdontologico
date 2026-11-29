@@ -119,6 +119,7 @@ builder.Services.AddScoped<IPrestacionService, PrestacionService>();
 builder.Services.AddScoped<IHistoriaClinicaRepository, HistoriaClinicaRepository>();
 builder.Services.AddScoped<IArchivoAdjuntoRepository, ArchivoAdjuntoRepository>();
 builder.Services.AddScoped<IConsultaPacientes, ConsultaPacientes>();
+builder.Services.AddScoped<IConsultaTurnos, ConsultaTurnos>();
 builder.Services.AddScoped<ObtenerHistoriaClinicaUseCase>();
 builder.Services.AddScoped<RegistrarEntradaUseCase>();
 builder.Services.AddScoped<ListarEvolucionUseCase>();
