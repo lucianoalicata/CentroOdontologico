@@ -1,0 +1,22 @@
+using Clinica.Aplicacion.Odontograma.Puertos;
+using Clinica.Infraestructura.Persistencia;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clinica.Infraestructura.Odontograma.Consultas;
+
+public class ConsultaPacientesOdontograma : IConsultaPacientesOdontograma
+{
+    private readonly ClinicaDbContext _context;
+
+    public ConsultaPacientesOdontograma(ClinicaDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<bool> ExistePacienteActivoAsync(int pacienteId, CancellationToken ct = default)
+    {
+        return await _context.Pacientes
+            .AsNoTracking()
+            .AnyAsync(p => p.Id == pacienteId, ct);
+    }
+}
