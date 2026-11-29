@@ -44,5 +44,5 @@ public class ObraSocial : EntidadConBorradoLogico
     }
 
     /// <summary>Parte de un importe que cubre la obra social, redondeada a centavos.</summary>
-    public decimal CalcularMontoCubierto(decimal importe) => Cobertura.MontoCubierto(importe, PorcentajeCobertura);
+    public decimal CalcularMontoCubierto(decimal importe) => Dinero.Porcentaje(importe, PorcentajeCobertura);
 }
