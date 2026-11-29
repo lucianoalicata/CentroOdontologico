@@ -47,7 +47,8 @@ export function AppRouter() {
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria']} />}>
-            <Route path={RUTAS.secretaria} element={<PanelProvisorioPage titulo="Recepción" />} />
+            {/* La recepción trabaja sobre la agenda del día; se conserva la ruta anterior. */}
+            <Route path={RUTAS.secretaria} element={<Navigate to={RUTAS.agendaRecepcion} replace />} />
             <Route path={RUTAS.agendaRecepcion} element={<AgendaRecepcionPage />} />
           </Route>
 
