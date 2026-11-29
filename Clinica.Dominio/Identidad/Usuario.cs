@@ -4,6 +4,11 @@ namespace Clinica.Dominio.Identidad;
 
 public class Usuario : EntidadConBorradoLogico
 {
+    public const int LongitudMaximaNombre = 100;
+    public const int LongitudMaximaApellido = 100;
+    public const int LongitudMaximaEmail = 200;
+    public const int LongitudMaximaPasswordHash = 200;
+
     private readonly List<UsuarioRol> _roles = new();
 
     public string Nombre { get; private set; } = null!;
@@ -16,10 +21,10 @@ public class Usuario : EntidadConBorradoLogico
 
     public Usuario(string nombre, string apellido, string email, string passwordHash, RolUsuario rolInicial)
     {
-        Nombre = Guard.NoVacio(nombre, "Nombre");
-        Apellido = Guard.NoVacio(apellido, "Apellido");
+        Nombre = Guard.Texto(nombre, LongitudMaximaNombre, "Nombre");
+        Apellido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
         Email = NormalizarEmail(email);
-        PasswordHash = Guard.NoVacio(passwordHash, "Contraseña");
+        PasswordHash = Guard.Texto(passwordHash, LongitudMaximaPasswordHash, "Contraseña");
         AsignarRol(rolInicial);
     }
 
@@ -44,18 +49,20 @@ public class Usuario : EntidadConBorradoLogico
 
     public void ActualizarDatosBasicos(string nombre, string apellido)
     {
-        Nombre = Guard.NoVacio(nombre, "Nombre");
-        Apellido = Guard.NoVacio(apellido, "Apellido");
+        var nombreValido = Guard.Texto(nombre, LongitudMaximaNombre, "Nombre");
+        var apellidoValido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
+        Nombre = nombreValido;
+        Apellido = apellidoValido;
     }
 
     public void CambiarEmail(string nuevoEmail) => Email = NormalizarEmail(nuevoEmail);
 
     public void CambiarPassword(string nuevoHash) =>
-        PasswordHash = Guard.NoVacio(nuevoHash, "Contraseña");
+        PasswordHash = Guard.Texto(nuevoHash, LongitudMaximaPasswordHash, "Contraseña");
 
     private static string NormalizarEmail(string email)
     {
-        var limpio = Guard.NoVacio(email, "Email").ToLowerInvariant();
+        var limpio = Guard.Texto(email, LongitudMaximaEmail, "Email").ToLowerInvariant();
         var partes = limpio.Split('@');
         if (partes.Length != 2 || partes[0].Length == 0 || !partes[1].Contains('.'))
             throw new DomainException("El email no tiene un formato válido.");

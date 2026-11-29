@@ -11,7 +11,7 @@ public class SecretariaPerfilConfig : IEntityTypeConfiguration<SecretariaPerfil>
         builder.ToTable("Secretarias");
         builder.HasKey(s => s.Id);
 
-        builder.Property(s => s.Legajo).IsRequired().HasMaxLength(30);
+        builder.Property(s => s.Legajo).IsRequired().HasMaxLength(SecretariaPerfil.LongitudMaximaLegajo);
 
         builder.HasIndex(s => s.Legajo).IsUnique();
 

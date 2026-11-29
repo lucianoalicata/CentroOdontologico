@@ -1,7 +1,10 @@
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { usePacienteForm } from '../../../application/pacientes/usePacienteForm'
-import type { PacienteDto } from '../../../domain/pacientes/types'
-import type { ValoresInicialesPaciente } from '../../../domain/pacientes/types'
+import {
+  LONGITUD_MAXIMA_PACIENTE,
+  type PacienteDto,
+  type ValoresInicialesPaciente,
+} from '../../../domain/pacientes/types'
 
 interface Props {
   abierto: boolean
@@ -40,14 +43,25 @@ export function PacienteFormModal({
       <form onSubmit={form.onSubmit(guardar)}>
         <Stack>
           <Group grow>
-            <TextInput label="Nombre" required {...form.getInputProps('nombre')} />
-            <TextInput label="Apellido" required {...form.getInputProps('apellido')} />
+            <TextInput
+              label="Nombre"
+              required
+              maxLength={LONGITUD_MAXIMA_PACIENTE.nombre}
+              {...form.getInputProps('nombre')}
+            />
+            <TextInput
+              label="Apellido"
+              required
+              maxLength={LONGITUD_MAXIMA_PACIENTE.apellido}
+              {...form.getInputProps('apellido')}
+            />
           </Group>
 
           <Group grow>
             <TextInput
               label="DNI"
               placeholder="Sin puntos"
+              maxLength={10}
               required={!esEdicion}
               disabled={esEdicion}
               {...form.getInputProps('dni')}
@@ -60,10 +74,16 @@ export function PacienteFormModal({
             />
           </Group>
 
-          <TextInput label="Teléfono" required {...form.getInputProps('telefono')} />
+          <TextInput
+            label="Teléfono"
+            required
+            maxLength={LONGITUD_MAXIMA_PACIENTE.telefono}
+            {...form.getInputProps('telefono')}
+          />
           <TextInput
             label="Domicilio"
             placeholder="Calle, número, localidad (opcional)"
+            maxLength={LONGITUD_MAXIMA_PACIENTE.domicilio}
             {...form.getInputProps('domicilio')}
           />
 

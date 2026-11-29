@@ -11,11 +11,11 @@ public class PacientePerfilConfig : IEntityTypeConfiguration<PacientePerfil>
         builder.ToTable("Pacientes");
         builder.HasKey(p => p.Id);
 
-        builder.Property(p => p.Nombre).IsRequired().HasMaxLength(100);
-        builder.Property(p => p.Apellido).IsRequired().HasMaxLength(100);
-        builder.Property(p => p.Dni).IsRequired().HasMaxLength(8);
-        builder.Property(p => p.Domicilio).HasMaxLength(200);
-        builder.Property(p => p.Telefono).IsRequired().HasMaxLength(30);
+        builder.Property(p => p.Nombre).IsRequired().HasMaxLength(PacientePerfil.LongitudMaximaNombre);
+        builder.Property(p => p.Apellido).IsRequired().HasMaxLength(PacientePerfil.LongitudMaximaApellido);
+        builder.Property(p => p.Dni).IsRequired().HasMaxLength(PacientePerfil.LongitudMaximaDni);
+        builder.Property(p => p.Domicilio).HasMaxLength(PacientePerfil.LongitudMaximaDomicilio);
+        builder.Property(p => p.Telefono).IsRequired().HasMaxLength(PacientePerfil.LongitudMaximaTelefono);
 
         builder.HasIndex(p => p.Dni).IsUnique();
 

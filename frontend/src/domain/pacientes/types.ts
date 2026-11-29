@@ -38,3 +38,12 @@ export interface ValoresInicialesPaciente {
   fechaNacimiento?: string
   domicilio?: string
 }
+
+// Deben coincidir con las constantes de PacientePerfil en el dominio del backend.
+export const LONGITUD_MAXIMA_PACIENTE = {
+  nombre: 100,
+  apellido: 100,
+  dni: 8,
+  telefono: 30,
+  domicilio: 200,
+} as const
