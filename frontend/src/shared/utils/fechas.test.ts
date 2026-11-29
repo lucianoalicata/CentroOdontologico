@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { formatearFecha, formatearFechaCalendario } from './fechas';
+
+describe('formatearFechaCalendario', () => {
+  it('formatearFechaCalendario_CuandoRecibeFechaSinHora_EntoncesNoCorreElDia', () => {
+    expect(formatearFechaCalendario('2000-05-10')).toBe('10/05/2000');
+  });
+
+  it('formatearFechaCalendario_CuandoRecibeFechaConHora_EntoncesUsaSoloLaParteDeCalendario', () => {
+    expect(formatearFechaCalendario('2000-05-10T00:00:00')).toBe('10/05/2000');
+  });
+
+  it('formatearFechaCalendario_CuandoRecibeVacioOInvalido_EntoncesDevuelveGuion', () => {
+    expect(formatearFechaCalendario(null)).toBe('-');
+    expect(formatearFechaCalendario(undefined)).toBe('-');
+    expect(formatearFechaCalendario('no-es-fecha')).toBe('-');
+  });
+});
+
+describe('formatearFecha', () => {
+  it('formatearFecha_CuandoRecibeMarcaUtc_EntoncesLaMuestraEnHoraLocal', () => {
+    // 02:00 UTC del 11/05 son las 23:00 del 10/05 en Argentina (UTC-3).
+    expect(formatearFecha('2000-05-11T02:00:00Z')).toBe('10/05/2000');
+  });
+});

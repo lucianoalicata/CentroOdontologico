@@ -2,7 +2,7 @@ import { ActionIcon, Center, Group, Loader, Paper, Stack, Table, Tooltip } from 
 import { IconFileText } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { rutaHistoriaClinica } from '../../../routes/rutas'
-import { formatearFecha } from '../../../shared/utils/fechas'
+import { formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
 import { BuscadorTexto } from '../../molecules/BuscadorTexto/BuscadorTexto'
 import { PaginadorTabla } from '../../molecules/PaginadorTabla/PaginadorTabla'
@@ -77,7 +77,7 @@ export function TablaPacientes({
                     </Table.Td>
                     <Table.Td>{p.dni}</Table.Td>
                     <Table.Td>{p.telefono}</Table.Td>
-                    <Table.Td>{formatearFecha(p.fechaNacimiento)}</Table.Td>
+                    <Table.Td>{formatearFechaCalendario(p.fechaNacimiento)}</Table.Td>
                     <Table.Td>{p.domicilio ?? '—'}</Table.Td>
                     <Table.Td>
                       <EstadoPortalBadge activo={p.tieneCuentaWeb} />

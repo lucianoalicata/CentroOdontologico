@@ -25,3 +25,12 @@ export function formatearFechaHora(fechaUtc: FechaEntrada): string {
 export function formatearHora(fechaUtc: FechaEntrada): string {
   return parsearUtc(fechaUtc)?.format('HH:mm') ?? '-';
 }
+
+// Formatea una fecha de calendario sin hora (ej. nacimiento, "YYYY-MM-DD") como DD/MM/YYYY.
+// No convierte zonas horarias: el día informado es el que se muestra.
+export function formatearFechaCalendario(fecha: string | null | undefined): string {
+  const coincidencia = fecha?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!coincidencia) return '-';
+  const [, anio, mes, dia] = coincidencia;
+  return dayjs(`${anio}-${mes}-${dia}`).isValid() ? `${dia}/${mes}/${anio}` : '-';
+}
