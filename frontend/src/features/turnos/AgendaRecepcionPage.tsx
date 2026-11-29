@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useOdontologos } from '../../application/odontologos/useOdontologos'
 import { useAgendaRecepcion } from '../../application/turnos/useAgendaRecepcion'
 import type { TurnoAgendaItemDto } from '../../domain/turnos/types'
@@ -16,16 +16,15 @@ function obtenerFechaHoyLocal(): string {
 export function AgendaRecepcionPage() {
   const { odontologos, cargando: cargandoOdontologos } = useOdontologos(true)
 
-  const [odontologoId, setOdontologoId] = useState<number | null>(null)
+  const [odontologoSeleccionadoId, setOdontologoSeleccionadoId] = useState<number | null>(null)
+  const [seleccionManual, setSeleccionManual] = useState(false)
   const [fecha, setFecha] = useState<string>(() => obtenerFechaHoyLocal())
   const [incluirCancelados, setIncluirCancelados] = useState(false)
   const [turnoACancelar, setTurnoACancelar] = useState<TurnoAgendaItemDto | null>(null)
 
-  useEffect(() => {
-    if (odontologos.length > 0 && odontologoId === null) {
-      setOdontologoId(odontologos[0].id)
-    }
-  }, [odontologos, odontologoId])
+  const odontologoId = seleccionManual
+    ? odontologoSeleccionadoId
+    : (odontologoSeleccionadoId ?? odontologos[0]?.id ?? null)
 
   const {
     turnosProgramados,
@@ -78,7 +77,8 @@ export function AgendaRecepcionPage() {
             disabled={cargandoOdontologos || odontologos.length === 0}
             onChange={(e) => {
               const valor = Number(e.target.value)
-              setOdontologoId(Number.isNaN(valor) || valor <= 0 ? null : valor)
+              setSeleccionManual(true)
+              setOdontologoSeleccionadoId(Number.isNaN(valor) || valor <= 0 ? null : valor)
             }}
             className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
           >
@@ -131,6 +131,7 @@ export function AgendaRecepcionPage() {
       />
 
       <ModalCancelarTurno
+        key={turnoACancelar?.turno.id ?? 'cerrado'}
         item={turnoACancelar}
         enviando={turnoACancelar ? accionandoTurnoId === turnoACancelar.turno.id : false}
         onCerrar={() => setTurnoACancelar(null)}

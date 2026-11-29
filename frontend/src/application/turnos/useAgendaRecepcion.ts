@@ -22,7 +22,7 @@ export function useAgendaRecepcion({
   const [error, setError] = useState<string | null>(null)
   const [accionandoTurnoId, setAccionandoTurnoId] = useState<number | null>(null)
 
-  const cargarAgenda = useCallback(async () => {
+  const recargar = useCallback(async () => {
     if (!odontologoId || !fecha) {
       setAgenda(null)
       setError(null)
@@ -49,8 +49,46 @@ export function useAgendaRecepcion({
   }, [odontologoId, fecha, incluirCancelados])
 
   useEffect(() => {
-    void cargarAgenda()
-  }, [cargarAgenda])
+    let activo = true
+
+    if (!odontologoId || !fecha) {
+      Promise.resolve().then(() => {
+        if (!activo) return
+        setAgenda(null)
+        setError(null)
+      })
+      return () => {
+        activo = false
+      }
+    }
+
+    Promise.resolve().then(() => {
+      if (!activo) return
+      setCargando(true)
+      setError(null)
+    })
+
+    turnosRepository
+      .obtenerAgenda(odontologoId, fecha, incluirCancelados)
+      .then((data) => {
+        if (!activo) return
+        setAgenda(data)
+      })
+      .catch((err) => {
+        if (!activo) return
+        avisarError(err)
+        const mensaje =
+          err instanceof Error ? err.message : 'No se pudo cargar la agenda del día.'
+        setError(mensaje)
+      })
+      .finally(() => {
+        if (activo) setCargando(false)
+      })
+
+    return () => {
+      activo = false
+    }
+  }, [odontologoId, fecha, incluirCancelados])
 
   const turnosProgramados = useMemo<TurnoAgendaItemDto[]>(
     () => (agenda?.turnos ?? []).filter((item) => item.turno.tipo === 'Programado'),
@@ -74,7 +112,7 @@ export function useAgendaRecepcion({
       setAccionandoTurnoId(turnoId)
       try {
         await turnosRepository.cancelarTurno(turnoId, motivoLimpio)
-        await cargarAgenda()
+        await recargar()
       } catch (err) {
         avisarError(err)
         throw err
@@ -82,7 +120,7 @@ export function useAgendaRecepcion({
         setAccionandoTurnoId(null)
       }
     },
-    [cargarAgenda],
+    [recargar],
   )
 
   const marcarAusente = useCallback(
@@ -90,7 +128,7 @@ export function useAgendaRecepcion({
       setAccionandoTurnoId(turnoId)
       try {
         await turnosRepository.marcarAusente(turnoId)
-        await cargarAgenda()
+        await recargar()
       } catch (err) {
         avisarError(err)
         throw err
@@ -98,7 +136,7 @@ export function useAgendaRecepcion({
         setAccionandoTurnoId(null)
       }
     },
-    [cargarAgenda],
+    [recargar],
   )
 
   return {
@@ -109,7 +147,7 @@ export function useAgendaRecepcion({
     cargando,
     error,
     accionandoTurnoId,
-    recargar: cargarAgenda,
+    recargar,
     cancelarTurno,
     marcarAusente,
   }

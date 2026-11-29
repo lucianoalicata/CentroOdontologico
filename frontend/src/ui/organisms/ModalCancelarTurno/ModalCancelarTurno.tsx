@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
 
 export interface ModalCancelarTurnoProps {
@@ -16,11 +16,6 @@ export function ModalCancelarTurno({
 }: ModalCancelarTurnoProps) {
   const [motivo, setMotivo] = useState('')
   const [errorValidacion, setErrorValidacion] = useState<string | null>(null)
-
-  useEffect(() => {
-    setMotivo('')
-    setErrorValidacion(null)
-  }, [item])
 
   if (!item) return null
 

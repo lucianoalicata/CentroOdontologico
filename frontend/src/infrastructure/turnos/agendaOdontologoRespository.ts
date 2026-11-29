@@ -21,7 +21,7 @@ export interface AgendaOdontologoRepository {
 
 const USE_MOCK_AGENDA = true;
 
-let mockTurnosPorFecha: Record<string, TurnoAgendaOdontologo[]> = {};
+const mockTurnosPorFecha: Record<string, TurnoAgendaOdontologo[]> = {};
 
 const MOCK_FICHAS: PacienteResumenFicha[] = [
   {

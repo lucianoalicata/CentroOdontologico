@@ -31,25 +31,46 @@ export function useAgendaOdontologo(
   const [turnoPendienteFicha, setTurnoPendienteFicha] =
     useState<TurnoAgendaOdontologo | null>(null);
 
-  const cargarAgenda = useCallback(
-    async (fechaObjetivo: string) => {
-      setCargando(true);
-      setError(null);
-      try {
-        const datos = await repo.obtenerAgendaDia(fechaObjetivo);
-        setTurnos(datos);
-      } catch (err) {
-        setError(parsearError(err));
-      } finally {
-        setCargando(false);
-      }
-    },
-    [repo],
-  );
+  const recargarAgenda = useCallback(async () => {
+    setCargando(true);
+    setError(null);
+    try {
+      const datos = await repo.obtenerAgendaDia(fechaIso);
+      setTurnos(datos);
+    } catch (err) {
+      setError(parsearError(err));
+    } finally {
+      setCargando(false);
+    }
+  }, [fechaIso, repo]);
 
   useEffect(() => {
-    void cargarAgenda(fechaIso);
-  }, [cargarAgenda, fechaIso]);
+    let activo = true;
+
+    Promise.resolve().then(() => {
+      if (!activo) return;
+      setCargando(true);
+      setError(null);
+    });
+
+    repo
+      .obtenerAgendaDia(fechaIso)
+      .then((datos) => {
+        if (!activo) return;
+        setTurnos(datos);
+      })
+      .catch((err) => {
+        if (!activo) return;
+        setError(parsearError(err));
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [fechaIso, repo]);
 
   const confirmarInicio = useCallback(
     async (turno: TurnoAgendaOdontologo): Promise<TurnoAgendaOdontologo | null> => {
@@ -154,7 +175,7 @@ export function useAgendaOdontologo(
     procesandoTurnoId,
     error,
     turnoPendienteFicha,
-    recargarAgenda: () => cargarAgenda(fechaIso),
+    recargarAgenda,
     solicitarInicioAtencion,
     vincularFichaEIniciar,
     crearFichaEIniciar,
