@@ -140,6 +140,7 @@ features (Pages)  ──►  ui (organisms / molecules / atoms)  ──►  appl
 ├── Clinica.Infraestructura/   EF Core, migraciones, repositorios, seguridad
 ├── Clinica.Api/               Controllers y composición de la aplicación
 ├── Clinica.Tests/             Pruebas unitarias (xUnit)
+├── Clinica.Tests.Integracion/ Pruebas de la API completa contra MySQL en Docker (Testcontainers)
 ├── frontend/
 │   └── src/
 │       ├── domain/            Tipos puros de negocio
