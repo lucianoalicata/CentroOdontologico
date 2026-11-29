@@ -46,7 +46,7 @@ export function TablaPacientes({
         <BuscadorTexto
           value={filtro}
           onChange={onCambiarFiltro}
-          placeholder="Buscar por DNI, apellido o teléfono..."
+          placeholder="Buscar por apellido y nombre, DNI o teléfono..."
         />
 
         {cargando ? (

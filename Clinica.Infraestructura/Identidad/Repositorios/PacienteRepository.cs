@@ -47,22 +47,26 @@ public class PacienteRepository : IPacienteRepository
         int pageSize,
         CancellationToken ct = default)
     {
-        pageIndex = pageIndex < 1 ? 1 : pageIndex;
-        pageSize = pageSize < 1 ? 10 : pageSize;
+        (pageIndex, pageSize) = Paginacion.Normalizar(pageIndex, pageSize);
+        var criterio = CriterioBusquedaPaciente.Crear(filtro);
 
         var query = _context.Pacientes
             .AsNoTracking()
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(filtro))
+        // Cada palabra debe estar en el nombre o en el apellido (en cualquier orden).
+        // La intercalación de las columnas (utf8mb4_0900_ai_ci) ya ignora mayúsculas y acentos.
+        foreach (var palabra in criterio.Palabras)
         {
-            var termino = filtro.Trim().ToLower();
-            var terminoDni = termino.Replace(".", "");
+            query = query.Where(p => p.Nombre.Contains(palabra) || p.Apellido.Contains(palabra));
+        }
 
+        // Los números se buscan en el DNI o en el teléfono sin separadores.
+        if (criterio.Digitos is { } digitos)
+        {
             query = query.Where(p =>
-                p.Nombre.ToLower().Contains(termino) ||
-                p.Apellido.ToLower().Contains(termino) ||
-                p.Dni.Contains(terminoDni));
+                p.Dni.Contains(digitos) ||
+                p.Telefono.Replace(" ", "").Replace("-", "").Replace(".", "").Contains(digitos));
         }
 
         var totalItems = await query.CountAsync(ct);
