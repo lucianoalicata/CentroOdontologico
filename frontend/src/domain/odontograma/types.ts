@@ -1,9 +1,6 @@
 export type CaraDental = 'V' | 'P' | 'L' | 'M' | 'D' | 'O';
-
 export type TipoPieza = 'incisivo' | 'canino' | 'premolar' | 'molar';
-
 export type Denticion = 'permanente' | 'temporal';
-
 export type EtapaPieza = 'Existente' | 'Planificado' | 'Realizado';
 
 export type CodigoCondicion =
@@ -97,4 +94,53 @@ export function tipoPieza(pieza: number): TipoPieza {
   if (d === 3) return 'canino';
   if (!temporal && (d === 4 || d === 5)) return 'premolar';
   return 'molar';
+}
+
+export type TipoOdontogramaApi = 'Inicial' | 'Evolutivo';
+
+export interface HistorialPiezaItem {
+  estadoPiezaId: number;
+  tipoOdontograma: TipoOdontogramaApi;
+  condicionDentalId: number;
+  condicionCodigo: string;
+  condicionNombre: string;
+  superficie: CaraDental | null;
+  etapa: EtapaPieza;
+  observaciones: string | null;
+  entradaHistoriaClinicaId: number | null;
+  fechaRegistro: string;
+}
+
+export interface RegistrarEstadoPiezaPayload {
+  tipoOdontograma: TipoOdontogramaApi;
+  codigoFdi: number;
+  condicionDentalId: number;
+  etapa: EtapaPieza;
+  superficie?: CaraDental | null;
+  observaciones?: string | null;
+  entradaHistoriaClinicaId?: number | null;
+}
+
+export interface OdontogramaEstadoApi {
+  id: number;
+  pacienteId: number;
+  tipo: TipoOdontogramaApi;
+  estaCerrado: boolean;
+  fechaCierre: string | null;
+  cerradoPor: number | null;
+  piezas: {
+    id: number;
+    codigoFdi: number;
+    estados: {
+      id: number;
+      condicionDentalId: number;
+      condicionCodigo: string;
+      condicionNombre: string;
+      superficie: CaraDental | null;
+      etapa: EtapaPieza;
+      observaciones: string | null;
+      entradaHistoriaClinicaId: number | null;
+      fechaCreacion: string;
+    }[];
+  }[];
 }

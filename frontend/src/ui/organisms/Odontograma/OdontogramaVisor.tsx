@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Group, Paper, Stack, Text } from '@mantine/core';
+import { Badge, Box, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
 import { MARCAS_ODONTOGRAMA_PRUEBA } from '../../../domain/odontograma/datosPrueba';
 import {
   COLOR_ETAPA,
@@ -11,57 +11,118 @@ import {
 } from '../../../domain/odontograma/types';
 import { BocaOdontogramaSvg } from './BocaOdontogramaSvg';
 import { LeyendaOdontograma } from './LeyendaOdontograma';
+import { PanelCondicionPieza } from './PanelCondicionPieza';
 
 export interface OdontogramaVisorProps {
   marcas?: MarcaOdontograma[];
+  marcasIniciales?: MarcaOdontograma[];
+  onChangeMarcas?: (marcas: MarcaOdontograma[]) => void;
   denticion?: Denticion;
   soloLectura?: boolean;
   modoCara?: boolean;
+  piezaSeleccionada?: number | null;
+  onSeleccionarPiezaChange?: (pieza: number | null) => void;
   onCaraClick?: (pieza: number, cara: CaraDental) => void;
   onPiezaClick?: (pieza: number) => void;
 }
 
 export function OdontogramaVisor({
-  marcas = MARCAS_ODONTOGRAMA_PRUEBA,
+  marcas: marcasControladas,
+  marcasIniciales = MARCAS_ODONTOGRAMA_PRUEBA,
+  onChangeMarcas,
   denticion = 'permanente',
   soloLectura = true,
-  modoCara = false,
+  modoCara = true,
+  piezaSeleccionada: piezaControlada,
+  onSeleccionarPiezaChange,
   onCaraClick,
   onPiezaClick,
 }: OdontogramaVisorProps) {
-  const [piezaSeleccionada, setPiezaSeleccionada] = useState<number | null>(null);
+  const [marcasInternas, setMarcasInternas] = useState<MarcaOdontograma[]>(marcasIniciales);
+  const [piezaInterna, setPiezaInterna] = useState<number | null>(null);
+  const [caraSeleccionada, setCaraSeleccionada] = useState<CaraDental | null>(null);
 
-  const marcasPiezaSeleccionada = piezaSeleccionada
-    ? marcas.filter((m) => m.pieza === piezaSeleccionada)
-    : [];
+  const marcasActuales = marcasControladas ?? marcasInternas;
+  const piezaActual = piezaControlada !== undefined ? piezaControlada : piezaInterna;
+
+  const actualizarMarcas = (siguiente: MarcaOdontograma[]) => {
+    if (!marcasControladas) {
+      setMarcasInternas(siguiente);
+    }
+    onChangeMarcas?.(siguiente);
+  };
+
+  const seleccionarPieza = (pieza: number | null) => {
+    if (piezaControlada === undefined) {
+      setPiezaInterna(pieza);
+    }
+    onSeleccionarPiezaChange?.(pieza);
+  };
+
+  const handlePiezaClick = (pieza: number) => {
+    seleccionarPieza(pieza);
+    setCaraSeleccionada(null);
+    onPiezaClick?.(pieza);
+  };
+
+  const handleCaraClick = (pieza: number, cara: CaraDental) => {
+    seleccionarPieza(pieza);
+    setCaraSeleccionada(cara);
+    onCaraClick?.(pieza, cara);
+  };
+
+  const handleAgregarMarca = (nueva: MarcaOdontograma) => {
+    if (soloLectura) return;
+    actualizarMarcas([...marcasActuales, nueva]);
+  };
+
+  const handleQuitarMarca = (objetivo: MarcaOdontograma) => {
+    if (soloLectura) return;
+    const filtradas = marcasActuales.filter((item) => {
+      if (objetivo.id && item.id) return item.id !== objetivo.id;
+      return item !== objetivo;
+    });
+    actualizarMarcas(filtradas);
+  };
+
+  const marcasPiezaSeleccionada =
+    piezaActual !== null ? marcasActuales.filter((m) => m.pieza === piezaActual) : [];
 
   return (
     <Stack gap="md">
-      <Paper withBorder p="md" radius="md" bg="gray.0">
-        <Box maw={540} mx="auto">
-          <BocaOdontogramaSvg
-            marcas={marcas}
-            denticion={denticion}
-            piezaSeleccionada={piezaSeleccionada}
-            soloLectura={soloLectura}
-            modoCara={modoCara}
-            onCaraClick={(pieza, cara) => {
-              setPiezaSeleccionada(pieza);
-              onCaraClick?.(pieza, cara);
-            }}
-            onPiezaClick={(pieza) => {
-              setPiezaSeleccionada(pieza);
-              onPiezaClick?.(pieza);
-            }}
-          />
-        </Box>
-      </Paper>
+      <SimpleGrid cols={{ base: 1, md: soloLectura ? 1 : 2 }} spacing="md">
+        <Paper withBorder p="md" radius="md" bg="gray.0">
+          <Box maw={540} mx="auto">
+            <BocaOdontogramaSvg
+              marcas={marcasActuales}
+              denticion={denticion}
+              piezaSeleccionada={piezaActual}
+              caraSeleccionada={caraSeleccionada}
+              soloLectura={soloLectura}
+              modoCara={modoCara}
+              onCaraClick={handleCaraClick}
+              onPiezaClick={handlePiezaClick}
+            />
+          </Box>
+        </Paper>
 
-      {piezaSeleccionada !== null && (
+        {!soloLectura && (
+          <PanelCondicionPieza
+            piezaSeleccionada={piezaActual}
+            caraSeleccionada={caraSeleccionada}
+            marcasPieza={marcasPiezaSeleccionada}
+            onSeleccionarCara={setCaraSeleccionada}
+            onAgregarMarca={handleAgregarMarca}
+            onQuitarMarca={handleQuitarMarca}
+          />
+        )}
+      </SimpleGrid>
+
+      {soloLectura && piezaActual !== null && (
         <Paper withBorder p="sm" radius="md">
           <Group justify="space-between" mb={marcasPiezaSeleccionada.length > 0 ? 'xs' : 0}>
             <Text size="sm" fw={700}>
-              Pieza FDI #{piezaSeleccionada}
+              Pieza FDI #{piezaActual}
             </Text>
             <Text size="xs" c="dimmed">
               {marcasPiezaSeleccionada.length} registro(s)
