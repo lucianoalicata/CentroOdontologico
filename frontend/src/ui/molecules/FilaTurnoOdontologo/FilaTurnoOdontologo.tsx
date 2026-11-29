@@ -1,57 +1,76 @@
-import { Button, Group, Paper, Stack, Text } from '@mantine/core';
+import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
+import { IconPlayerPlay, IconStethoscope } from '@tabler/icons-react'
 import {
+  horarioTexto,
+  puedeContinuarAtencion,
   puedeIniciarAtencion,
-  type TurnoAgendaOdontologo,
-} from '../../../domain/turnos/agendaOdontologo';
-import { EstadoTurnoBadge } from '../../atoms/EstadoTurnoBadge/EstadoTurnoBadge';
+} from '../../../domain/turnos/reglas'
+import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
+import { EstadoTurnoBadge } from '../../atoms/EstadoTurnoBadge/EstadoTurnoBadge'
 
 interface FilaTurnoOdontologoProps {
-  turno: TurnoAgendaOdontologo;
-  cargandoAccion: boolean;
-  onIniciarAtencion: (turno: TurnoAgendaOdontologo) => void;
+  item: TurnoAgendaItemDto
+  hoyIso: string
+  cargandoAccion: boolean
+  onIniciarAtencion: (item: TurnoAgendaItemDto) => void
+  onContinuarAtencion: (item: TurnoAgendaItemDto) => void
 }
 
+/** Molecule: turno de la agenda del odontólogo con la acción de atención que corresponda. */
 export function FilaTurnoOdontologo({
-  turno,
+  item,
+  hoyIso,
   cargandoAccion,
   onIniciarAtencion,
+  onContinuarAtencion,
 }: FilaTurnoOdontologoProps) {
-  const habilitado = puedeIniciarAtencion(turno);
+  const { turno, nombrePaciente, tieneFicha } = item
+  const esEntreTurno = turno.tipo === 'EntreTurno'
 
   return (
     <Paper withBorder p="md" radius="md">
       <Group justify="space-between" align="center" wrap="wrap" gap="md">
-        <Stack gap={4}>
+        <Stack gap={4} style={{ flex: 1, minWidth: 240 }}>
           <Group gap="xs">
-            <Text fw={700} size="sm">
-              {turno.horaInicio} - {turno.horaFin}
-            </Text>
+            <Badge color={esEntreTurno ? 'yellow' : 'blue'} variant="light">
+              {horarioTexto(turno)}
+            </Badge>
             <EstadoTurnoBadge estado={turno.estado} />
-            {!turno.tieneFichaClinica && (
-              <Text size="xs" c="orange" fw={600}>
-                Sin ficha clínica
-              </Text>
+            {!tieneFicha && (
+              <Badge color="orange" variant="outline">
+                Sin ficha vinculada
+              </Badge>
             )}
           </Group>
-
-          <Text fw={600}>
-            {turno.pacienteNombre ?? 'Paciente sin asignar'}
-            {turno.pacienteDni ? ` · DNI ${turno.pacienteDni}` : ''}
-          </Text>
-
-          <Text size="sm" c="dimmed">
-            {turno.motivo}
-          </Text>
+          <Text fw={600}>{nombrePaciente}</Text>
+          {turno.motivo && (
+            <Text size="sm" c="dimmed">
+              {turno.motivo}
+            </Text>
+          )}
         </Stack>
 
-        <Button
-          onClick={() => onIniciarAtencion(turno)}
-          disabled={!habilitado}
-          loading={cargandoAccion}
-        >
-          Iniciar atención
-        </Button>
+        {puedeContinuarAtencion(item) ? (
+          <Button
+            variant="light"
+            color="orange"
+            leftSection={<IconStethoscope size={16} />}
+            onClick={() => onContinuarAtencion(item)}
+          >
+            Continuar atención
+          </Button>
+        ) : (
+          puedeIniciarAtencion(item, hoyIso) && (
+            <Button
+              leftSection={<IconPlayerPlay size={16} />}
+              loading={cargandoAccion}
+              onClick={() => onIniciarAtencion(item)}
+            >
+              Iniciar atención
+            </Button>
+          )
+        )}
       </Group>
     </Paper>
-  );
+  )
 }

@@ -1,36 +1,41 @@
-import { Alert, Group, Stack, Text, TextInput } from '@mantine/core';
-import type { TurnoAgendaOdontologo } from '../../../domain/turnos/agendaOdontologo';
-import { Spinner } from '../../atoms/Spinner/Spinner';
-import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio';
-import { FilaTurnoOdontologo } from '../../molecules/FilaTurnoOdontologo/FilaTurnoOdontologo';
+import { Alert, Group, Paper, Stack, Text, TextInput } from '@mantine/core'
+import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
+import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
+import { Spinner } from '../../atoms/Spinner/Spinner'
+import { FilaTurnoOdontologo } from '../../molecules/FilaTurnoOdontologo/FilaTurnoOdontologo'
 
 interface AgendaDiaOdontologoProps {
-  fechaIso: string;
-  onCambiarFecha: (fecha: string) => void;
-  turnos: TurnoAgendaOdontologo[];
-  cargando: boolean;
-  procesandoTurnoId: string | null;
-  error: string | null;
-  onIniciarAtencion: (turno: TurnoAgendaOdontologo) => void;
+  fechaIso: string
+  hoyIso: string
+  onCambiarFecha: (fecha: string) => void
+  turnos: TurnoAgendaItemDto[]
+  cargando: boolean
+  procesandoTurnoId: number | null
+  error: string | null
+  onIniciarAtencion: (item: TurnoAgendaItemDto) => void
+  onContinuarAtencion: (item: TurnoAgendaItemDto) => void
 }
 
+/** Organism: agenda de un día del odontólogo (programados por hora y entre-turnos al final). */
 export function AgendaDiaOdontologo({
   fechaIso,
+  hoyIso,
   onCambiarFecha,
   turnos,
   cargando,
   procesandoTurnoId,
   error,
   onIniciarAtencion,
+  onContinuarAtencion,
 }: AgendaDiaOdontologoProps) {
   return (
     <Stack gap="md">
       <Group justify="space-between" align="flex-end" wrap="wrap">
         <TextInput
           type="date"
-          label="Fecha de agenda"
+          label="Fecha"
           value={fechaIso}
-          onChange={(e) => onCambiarFecha(e.currentTarget.value)}
+          onChange={(e) => onCambiarFecha(e.currentTarget.value || hoyIso)}
         />
         <Text size="sm" c="dimmed">
           {turnos.length} {turnos.length === 1 ? 'turno' : 'turnos'} en el día
@@ -38,27 +43,31 @@ export function AgendaDiaOdontologo({
       </Group>
 
       {error && (
-        <Alert color="red" title="Error en la agenda">
+        <Alert color="red" variant="light">
           {error}
         </Alert>
       )}
 
       {cargando ? (
-        <Spinner />
+        <Spinner altura={200} />
       ) : turnos.length === 0 ? (
-        <EstadoVacio mensaje="No hay turnos programados para la fecha seleccionada." />
+        <Paper withBorder radius="md">
+          <EstadoVacio mensaje="No hay turnos para la fecha seleccionada." />
+        </Paper>
       ) : (
         <Stack gap="sm">
-          {turnos.map((turno) => (
+          {turnos.map((item) => (
             <FilaTurnoOdontologo
-              key={turno.id}
-              turno={turno}
-              cargandoAccion={procesandoTurnoId === turno.id}
+              key={item.turno.id}
+              item={item}
+              hoyIso={hoyIso}
+              cargandoAccion={procesandoTurnoId === item.turno.id}
               onIniciarAtencion={onIniciarAtencion}
+              onContinuarAtencion={onContinuarAtencion}
             />
           ))}
         </Stack>
       )}
     </Stack>
-  );
+  )
 }

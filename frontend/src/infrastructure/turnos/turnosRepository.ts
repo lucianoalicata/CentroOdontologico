@@ -4,6 +4,7 @@ import type {
   CrearEntreTurnoDto,
   CrearTurnoProgramadoDto,
   FranjaLibreDto,
+  TurnoAgendaItemDto,
   TurnoItemDto,
 } from '../../domain/turnos/types'
 
@@ -50,6 +51,29 @@ export const turnosRepository = {
 
   async marcarAusente(turnoId: number): Promise<TurnoItemDto> {
     const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/ausente`)
+    return data
+  },
+
+  /** Detalle de un turno con el nombre del paciente a mostrar. */
+  async obtener(turnoId: number): Promise<TurnoAgendaItemDto> {
+    const { data } = await apiClient.get<TurnoAgendaItemDto>(`/api/turnos/${turnoId}`)
+    return data
+  },
+
+  async iniciar(turnoId: number): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/iniciar`)
+    return data
+  },
+
+  async finalizar(turnoId: number): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/finalizar`)
+    return data
+  },
+
+  async vincularPaciente(turnoId: number, pacienteId: number): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/vincular-paciente`, {
+      pacienteId,
+    })
     return data
   },
 }

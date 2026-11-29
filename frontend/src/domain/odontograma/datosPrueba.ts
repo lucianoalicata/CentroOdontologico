@@ -1,4 +1,4 @@
-import type { MarcaOdontograma } from './types';
+import type { MarcaOdontograma } from './types'
 
 export const MARCAS_ODONTOGRAMA_PRUEBA: MarcaOdontograma[] = [
   {
@@ -30,7 +30,7 @@ export const MARCAS_ODONTOGRAMA_PRUEBA: MarcaOdontograma[] = [
     condicion: 'endodoncia',
     etapa: 'Realizado',
   },
-];
+]
 
 export const MARCAS_ODONTOGRAMA_TEMPORAL_PRUEBA: MarcaOdontograma[] = [
   {
@@ -63,4 +63,4 @@ export const MARCAS_ODONTOGRAMA_TEMPORAL_PRUEBA: MarcaOdontograma[] = [
     etapa: 'Planificado',
     observaciones: 'Reabsorción radicular avanzada',
   },
-];
+]

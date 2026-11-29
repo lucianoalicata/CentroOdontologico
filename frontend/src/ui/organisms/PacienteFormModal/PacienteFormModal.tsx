@@ -1,7 +1,7 @@
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { usePacienteForm } from '../../../application/pacientes/usePacienteForm'
 import type { PacienteDto } from '../../../domain/pacientes/types'
-import type { ValoresInicialesPaciente } from '../../../application/pacientes/usePacienteForm'
+import type { ValoresInicialesPaciente } from '../../../domain/pacientes/types'
 
 interface Props {
   abierto: boolean

@@ -1,5 +1,7 @@
 import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
+import { horarioTexto, puedeGestionarEnRecepcion } from '../../../domain/turnos/reglas'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
+import { EstadoTurnoBadge } from '../../atoms/EstadoTurnoBadge/EstadoTurnoBadge'
 
 export interface FilaTurnoRecepcionProps {
   item: TurnoAgendaItemDto
@@ -16,14 +18,7 @@ export function FilaTurnoRecepcion({
 }: FilaTurnoRecepcionProps) {
   const { turno, nombrePaciente, tieneFicha } = item
   const esEntreTurno = turno.tipo === 'EntreTurno'
-  const puedeGestionar =
-    turno.estado === 'Pendiente' ||
-    turno.estado === 'Programado' ||
-    turno.estado === 'EnAtencion'
-
-  const horarioTexto = esEntreTurno
-    ? `Entre-turno${turno.ordenEntreTurno ? ` #${turno.ordenEntreTurno}` : ''}`
-    : `${turno.horaInicio ?? '--:--'}${turno.horaFin ? ` - ${turno.horaFin}` : ''}`
+  const puedeGestionar = puedeGestionarEnRecepcion(turno.estado)
 
   return (
     <Paper withBorder p="md" radius="md">
@@ -31,7 +26,7 @@ export function FilaTurnoRecepcion({
         <Stack gap={6} style={{ flex: 1, minWidth: 240 }}>
           <Group gap="xs" wrap="wrap">
             <Badge color={esEntreTurno ? 'yellow' : 'blue'} variant="light">
-              {horarioTexto}
+              {horarioTexto(turno)}
             </Badge>
 
             <Text fw={600}>{nombrePaciente}</Text>
@@ -42,9 +37,7 @@ export function FilaTurnoRecepcion({
               </Badge>
             )}
 
-            <Badge color="dark" variant="light">
-              {turno.estado}
-            </Badge>
+            <EstadoTurnoBadge estado={turno.estado} />
           </Group>
 
           {(turno.motivo || turno.pacienteWalkInTelefono || turno.motivoCancelacion) && (
