@@ -11,9 +11,9 @@ public class OdontologoPerfilConfig : IEntityTypeConfiguration<OdontologoPerfil>
         builder.ToTable("Odontologos");
         builder.HasKey(o => o.Id);
 
-        builder.Property(o => o.Matricula).IsRequired().HasMaxLength(30);
+        builder.Property(o => o.Matricula).IsRequired().HasMaxLength(OdontologoPerfil.LongitudMaximaMatricula);
         // Sin IsRequired: sigue la nullabilidad de la propiedad en el dominio
-        builder.Property(o => o.Especialidad).HasMaxLength(100);
+        builder.Property(o => o.Especialidad).HasMaxLength(OdontologoPerfil.LongitudMaximaEspecialidad);
 
         builder.HasIndex(o => o.Matricula).IsUnique();
 

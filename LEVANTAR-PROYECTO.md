@@ -170,8 +170,12 @@ Desde la **raíz** de `CentroOdontologico`:
 ```bash
 dotnet restore
 dotnet build
-dotnet test
+dotnet test Clinica.Tests              # pruebas unitarias (no necesitan base de datos)
+dotnet test Clinica.Tests.Integracion  # pruebas de integración (necesitan Docker en ejecución)
 ```
+
+* Las pruebas de integración levantan la API completa contra un MySQL 8 descartable (Testcontainers): no usan ni modifican tu base `odontodb`. La primera vez descargan la imagen `mysql:8.0`.
+* `dotnet test` sin argumentos corre las dos suites.
 
 Con las pruebas en verde, iniciá la API **usando el perfil HTTPS**:
 

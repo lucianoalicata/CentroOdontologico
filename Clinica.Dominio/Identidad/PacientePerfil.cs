@@ -4,6 +4,12 @@ namespace Clinica.Dominio.Identidad;
 
 public class PacientePerfil : EntidadConBorradoLogico
 {
+    public const int LongitudMaximaNombre = 100;
+    public const int LongitudMaximaApellido = 100;
+    public const int LongitudMaximaDni = 8;
+    public const int LongitudMaximaTelefono = 30;
+    public const int LongitudMaximaDomicilio = 200;
+
     public int? UsuarioId { get; private set; }
     public string Nombre { get; private set; } = null!;
     public string Apellido { get; private set; } = null!;
@@ -25,10 +31,10 @@ public class PacientePerfil : EntidadConBorradoLogico
         string? domicilio = null,
         int? usuarioId = null)
     {
-        Nombre = Guard.NoVacio(nombre, "Nombre");
-        Apellido = Guard.NoVacio(apellido, "Apellido");
+        Nombre = Guard.Texto(nombre, LongitudMaximaNombre, "Nombre");
+        Apellido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
         Dni = NormalizarDni(dni);
-        Telefono = Guard.NoVacio(telefono, "Teléfono");
+        Telefono = Guard.Texto(telefono, LongitudMaximaTelefono, "Teléfono");
         FechaNacimiento = ValidarFechaNacimiento(fechaNacimiento);
         Domicilio = NormalizarDomicilio(domicilio);
         UsuarioId = usuarioId.HasValue ? Guard.IdValido(usuarioId.Value, "UsuarioId") : null;
@@ -36,11 +42,18 @@ public class PacientePerfil : EntidadConBorradoLogico
 
     public void ActualizarDatos(string nombre, string apellido, string telefono, DateOnly fechaNacimiento, string? domicilio = null)
     {
-        Nombre = Guard.NoVacio(nombre, "Nombre");
-        Apellido = Guard.NoVacio(apellido, "Apellido");
-        Telefono = Guard.NoVacio(telefono, "Teléfono");
-        FechaNacimiento = ValidarFechaNacimiento(fechaNacimiento);
-        Domicilio = NormalizarDomicilio(domicilio);
+        // Se valida todo antes de asignar: si un dato es inválido, el paciente no queda a medias.
+        var nombreValido = Guard.Texto(nombre, LongitudMaximaNombre, "Nombre");
+        var apellidoValido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
+        var telefonoValido = Guard.Texto(telefono, LongitudMaximaTelefono, "Teléfono");
+        var fechaValida = ValidarFechaNacimiento(fechaNacimiento);
+        var domicilioValido = NormalizarDomicilio(domicilio);
+
+        Nombre = nombreValido;
+        Apellido = apellidoValido;
+        Telefono = telefonoValido;
+        FechaNacimiento = fechaValida;
+        Domicilio = domicilioValido;
     }
 
     public void VincularUsuario(int usuarioId)
@@ -51,12 +64,14 @@ public class PacientePerfil : EntidadConBorradoLogico
     }
 
     private static string? NormalizarDomicilio(string? domicilio) =>
-        string.IsNullOrWhiteSpace(domicilio) ? null : domicilio.Trim();
+        string.IsNullOrWhiteSpace(domicilio)
+            ? null
+            : Guard.LargoMaximo(domicilio.Trim(), LongitudMaximaDomicilio, "Domicilio");
 
     private static string NormalizarDni(string dni)
     {
         var limpio = Guard.NoVacio(dni, "DNI").Replace(".", "").Replace(" ", "");
-        if (limpio.Length is < 7 or > 8 || !limpio.All(char.IsDigit))
+        if (limpio.Length < 7 || limpio.Length > LongitudMaximaDni || !limpio.All(char.IsDigit))
             throw new DomainException("El DNI debe tener 7 u 8 dígitos.");
         return limpio;
     }

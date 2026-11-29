@@ -168,8 +168,9 @@ builder.Services.AddOptions<AlmacenamientoSettings>()
 builder.Services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoLocalArchivos>();
 var app = builder.Build();
 
-// 9. Migraciones automáticas + Seeder (solo en desarrollo)
-if (app.Environment.IsDevelopment())
+// 9. Migraciones automáticas + Seeder (desarrollo y pruebas de integración).
+// "Integracion" no carga user-secrets: las pruebas nunca toman la base local del desarrollador.
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosClinica.Integracion))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ClinicaDbContext>();
@@ -210,3 +211,12 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Expone Program a las pruebas de integración (WebApplicationFactory<Program>).
+public partial class Program;
+
+/// <summary>Nombres de entorno propios de la API, además de los estándar de ASP.NET Core.</summary>
+public static class EntornosClinica
+{
+    public const string Integracion = nameof(Integracion);
+}

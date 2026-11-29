@@ -1,11 +1,7 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { LoginPage } from '../features/identidad/LoginPage'
-import { PacientesPage } from '../features/identidad/PacientesPage'
-import { HistoriaClinicaPage } from '../features/historiaClinica/HistoriaClinicaPage'
-import { PrestacionesPage } from '../features/historiaClinica/PrestacionesPage'
-import { OdontogramaPacientePage } from '../features/odontograma/OdontogramaPacientePage'
-import { DisponibilidadPage } from '../features/odontologos/DisponibilidadPage'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
 import { NoEncontradoPage } from '../shared/pages/NoEncontradoPage'
 import { PanelProvisorioPage } from '../shared/pages/PanelProvisorioPage'
@@ -13,9 +9,45 @@ import { ProhibidoPage } from '../shared/pages/ProhibidoPage'
 import { Spinner } from '../ui/atoms/Spinner/Spinner'
 import { RutaProtegida } from './RutaProtegida'
 import { RUTAS, rutaInicial } from './rutas'
-import { AgendaOdontologoPage } from '../features/turnos/AgendaOdontologoPage'
-import { AgendaRecepcionPage } from '../features/turnos/AgendaRecepcionPage'
-import { AtencionPage } from '../features/atencion/AtencionPage'
+
+// Pantallas cargadas bajo demanda: cada rol descarga solo las que usa. El login, el layout
+// y las páginas de error van en el paquete inicial porque se necesitan antes de cualquier ruta.
+const PacientesPage = lazy(() =>
+  import('../features/identidad/PacientesPage').then((m) => ({ default: m.PacientesPage })),
+)
+const HistoriaClinicaPage = lazy(() =>
+  import('../features/historiaClinica/HistoriaClinicaPage').then((m) => ({
+    default: m.HistoriaClinicaPage,
+  })),
+)
+const PrestacionesPage = lazy(() =>
+  import('../features/historiaClinica/PrestacionesPage').then((m) => ({
+    default: m.PrestacionesPage,
+  })),
+)
+const OdontogramaPacientePage = lazy(() =>
+  import('../features/odontograma/OdontogramaPacientePage').then((m) => ({
+    default: m.OdontogramaPacientePage,
+  })),
+)
+const DisponibilidadPage = lazy(() =>
+  import('../features/odontologos/DisponibilidadPage').then((m) => ({
+    default: m.DisponibilidadPage,
+  })),
+)
+const AgendaOdontologoPage = lazy(() =>
+  import('../features/turnos/AgendaOdontologoPage').then((m) => ({
+    default: m.AgendaOdontologoPage,
+  })),
+)
+const AgendaRecepcionPage = lazy(() =>
+  import('../features/turnos/AgendaRecepcionPage').then((m) => ({
+    default: m.AgendaRecepcionPage,
+  })),
+)
+const AtencionPage = lazy(() =>
+  import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
+)
 
 /** Redirige al usuario a su pantalla inicial según su sesión. */
 function RedirigirSegunSesion() {
@@ -48,7 +80,10 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Secretaria']} />}>
             {/* La recepción trabaja sobre la agenda del día; se conserva la ruta anterior. */}
-            <Route path={RUTAS.secretaria} element={<Navigate to={RUTAS.agendaRecepcion} replace />} />
+            <Route
+              path={RUTAS.secretaria}
+              element={<Navigate to={RUTAS.agendaRecepcion} replace />}
+            />
             <Route path={RUTAS.agendaRecepcion} element={<AgendaRecepcionPage />} />
           </Route>
 

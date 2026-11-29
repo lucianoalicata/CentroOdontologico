@@ -11,10 +11,10 @@ public class UsuarioConfig : IEntityTypeConfiguration<Usuario>
         builder.ToTable("Usuarios");
         builder.HasKey(u => u.Id);
 
-        builder.Property(u => u.Nombre).IsRequired().HasMaxLength(100);
-        builder.Property(u => u.Apellido).IsRequired().HasMaxLength(100);
-        builder.Property(u => u.Email).IsRequired().HasMaxLength(200);
-        builder.Property(u => u.PasswordHash).IsRequired().HasMaxLength(200);
+        builder.Property(u => u.Nombre).IsRequired().HasMaxLength(Usuario.LongitudMaximaNombre);
+        builder.Property(u => u.Apellido).IsRequired().HasMaxLength(Usuario.LongitudMaximaApellido);
+        builder.Property(u => u.Email).IsRequired().HasMaxLength(Usuario.LongitudMaximaEmail);
+        builder.Property(u => u.PasswordHash).IsRequired().HasMaxLength(Usuario.LongitudMaximaPasswordHash);
 
         builder.HasIndex(u => u.Email).IsUnique();
 
