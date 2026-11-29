@@ -300,11 +300,17 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 
 ### Pagos
 
-- `Cargo` representa la deuda y se asocia opcionalmente a un `Turno`. Un turno puede generar varios cargos.
-- `Pago` registra cada movimiento de dinero contra un cargo y referencia opcionalmente a la `Cuota` que cancela.
-- `TransaccionPago` registra la operación con la pasarela externa.
+- `Cargo` representa la deuda y se asocia opcionalmente a un `Turno`. Un turno puede generar varios cargos. Copia sus ítems y la cobertura (obra social, afiliado y porcentaje) vigentes al generarlo, y separa `MontoObraSocial` de `MontoPaciente`. Una entrada de historia clínica genera a lo sumo un cargo vigente.
+- `Pago` registra cada movimiento de dinero contra un cargo y referencia opcionalmente la `Cuota` en la que empieza (`NumeroCuota`, porque la cuota puede no tener Id todavía). Los pagos cancelan las cuotas en orden.
+- Un cargo se anula con motivo y autor, solo si no tiene pagos y no se presentó a la obra social.
+- `TransaccionPago` registra la operación con la pasarela externa (pendiente).
+- Detalle del modelo: `docs/diseno-cobertura-cuenta-corriente.md`.
 
 ### Obras sociales y liquidaciones
+
+- `ObraSocial.Modalidad`: `PlanillaCirculo` (presentación en papel en el Círculo Odontológico) o `PortalWeb` (carga manual en el portal). El particular es un cargo sin obra social.
+- Solo una `Afiliacion` verificada como activa se usa para facturar. La verificación está detrás de `IVerificadorAfiliacion` (hoy simulada).
+- `Presentacion`: una por obra social y mes; cada línea de cargo se presenta una sola vez.
 
 - `DetalleLiquidacion` separa `MontoFacturado`, `PorcentajeRetencionClinica`, `MontoLiquidadoProfesional` y `MontoComisionAdministrativa`.
 - Invariante: `MontoFacturado = MontoLiquidadoProfesional + retención + comisión`. La distribución se calcula en el dominio y no se carga manualmente.

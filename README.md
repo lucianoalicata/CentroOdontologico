@@ -79,9 +79,10 @@ Un entre-turno permite incorporar a un paciente sin ocupar una franja horaria de
 | **Sprint 0 — Fundaciones** | Arquitectura en capas, núcleo compartido, `DbContext` modular, identidad (usuarios, roles y perfiles) y autenticación JWT (`POST /api/auth/login`, `GET /api/auth/me`). | Completado |
 | **Sprint 0 — Frontend base** | Rutas protegidas por rol, sesión de usuario, Mantine v9 y cliente HTTP con manejo unificado de errores. | Completado |
 | **Sprint 1 — Identidad y Pacientes** | CRUD completo de pacientes con domicilio y reactivación por DNI (`GET/POST/PUT/DELETE/PATCH /api/pacientes`), listado de odontólogos activos (`GET /api/odontologos`) y pantalla de pacientes (`/pacientes`). | Completado |
-| **Sprint 1 — Turnos y Horarios** | Formularios frontend de turno/entre-turno (`TurnoFormModal`) y disponibilidad semanal (`/disponibilidad`) completados. Pendiente backend de turnos (`S1-12` a `S1-20`) y agenda del día (`S1-21`). | En progreso |
-| **Sprint 2 — Integración** | Portal del paciente y flujo de atención completo (historia clínica y odontograma). | Planificado |
-| **Posterior** | Pagos y pasarela (Mercado Pago), obras sociales, notificaciones. | Planificado |
+| **Sprint 1 — Turnos, historia clínica y odontograma** | Agendas de recepción y del odontólogo, turnos y entre-turnos, historia clínica con prestaciones y adjuntos, odontograma inicial y evolutivo con dentición temporal. | Completado |
+| **Atención integrada (S1-45 a S1-47)** | Iniciar el turno, registrar la atención vinculada al turno, odontograma vinculado a la entrada y finalizar; pruebas de integración, matriz de autorización y CI. | Completado |
+| **Cobertura y cuenta corriente (S1-48 a S1-50)** | Obras sociales con los tres circuitos (planilla para el Círculo, portal y particular), afiliaciones con verificación simulada, presupuestos, cargos, cuotas, pagos y presentaciones mensuales. | Completado |
+| **Posterior** | Portal del paciente, pasarela de pago, liquidación a profesionales y notificaciones. | Planificado |
 
 ---
 
@@ -210,6 +211,8 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 | [`LEVANTAR-PROYECTO.md`](LEVANTAR-PROYECTO.md) | Guía completa de instalación, configuración y resolución de problemas. |
 | [`convenciones-dominio.md`](CONVENCIONES-DOMINIO.md) | Convenciones de arquitectura, dominio, persistencia y seguridad. |
 | [`docs/sprints/sprint-1.md`](docs/sprints/sprint-1.md) | Planificación y alcance del Sprint 1. |
+| [`docs/diseno-cobertura-cuenta-corriente.md`](docs/diseno-cobertura-cuenta-corriente.md) | Modelo de obras sociales, presentaciones, presupuestos, cargos, cuotas y pagos. |
+| [`docs/matriz-autorizacion.md`](docs/matriz-autorizacion.md) | Qué rol puede usar cada endpoint (verificada por pruebas de integración). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo de ramas, commits y pull requests. |
 
 ---
