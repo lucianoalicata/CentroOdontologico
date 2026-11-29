@@ -1,8 +1,10 @@
+import { Suspense } from 'react'
 import { AppShell, Badge, Burger, Button, Group, NavLink, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLogout } from '@tabler/icons-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { Spinner } from '../ui/atoms/Spinner/Spinner'
 import { menuParaRoles } from './menu'
 
 /**
@@ -82,7 +84,10 @@ export function LayoutPrincipal() {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <Outlet />
+        {/* Las pantallas se cargan bajo demanda: el menú queda visible mientras llega cada una. */}
+        <Suspense fallback={<Spinner altura={300} />}>
+          <Outlet />
+        </Suspense>
       </AppShell.Main>
     </AppShell>
   )
