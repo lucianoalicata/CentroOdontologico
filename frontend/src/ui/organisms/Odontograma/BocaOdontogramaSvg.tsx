@@ -260,10 +260,9 @@ function PiezaSvg({
                   strokeWidth={caraActiva ? 1.8 : 0.8}
                   pointerEvents="all"
                   onClick={() => {
-                    if (modoCara && onCaraClick) {
+                    onPiezaClick?.(geo.pieza);
+                    if (onCaraClick) {
                       onCaraClick(geo.pieza, r.cara);
-                    } else {
-                      onPiezaClick?.(geo.pieza);
                     }
                   }}
                 >
