@@ -375,4 +375,6 @@ frontend/.vs/
 # Archivos adjuntos de la historia clinica (almacenamiento local de desarrollo)
 Clinica.Api/App_Data/
 repomix-output.xml
-repomix-output.xml
+
+# Variables locales de Docker Compose (la plantilla es .env.example)
+.env

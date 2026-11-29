@@ -141,7 +141,19 @@ cd ..
 ```
 
 * Reemplazá `Jwt:SecretKey` por cualquier texto aleatorio de **al menos 32 caracteres**.
-* La cadena de conexión (`ConnectionStrings:DefaultConnection`) ya viene configurada en `appsettings.json` apuntando a `localhost:3306` (`odontodb`), por lo que **no hace falta agregarla** a User Secrets.
+
+### 5.1 Cadena de conexión en User Secrets (recomendado)
+
+Hoy `appsettings.json` todavía incluye la cadena de conexión con la contraseña de desarrollo, para no romper los entornos ya levantados. La convención del proyecto es que los secretos vivan en User Secrets, y esa contraseña se va a quitar del repositorio en cuanto todo el equipo haya hecho este paso:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=odontodb;User=root;Password=<tu contraseña de MySQL>;" --project Clinica.Api
+```
+
+* En el entorno `Development`, User Secrets tiene prioridad sobre `appsettings.json`, así que este paso no cambia nada si usás la misma contraseña.
+* La contraseña del contenedor se toma de un archivo `.env` en la raíz (no versionado). Copiá `.env.example` como `.env` y completá `MYSQL_ROOT_PASSWORD`. Si no hay `.env`, Docker Compose usa el valor histórico (`2026`).
+* Si cambiás la contraseña de un contenedor ya creado, MySQL conserva la anterior porque vive en el volumen `mysql_data`. Para aplicarla hay que recrear el volumen (`docker compose down -v`), lo que borra los datos locales.
+* `Clinica.Api/appsettings.Example.json` muestra la estructura completa de la configuración, sin secretos.
 
 Verificá que quedaron guardados:
 
@@ -206,8 +218,8 @@ Todos usan la contraseña `Dev12345!`:
 
 | Rol | Correo electrónico | Ruta inicial | Qué podés probar hoy |
 | :--- | :--- | :--- | :--- |
-| Secretaría | `secretaria@clinica.test` | `/secretaria` | Menú lateral → **Pacientes** (`/pacientes`) y **Horarios** (`/disponibilidad`) |
-| Odontólogo | `odontologo@clinica.test` | `/odontologo` | Menú lateral → **Pacientes** (`/pacientes`) y **Horarios** (`/disponibilidad`) |
+| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` | Menú lateral → **Agenda del día**, **Pacientes** (`/pacientes`) y **Horarios** (`/disponibilidad`) |
+| Odontólogo | `odontologo@clinica.test` | `/odontologo` | **Mi agenda**, **Pacientes** (con accesos a historia clínica y odontograma) y **Horarios** |
 | Administrador | `admin@clinica.test` | `/administrador` | Acceso total a administración y personal |
 | Paciente | `paciente@clinica.test` | `/paciente` | Portal del paciente |
 

@@ -5,8 +5,8 @@ import { useDisponibilidadOdontologo } from '../../application/horarios/useDispo
 import { useOdontologos } from '../../application/odontologos/useOdontologos'
 import type { FranjaHorariaDto } from '../../domain/horarios/types'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
-import { FranjaHorariaModal } from '../../ui/organisms/Dsiponibilidad/FranjaHorariaModal'
-import { TablaHorariosSemanales } from '../../ui/organisms/Dsiponibilidad/TablaHorariosSemanales'
+import { FranjaHorariaModal } from '../../ui/organisms/Disponibilidad/FranjaHorariaModal'
+import { TablaHorariosSemanales } from '../../ui/organisms/Disponibilidad/TablaHorariosSemanales'
 
 export function DisponibilidadPage() {
   const { usuario } = useAuth()

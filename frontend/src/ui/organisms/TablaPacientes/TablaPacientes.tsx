@@ -1,8 +1,8 @@
 import { ActionIcon, Center, Group, Loader, Paper, Stack, Table, Tooltip } from '@mantine/core'
-import { IconFileText } from '@tabler/icons-react'
+import { IconDental, IconFileText } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
-import { rutaHistoriaClinica } from '../../../routes/rutas'
-import { formatearFecha } from '../../../shared/utils/fechas'
+import { rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
+import { formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
 import { BuscadorTexto } from '../../molecules/BuscadorTexto/BuscadorTexto'
 import { PaginadorTabla } from '../../molecules/PaginadorTabla/PaginadorTabla'
@@ -20,7 +20,7 @@ interface Props {
   onCambiarPagina: (pagina: number) => void
   onEditar: (paciente: PacienteDto) => void
   onDarDeBaja: (paciente: PacienteDto) => void
-  /** Muestra el acceso a la historia clínica (odontólogo y administrador). */
+  /** Muestra el acceso a la historia clínica y al odontograma (odontólogo y administrador). */
   mostrarHistoriaClinica?: boolean
 }
 
@@ -77,7 +77,7 @@ export function TablaPacientes({
                     </Table.Td>
                     <Table.Td>{p.dni}</Table.Td>
                     <Table.Td>{p.telefono}</Table.Td>
-                    <Table.Td>{formatearFecha(p.fechaNacimiento)}</Table.Td>
+                    <Table.Td>{formatearFechaCalendario(p.fechaNacimiento)}</Table.Td>
                     <Table.Td>{p.domicilio ?? '—'}</Table.Td>
                     <Table.Td>
                       <EstadoPortalBadge activo={p.tieneCuentaWeb} />
@@ -94,6 +94,19 @@ export function TablaPacientes({
                               aria-label="Historia clínica"
                             >
                               <IconFileText size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                        )}
+                        {mostrarHistoriaClinica && (
+                          <Tooltip label="Odontograma">
+                            <ActionIcon
+                              component={Link}
+                              to={rutaOdontograma(p.id)}
+                              variant="subtle"
+                              color="grape"
+                              aria-label="Odontograma"
+                            >
+                              <IconDental size={16} />
                             </ActionIcon>
                           </Tooltip>
                         )}

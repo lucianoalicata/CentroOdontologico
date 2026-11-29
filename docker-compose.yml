@@ -4,9 +4,10 @@ services:
     container_name: seminario-mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: 2026
+      # La contraseña se toma de .env (ver .env.example). Si no existe, se usa el valor
+      # histórico de desarrollo para no romper los entornos ya levantados.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-2026}
       MYSQL_DATABASE: odontodb
-      MYSQL_PASSWORD: 2026
     ports:
       - "3306:3306"
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci

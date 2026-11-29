@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Anchor, Center, Group, Loader, Stack, Text } from '@mantine/core'
-import { IconArrowLeft, IconPlus } from '@tabler/icons-react'
+import { Anchor, Button, Center, Group, Loader, Stack, Text } from '@mantine/core'
+import { IconArrowLeft, IconDental, IconPlus } from '@tabler/icons-react'
 import { useAuth } from '../../auth/useAuth'
 import { useHistoriaClinica } from '../../application/historiaClinica/useHistoriaClinica'
-import { RUTAS } from '../../routes/rutas'
+import { RUTAS, rutaOdontograma } from '../../routes/rutas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { AdjuntosEntrada } from '../../ui/organisms/AdjuntosEntrada/AdjuntosEntrada'
@@ -75,7 +75,18 @@ export function HistoriaClinicaPage() {
 
   return (
     <Stack>
-      {volver}
+      <Group justify="space-between">
+        {volver}
+        <Button
+          component={Link}
+          to={rutaOdontograma(pacienteId)}
+          variant="light"
+          size="xs"
+          leftSection={<IconDental size={14} />}
+        >
+          Ver odontograma
+        </Button>
+      </Group>
 
       <CabeceraPagina
         titulo={`Historia clínica: ${paciente.apellido}, ${paciente.nombre}`}
