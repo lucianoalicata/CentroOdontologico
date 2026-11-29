@@ -45,6 +45,9 @@ const AgendaRecepcionPage = lazy(() =>
     default: m.AgendaRecepcionPage,
   })),
 )
+const ObrasSocialesPage = lazy(() =>
+  import('../features/obrasSociales/ObrasSocialesPage').then((m) => ({ default: m.ObrasSocialesPage })),
+)
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
@@ -76,6 +79,7 @@ export function AppRouter() {
               element={<PanelProvisorioPage titulo="Administración" />}
             />
             <Route path={RUTAS.prestaciones} element={<PrestacionesPage />} />
+            <Route path={RUTAS.obrasSociales} element={<ObrasSocialesPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria']} />}>
