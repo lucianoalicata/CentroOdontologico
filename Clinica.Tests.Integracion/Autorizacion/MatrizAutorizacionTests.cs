@@ -95,6 +95,14 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/presupuestos/{Inexistente}/aceptar", Personal, new { }),
         ("POST", $"/api/presupuestos/{Inexistente}/rechazar", Personal, null),
 
+        // Presentaciones a obras sociales
+        ("GET", "/api/presentaciones", Cobros, null),
+        ("GET", $"/api/presentaciones/{Inexistente}", Cobros, null),
+        ("POST", "/api/presentaciones/armar", Cobros, new { obraSocialId = 999999, anio = 2026, mes = 1 }),
+        ("POST", $"/api/presentaciones/{Inexistente}/items/1/cargado-en-portal", Cobros, new { codigoAutorizacion = "X" }),
+        ("POST", $"/api/presentaciones/{Inexistente}/presentar", Cobros, null),
+        ("POST", $"/api/presentaciones/{Inexistente}/items/1/resultado", Cobros, new { aceptado = true }),
+
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),
         ("POST", "/api/turnos/entre-turnos", Personal,

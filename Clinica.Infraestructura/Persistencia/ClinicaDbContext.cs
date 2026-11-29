@@ -33,6 +33,8 @@ public class ClinicaDbContext : DbContext, IUnitOfWork
     public DbSet<EstadoPieza> EstadosPieza => Set<EstadoPieza>();
     public DbSet<ObraSocial> ObrasSociales => Set<ObraSocial>();
     public DbSet<Afiliacion> Afiliaciones => Set<Afiliacion>();
+    public DbSet<Presentacion> Presentaciones => Set<Presentacion>();
+    public DbSet<ItemPresentacion> ItemsPresentacion => Set<ItemPresentacion>();
     public DbSet<Presupuesto> Presupuestos => Set<Presupuesto>();
     public DbSet<ItemPresupuesto> ItemsPresupuesto => Set<ItemPresupuesto>();
     public DbSet<Cargo> Cargos => Set<Cargo>();

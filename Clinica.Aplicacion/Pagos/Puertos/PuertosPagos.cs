@@ -48,6 +48,13 @@ public interface IConsultaCatalogoPrestaciones
     Task<PrestacionCotizableDto?> ObtenerActivaAsync(int prestacionId, CancellationToken ct = default);
 }
 
+/// <summary>Lectura de las presentaciones a obras sociales.</summary>
+public interface IConsultaPresentaciones
+{
+    /// <summary>True si alguna línea del cargo ya está incluida en una presentación a la obra social.</summary>
+    Task<bool> CargoFuePresentadoAsync(int cargoId, CancellationToken ct = default);
+}
+
 /// <summary>Lectura de datos de Identidad que necesita el módulo de pagos.</summary>
 public interface IConsultaPacientesPagos
 {

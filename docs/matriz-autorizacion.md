@@ -41,6 +41,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/pacientes/{id}/presupuestos` | Sí | Sí | Sí | No |
 | `POST /api/pacientes/{id}/presupuestos` | No | Sí | No | No |
 | `POST /api/presupuestos/{id}/aceptar`, `/rechazar` | Sí | Sí | Sí | No |
+| `GET /api/presentaciones`, `GET .../{id}`, `POST .../armar`, `.../presentar`, `.../items/{id}/cargado-en-portal`, `.../items/{id}/resultado` | Sí | No | Sí | No |
 | `GET /api/turnos/agenda` | Sí | Solo la propia | Sí | No |
 | `GET /api/turnos/franjas-libres` | Sí | Sí | Sí | Sí |
 | `POST /api/turnos/programados` | Sí | Solo en su agenda | Sí | Solo para sí mismo |

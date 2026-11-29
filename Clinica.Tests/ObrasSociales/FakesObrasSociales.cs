@@ -81,3 +81,38 @@ internal class FakeVerificador : IVerificadorAfiliacion
         return Task.FromResult(Resultado);
     }
 }
+
+internal class FakePresentaciones : IPresentacionRepository
+{
+    private int _siguienteId = 1;
+    public List<Presentacion> Lista { get; } = new();
+
+    public Task AgregarAsync(Presentacion presentacion, CancellationToken ct = default)
+    {
+        Lista.Add(AsignadorId.ConId(presentacion, _siguienteId++));
+        return Task.CompletedTask;
+    }
+
+    public Task<Presentacion?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(p => p.Id == id));
+
+    public Task<Presentacion?> ObtenerPorPeriodoAsync(int obraSocialId, int anio, int mes, CancellationToken ct = default) =>
+        Task.FromResult(Lista.FirstOrDefault(p => p.ObraSocialId == obraSocialId && p.Anio == anio && p.Mes == mes));
+
+    public Task<IReadOnlyList<Presentacion>> ListarAsync(int? obraSocialId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Presentacion>>(
+            Lista.Where(p => obraSocialId == null || p.ObraSocialId == obraSocialId).ToList());
+}
+
+internal class FakeConsultaCargosCubiertos : IConsultaCargosCubiertos
+{
+    public List<CargoCubiertoDto> Cargos { get; } = new();
+    public (int ObraSocialId, DateOnly Desde, DateOnly Hasta)? UltimaConsulta { get; private set; }
+
+    public Task<IReadOnlyList<CargoCubiertoDto>> ListarPendientesDePresentarAsync(
+        int obraSocialId, DateOnly desde, DateOnly hasta, CancellationToken ct = default)
+    {
+        UltimaConsulta = (obraSocialId, desde, hasta);
+        return Task.FromResult<IReadOnlyList<CargoCubiertoDto>>(Cargos.Where(c => c.Fecha >= desde && c.Fecha <= hasta).ToList());
+    }
+}

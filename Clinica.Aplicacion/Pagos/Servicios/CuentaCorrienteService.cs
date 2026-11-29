@@ -20,6 +20,7 @@ public class CuentaCorrienteService
     private readonly IConsultaAtenciones _atenciones;
     private readonly IConsultaCoberturas _coberturas;
     private readonly IConsultaPacientesPagos _pacientes;
+    private readonly IConsultaPresentaciones _presentaciones;
     private readonly IUsuarioActual _usuario;
     private readonly IReloj _reloj;
     private readonly IUnitOfWork _unitOfWork;
@@ -29,6 +30,7 @@ public class CuentaCorrienteService
         IConsultaAtenciones atenciones,
         IConsultaCoberturas coberturas,
         IConsultaPacientesPagos pacientes,
+        IConsultaPresentaciones presentaciones,
         IUsuarioActual usuario,
         IReloj reloj,
         IUnitOfWork unitOfWork)
@@ -37,6 +39,7 @@ public class CuentaCorrienteService
         _atenciones = atenciones;
         _coberturas = coberturas;
         _pacientes = pacientes;
+        _presentaciones = presentaciones;
         _usuario = usuario;
         _reloj = reloj;
         _unitOfWork = unitOfWork;
@@ -143,6 +146,9 @@ public class CuentaCorrienteService
     public async Task<CargoDto> AnularAsync(int cargoId, AnularCargoDto dto, CancellationToken ct = default)
     {
         var cargo = await ObtenerAsync(cargoId, ct);
+        if (await _presentaciones.CargoFuePresentadoAsync(cargo.Id, ct))
+            throw new DomainException("El cargo ya se incluyó en una presentación a la obra social y no se puede anular.");
+
         cargo.Anular(dto.Motivo, _usuario.UsuarioId, _reloj.AhoraUtc);
         await _unitOfWork.GuardarCambiosAsync(ct);
         return await ADtoAsync(cargo, ct);

@@ -89,6 +89,14 @@ internal class FakeConsultaCatalogo : IConsultaCatalogoPrestaciones
         Task.FromResult(Prestaciones.FirstOrDefault(p => p.Id == prestacionId));
 }
 
+internal class FakeConsultaPresentaciones : IConsultaPresentaciones
+{
+    public HashSet<int> CargosPresentados { get; } = new();
+
+    public Task<bool> CargoFuePresentadoAsync(int cargoId, CancellationToken ct = default) =>
+        Task.FromResult(CargosPresentados.Contains(cargoId));
+}
+
 internal class FakeConsultaPacientesPagos : IConsultaPacientesPagos
 {
     public HashSet<int> Activos { get; } = new();

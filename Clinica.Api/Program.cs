@@ -169,6 +169,9 @@ builder.Services.AddScoped<IConsultaPacientesObrasSociales, ConsultaPacientesObr
 builder.Services.AddScoped<IVerificadorAfiliacion, VerificadorAfiliacionSimulado>();
 builder.Services.AddScoped<ObraSocialService>();
 builder.Services.AddScoped<AfiliacionService>();
+builder.Services.AddScoped<IPresentacionRepository, PresentacionRepository>();
+builder.Services.AddScoped<IConsultaCargosCubiertos, ConsultaCargosCubiertos>();
+builder.Services.AddScoped<PresentacionService>();
 
 // 7f. Inyección de dependencias de Pagos (presupuestos y cuenta corriente)
 builder.Services.AddScoped<ICargoRepository, CargoRepository>();
@@ -177,6 +180,7 @@ builder.Services.AddScoped<IConsultaAtenciones, ConsultaAtenciones>();
 builder.Services.AddScoped<IConsultaCoberturas, ConsultaCoberturas>();
 builder.Services.AddScoped<IConsultaCatalogoPrestaciones, ConsultaCatalogoPrestaciones>();
 builder.Services.AddScoped<IConsultaPacientesPagos, ConsultaPacientesPagos>();
+builder.Services.AddScoped<IConsultaPresentaciones, ConsultaPresentaciones>();
 builder.Services.AddScoped<CuentaCorrienteService>();
 builder.Services.AddScoped<PresupuestoService>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();

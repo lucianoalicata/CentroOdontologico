@@ -20,6 +20,7 @@ public class PagosServiciosTests
     private readonly FakeConsultaCoberturas _coberturas = new();
     private readonly FakeConsultaCatalogo _catalogo = new();
     private readonly FakeConsultaPacientesPagos _pacientes = new();
+    private readonly FakeConsultaPresentaciones _presentados = new();
     private readonly FakeReloj _reloj = new(new DateTime(2026, 11, 30, 10, 0, 0));
     private readonly FakeUnitOfWork _uow = new();
 
@@ -34,7 +35,7 @@ public class PagosServiciosTests
     }
 
     private CuentaCorrienteService Cuenta(FakeUsuarioActual? usuario = null) =>
-        new(_cargos, _atenciones, _coberturas, _pacientes, usuario ?? FakeUsuarioActual.Secretaria(50), _reloj, _uow);
+        new(_cargos, _atenciones, _coberturas, _pacientes, _presentados, usuario ?? FakeUsuarioActual.Secretaria(50), _reloj, _uow);
 
     private PresupuestoService Presupuestos(FakeUsuarioActual usuario) =>
         new(_presupuestos, _cargos, _catalogo, _coberturas, _pacientes, usuario, _reloj, _uow);
@@ -156,6 +157,16 @@ public class PagosServiciosTests
 
         await Assert.ThrowsAsync<DomainException>(() =>
             Cuenta().FinanciarAsync(cargo.Id, new FinanciarCargoDto(3, Hoy.AddDays(-1))));
+    }
+
+    [Fact]
+    public async Task Anular_CuandoElCargoYaSePresentoALaObraSocial_EntoncesLanzaDomainException()
+    {
+        var cargo = await Cuenta().GenerarCargoDeAtencionAsync(new GenerarCargoDeAtencionDto(100, 7));
+        _presentados.CargosPresentados.Add(cargo.Id);
+
+        await Assert.ThrowsAsync<DomainException>(() => Cuenta().AnularAsync(cargo.Id, new AnularCargoDto("Error")));
+        Assert.False(_cargos.Lista.Single().Anulado);
     }
 
     [Fact]

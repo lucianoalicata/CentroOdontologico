@@ -98,3 +98,13 @@ public class ConsultaPacientesPagos : IConsultaPacientesPagos
     public Task<bool> ExistePacienteActivoAsync(int pacienteId, CancellationToken ct = default) =>
         _context.Pacientes.AnyAsync(p => p.Id == pacienteId, ct);
 }
+
+public class ConsultaPresentaciones : IConsultaPresentaciones
+{
+    private readonly ClinicaDbContext _context;
+
+    public ConsultaPresentaciones(ClinicaDbContext context) => _context = context;
+
+    public Task<bool> CargoFuePresentadoAsync(int cargoId, CancellationToken ct = default) =>
+        _context.ItemsPresentacion.AnyAsync(i => i.CargoId == cargoId, ct);
+}
