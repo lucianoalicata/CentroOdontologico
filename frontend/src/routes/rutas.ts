@@ -12,11 +12,14 @@ export const RUTAS = {
   disponibilidad: '/disponibilidad',
   prestaciones: '/prestaciones',
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',
+  odontograma: '/pacientes/:pacienteId/odontograma',
   prohibido: '/prohibido',
 } as const
 
 export const rutaHistoriaClinica = (pacienteId: number) =>
   `/pacientes/${pacienteId}/historia-clinica`
+
+export const rutaOdontograma = (pacienteId: number) => `/pacientes/${pacienteId}/odontograma`
 
 // Si un usuario tiene varios roles, se usa el primero de esta lista
 const PRIORIDAD: { rol: Rol; ruta: string }[] = [

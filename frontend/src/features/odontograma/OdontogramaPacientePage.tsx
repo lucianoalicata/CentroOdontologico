@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Center,
@@ -14,20 +15,38 @@ import {
   Table,
   Text,
   Title,
-} from '@mantine/core';
-import { IconDeviceFloppy, IconHistory } from '@tabler/icons-react';
-import { useOdontograma } from '../../application/odontograma/useOdontograma';
+} from '@mantine/core'
+import { IconArrowLeft, IconDeviceFloppy, IconHistory } from '@tabler/icons-react'
+import { useOdontograma } from '../../application/odontograma/useOdontograma'
+import { usePaciente } from '../../application/pacientes/usePaciente'
+import { useAuth } from '../../auth/useAuth'
+import { rutaHistoriaClinica } from '../../routes/rutas'
+import { formatearFechaHora } from '../../shared/utils/fechas'
+import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import {
   NOMBRE_CARA,
   type MarcaOdontograma,
   type TipoOdontogramaApi,
-} from '../../domain/odontograma/types';
-import { OdontogramaVisor } from '../../ui/organisms/Odontograma/OdontogramaVisor';
+} from '../../domain/odontograma/types'
+import { OdontogramaVisor } from '../../ui/organisms/Odontograma/OdontogramaVisor'
 
 export function OdontogramaPacientePage() {
-  const { pacienteId: paramPacienteId } = useParams();
-  const pacienteId = Number(paramPacienteId ?? 1);
-  const [piezaSeleccionada, setPiezaSeleccionada] = useState<number | null>(null);
+  const { pacienteId: paramPacienteId } = useParams()
+  const pacienteId = Number(paramPacienteId)
+  const idValido = Number.isInteger(pacienteId) && pacienteId > 0
+  if (!idValido) return <EstadoVacio mensaje="El paciente indicado no es válido." />
+  return <OdontogramaPaciente pacienteId={pacienteId} />
+}
+
+/**
+ * Page: odontograma inicial y evolutivo de un paciente. Solo el odontólogo
+ * registra estados; el administrador lo consulta en modo lectura.
+ */
+function OdontogramaPaciente({ pacienteId }: { pacienteId: number }) {
+  const { tieneRol } = useAuth()
+  const puedeEditar = tieneRol('Odontologo')
+  const { paciente } = usePaciente(pacienteId)
+  const [piezaSeleccionada, setPiezaSeleccionada] = useState<number | null>(null)
 
   const {
     tipo,
@@ -46,40 +65,48 @@ export function OdontogramaPacientePage() {
     cargandoHistorial,
     errorHistorial,
     consultarHistorialPieza,
-  } = useOdontograma(pacienteId);
+  } = useOdontograma(pacienteId)
 
   const handleChangeMarcas = (siguienteTotal: MarcaOdontograma[]) => {
     const idsGuardados = new Set(
       marcasVisibles.slice(0, marcasVisibles.length - marcasPendientes.length).map((m) => m.id),
-    );
-    const nuevasPendientes = siguienteTotal.filter(
-      (m) => !m.id || !idsGuardados.has(m.id),
-    );
-    setMarcasPendientes(nuevasPendientes);
-  };
+    )
+    const nuevasPendientes = siguienteTotal.filter((m) => !m.id || !idsGuardados.has(m.id))
+    setMarcasPendientes(nuevasPendientes)
+  }
 
   const handleSeleccionarPieza = (pieza: number | null) => {
-    setPiezaSeleccionada(pieza);
+    setPiezaSeleccionada(pieza)
     if (pieza !== null) {
-      void consultarHistorialPieza(pieza);
+      void consultarHistorialPieza(pieza)
     }
-  };
+  }
 
   if (cargando) {
     return (
       <Center py="xl">
         <Loader />
       </Center>
-    );
+    )
   }
 
   return (
     <Container size="lg" py="md">
       <Stack gap="md">
+        <Anchor component={Link} to={rutaHistoriaClinica(pacienteId)} size="sm">
+          <Group gap={4}>
+            <IconArrowLeft size={14} />
+            Volver a la historia clínica
+          </Group>
+        </Anchor>
+
         <Group justify="space-between" align="flex-end" wrap="wrap">
           <div>
             <Group gap="xs">
-              <Title order={2}>Odontograma del paciente #{pacienteId}</Title>
+              <Title order={2}>
+                Odontograma:{' '}
+                {paciente ? `${paciente.apellido}, ${paciente.nombre}` : `paciente #${pacienteId}`}
+              </Title>
               {estaCerrado && (
                 <Badge color="gray" variant="light">
                   Cerrado (solo lectura)
@@ -87,7 +114,8 @@ export function OdontogramaPacientePage() {
               )}
             </Group>
             <Text size="sm" c="dimmed">
-              Alterná entre odontograma inicial y evolutivo, cargá estados y consultá el historial por pieza.
+              Alterná entre odontograma inicial y evolutivo, cargá estados y consultá el historial
+              por pieza.
             </Text>
           </div>
 
@@ -101,14 +129,16 @@ export function OdontogramaPacientePage() {
               ]}
             />
 
-            <Button
-              leftSection={<IconDeviceFloppy size={16} />}
-              disabled={estaCerrado || marcasPendientes.length === 0}
-              loading={guardando}
-              onClick={() => void guardarEstadosPendientes()}
-            >
-              Guardar ({marcasPendientes.length})
-            </Button>
+            {puedeEditar && (
+              <Button
+                leftSection={<IconDeviceFloppy size={16} />}
+                disabled={estaCerrado || marcasPendientes.length === 0}
+                loading={guardando}
+                onClick={() => void guardarEstadosPendientes()}
+              >
+                Guardar ({marcasPendientes.length})
+              </Button>
+            )}
           </Group>
         </Group>
 
@@ -127,7 +157,7 @@ export function OdontogramaPacientePage() {
         <OdontogramaVisor
           marcas={marcasVisibles}
           onChangeMarcas={handleChangeMarcas}
-          soloLectura={estaCerrado}
+          soloLectura={estaCerrado || !puedeEditar}
           piezaSeleccionada={piezaSeleccionada}
           onSeleccionarPiezaChange={handleSeleccionarPieza}
         />
@@ -192,9 +222,7 @@ export function OdontogramaPacientePage() {
                     </Table.Td>
                     <Table.Td>{item.etapa}</Table.Td>
                     <Table.Td>{item.observaciones ?? '—'}</Table.Td>
-                    <Table.Td>
-                      {new Date(item.fechaRegistro).toLocaleString('es-AR')}
-                    </Table.Td>
+                    <Table.Td>{formatearFechaHora(item.fechaRegistro)}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>
@@ -203,5 +231,5 @@ export function OdontogramaPacientePage() {
         </Paper>
       </Stack>
     </Container>
-  );
+  )
 }

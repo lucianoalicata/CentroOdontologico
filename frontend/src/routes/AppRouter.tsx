@@ -4,6 +4,7 @@ import { LoginPage } from '../features/identidad/LoginPage'
 import { PacientesPage } from '../features/identidad/PacientesPage'
 import { HistoriaClinicaPage } from '../features/historiaClinica/HistoriaClinicaPage'
 import { PrestacionesPage } from '../features/historiaClinica/PrestacionesPage'
+import { OdontogramaPacientePage } from '../features/odontograma/OdontogramaPacientePage'
 import { DisponibilidadPage } from '../features/odotologos/DisponibilidadPage'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
 import { NoEncontradoPage } from '../shared/pages/NoEncontradoPage'
@@ -66,9 +67,10 @@ export function AppRouter() {
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
           </Route>
 
-          {/* La historia clínica es solo del odontólogo y el administrador (no de la secretaría) */}
+          {/* La historia clínica y el odontograma son solo del odontólogo y el administrador (no de la secretaría) */}
           <Route element={<RutaProtegida roles={['Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.historiaClinica} element={<HistoriaClinicaPage />} />
+            <Route path={RUTAS.odontograma} element={<OdontogramaPacientePage />} />
           </Route>
         </Route>
       </Route>
