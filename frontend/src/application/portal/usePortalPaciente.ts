@@ -34,9 +34,29 @@ export function useAtencionesPaciente() {
   return { ...consulta, atenciones: consulta.datos ?? [] }
 }
 
-export function useOdontogramaPaciente(tipo: TipoOdontogramaApi) {
-  const consulta = useConsulta(() => portalRepository.obtenerOdontograma(tipo), [tipo])
+/** Odontograma propio; con `hasta` (YYYY-MM-DD), tal como estaba al final de ese día. */
+export function useOdontogramaPaciente(tipo: TipoOdontogramaApi, hasta: string | null = null) {
+  const consulta = useConsulta(
+    () => portalRepository.obtenerOdontograma(tipo, hasta),
+    [tipo, hasta],
+  )
   return { ...consulta, odontograma: consulta.datos }
+}
+
+/** Historial de una pieza propia; sin pieza seleccionada no consulta. */
+export function useHistorialPiezaPaciente(pieza: number | null) {
+  const consulta = useConsulta(
+    () =>
+      pieza === null ? Promise.resolve([]) : portalRepository.obtenerHistorialPieza(pieza),
+    [pieza],
+  )
+  return { ...consulta, historial: consulta.datos ?? [] }
+}
+
+/** Registros del odontograma hechos en cada atención. */
+export function useCambiosPorAtencion() {
+  const consulta = useConsulta(() => portalRepository.listarCambiosPorAtencion(), [])
+  return { ...consulta, grupos: consulta.datos ?? [] }
 }
 
 export function useCuentaPaciente() {
