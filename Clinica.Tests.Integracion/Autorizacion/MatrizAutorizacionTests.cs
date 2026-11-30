@@ -122,6 +122,8 @@ public class MatrizAutorizacionTests
 
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),
+        ("GET", "/api/turnos/historial?desde=2099-01-01&hasta=2099-01-31&odontologoId={od}", Personal, null),
+        ("GET", $"/api/turnos/{Inexistente}/detalle-administrativo", Personal, null),
         ("POST", "/api/turnos/entre-turnos", Personal,
             new { odontologoId = "{od}", fecha = "2099-01-05", nombre = "Matriz", telefono = "1100000000" }),
         ("GET", $"/api/turnos/{Inexistente}", Autenticados, null),
