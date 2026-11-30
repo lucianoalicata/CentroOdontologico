@@ -3,15 +3,17 @@ import type { ReactNode } from 'react'
 
 interface Props {
   titulo: string
-  descripcion?: string
+  descripcion?: ReactNode
   etiquetaAccion?: string
   iconoAccion?: ReactNode
   onAccion?: () => void
+  /** Contenido adicional a la derecha (filtros o acciones secundarias). */
+  extra?: ReactNode
 }
 
 /**
- * Molecule: cabecera de página con título, descripción y botón de acción principal.
- * Reutilizable en cualquier listado con acción de creación.
+ * Molecule: cabecera de página con título, descripción y acción principal.
+ * Reutilizable en cualquier pantalla con una acción de creación.
  */
 export function CabeceraPagina({
   titulo,
@@ -19,22 +21,28 @@ export function CabeceraPagina({
   etiquetaAccion,
   iconoAccion,
   onAccion,
+  extra,
 }: Props) {
   return (
-    <Group justify="space-between" align="center">
+    <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
       <div>
-        <Title order={2}>{titulo}</Title>
+        <Title order={2} c="gray.9">
+          {titulo}
+        </Title>
         {descripcion && (
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" mt={4}>
             {descripcion}
           </Text>
         )}
       </div>
-      {etiquetaAccion && onAccion && (
-        <Button leftSection={iconoAccion} onClick={onAccion}>
-          {etiquetaAccion}
-        </Button>
-      )}
+      <Group gap="sm">
+        {extra}
+        {etiquetaAccion && onAccion && (
+          <Button leftSection={iconoAccion} onClick={onAccion}>
+            {etiquetaAccion}
+          </Button>
+        )}
+      </Group>
     </Group>
   )
 }

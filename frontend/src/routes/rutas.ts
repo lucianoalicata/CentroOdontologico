@@ -2,12 +2,17 @@ import type { Rol } from '../auth/tipos'
 
 export const RUTAS = {
   login: '/login',
+  registro: '/registro',
   odontologo: '/odontologo',
   atencion: '/atencion/:turnoId',
   secretaria: '/secretaria',
   agendaRecepcion: '/recepcion/agenda',
   administrador: '/administrador',
   paciente: '/paciente',
+  portalTurnos: '/paciente/turnos',
+  portalReservar: '/paciente/turnos/nuevo',
+  portalSalud: '/paciente/salud',
+  portalCuenta: '/paciente/cuenta',
   pacientes: '/pacientes',
   disponibilidad: '/disponibilidad',
   prestaciones: '/prestaciones',

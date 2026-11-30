@@ -1,37 +1,66 @@
+import {
+  IconBuildingHospital,
+  IconCalendarEvent,
+  IconCalendarPlus,
+  IconCalendarTime,
+  IconClock,
+  IconFileInvoice,
+  IconHeartbeat,
+  IconHome,
+  IconLayoutDashboard,
+  IconList,
+  IconUsers,
+  IconWallet,
+  type TablerIcon,
+} from '@tabler/icons-react'
 import type { Rol } from '../auth/tipos'
 import { RUTAS } from '../routes/rutas'
 
 export interface ItemMenu {
   etiqueta: string
   ruta: string
+  icono: TablerIcon
 }
 
 // Cada módulo agrega acá sus pantallas, en la sección del rol que corresponda.
 const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   Odontologo: [
-    { etiqueta: 'Mi agenda', ruta: RUTAS.odontologo },
-    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes },
-    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad },
+    { etiqueta: 'Mi agenda', ruta: RUTAS.odontologo, icono: IconCalendarTime },
+    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
+    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Secretaria: [
-    { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion },
-    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes },
-    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones },
-    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad },
+    { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion, icono: IconCalendarEvent },
+    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
+    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
+    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Administrador: [
-    { etiqueta: 'Administración', ruta: RUTAS.administrador },
-    { etiqueta: 'Prestaciones', ruta: RUTAS.prestaciones },
-    { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales },
-    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones },
-    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes },
-    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad },
+    { etiqueta: 'Administración', ruta: RUTAS.administrador, icono: IconLayoutDashboard },
+    { etiqueta: 'Prestaciones', ruta: RUTAS.prestaciones, icono: IconList },
+    { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales, icono: IconBuildingHospital },
+    { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
+    { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
+    { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
-  Paciente: [{ etiqueta: 'Mi portal', ruta: RUTAS.paciente }],
+  Paciente: [
+    { etiqueta: 'Inicio', ruta: RUTAS.paciente, icono: IconHome },
+    { etiqueta: 'Mis turnos', ruta: RUTAS.portalTurnos, icono: IconCalendarEvent },
+    { etiqueta: 'Reservar turno', ruta: RUTAS.portalReservar, icono: IconCalendarPlus },
+    { etiqueta: 'Mi salud bucal', ruta: RUTAS.portalSalud, icono: IconHeartbeat },
+    { etiqueta: 'Cuenta y cobertura', ruta: RUTAS.portalCuenta, icono: IconWallet },
+  ],
 }
 
 // El menú de un usuario une los de todos sus roles, sin repetir pantallas.
 export function menuParaRoles(roles: Rol[]): ItemMenu[] {
   const items = roles.flatMap((rol) => MENU_POR_ROL[rol])
   return items.filter((item, i) => items.findIndex((otro) => otro.ruta === item.ruta) === i)
+}
+
+/** Opción activa: la de ruta más específica que coincide con la dirección actual. */
+export function itemActivo(items: ItemMenu[], pathname: string): ItemMenu | undefined {
+  return items
+    .filter((item) => pathname === item.ruta || pathname.startsWith(`${item.ruta}/`))
+    .sort((a, b) => b.ruta.length - a.ruta.length)[0]
 }
