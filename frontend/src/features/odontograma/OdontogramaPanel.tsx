@@ -5,25 +5,21 @@ import {
   Badge,
   Button,
   Group,
-  Loader,
   Modal,
-  Paper,
   SegmentedControl,
   Stack,
-  Table,
   Text,
   Tooltip,
 } from '@mantine/core'
 import { IconDeviceFloppy, IconHistory, IconLock } from '@tabler/icons-react'
 import { useOdontograma } from '../../application/odontograma/useOdontograma'
 import { useAuth } from '../../auth/useAuth'
-import { formatearFechaHora } from '../../shared/utils/fechas'
 import {
   condicionPorId,
   type MarcaOdontograma,
   type TipoOdontogramaApi,
 } from '../../domain/odontograma/types'
-import { nombreCara } from '../../domain/odontograma/superficies'
+import { DetallePiezaPanel } from '../../ui/organisms/Odontograma/DetallePiezaPanel'
 import { OdontogramaVisor } from '../../ui/organisms/Odontograma/OdontogramaVisor'
 
 interface OdontogramaPanelProps {
@@ -108,6 +104,32 @@ export function OdontogramaPanel({
   if (cargando) {
     return <EstadoCargando filas={5} alto={24} />
   }
+
+  // Observaciones vigentes e historial de la pieza elegida; al editar se muestra debajo del dibujo.
+  const detallePieza = (
+    <DetallePiezaPanel
+      pieza={piezaHistorial}
+      marcas={
+        piezaHistorial === null ? [] : marcasVisibles.filter((m) => m.pieza === piezaHistorial)
+      }
+      historial={historial}
+      cargandoHistorial={cargandoHistorial}
+      errorHistorial={errorHistorial}
+      accion={
+        piezaHistorial !== null && (
+          <Button
+            size="xs"
+            variant="subtle"
+            leftSection={<IconHistory size={14} />}
+            onClick={() => void consultarHistorialPieza(piezaHistorial)}
+            loading={cargandoHistorial}
+          >
+            Actualizar
+          </Button>
+        )
+      }
+    />
+  )
 
   return (
     <Stack gap="md">
@@ -198,73 +220,10 @@ export function OdontogramaPanel({
         onQuitarMarca={handleQuitarMarca}
         // En el evolutivo los registros guardados no se quitan: se registra el estado nuevo.
         puedeQuitarMarca={(marca) => esPendiente(marca) || tipo === 'Inicial'}
+        panelPieza={puedeEditar ? undefined : detallePieza}
       />
 
-      <Paper withBorder p="md" radius="md">
-        <Group justify="space-between" mb="sm">
-          <Group gap="xs">
-            <IconHistory size={18} />
-            <Text fw={700} size="sm">
-              Historial de pieza{piezaHistorial ? ` FDI #${piezaHistorial}` : ''}
-            </Text>
-          </Group>
-          {piezaHistorial && (
-            <Button
-              size="xs"
-              variant="subtle"
-              onClick={() => void consultarHistorialPieza(piezaHistorial)}
-              loading={cargandoHistorial}
-            >
-              Actualizar historial
-            </Button>
-          )}
-        </Group>
-
-        {!piezaHistorial ? (
-          <Text size="xs" c="dimmed">
-            Seleccioná una pieza dental en el odontograma para ver su historial cronológico.
-          </Text>
-        ) : cargandoHistorial ? (
-          <Loader size="sm" />
-        ) : errorHistorial ? (
-          <Alert color="red" variant="light">
-            {errorHistorial}
-          </Alert>
-        ) : historial.length === 0 ? (
-          <Text size="xs" c="dimmed">
-            No hay registros guardados para la pieza #{piezaHistorial}.
-          </Text>
-        ) : (
-          <Table.ScrollContainer minWidth={640}>
-            <Table striped highlightOnHover withTableBorder>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Fecha</Table.Th>
-                  <Table.Th>Odontograma</Table.Th>
-                  <Table.Th>Condición</Table.Th>
-                  <Table.Th>Superficie</Table.Th>
-                  <Table.Th>Etapa</Table.Th>
-                  <Table.Th>Observaciones</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {historial.map((item) => (
-                  <Table.Tr key={item.estadoPiezaId}>
-                    <Table.Td>{formatearFechaHora(item.fechaRegistro)}</Table.Td>
-                    <Table.Td>{item.tipoOdontograma}</Table.Td>
-                    <Table.Td>{item.condicionNombre}</Table.Td>
-                    <Table.Td>
-                      {item.cara ? nombreCara(piezaHistorial, item.cara) : 'Pieza completa'}
-                    </Table.Td>
-                    <Table.Td>{item.etapa}</Table.Td>
-                    <Table.Td>{item.observaciones ?? '—'}</Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        )}
-      </Paper>
+      {puedeEditar && detallePieza}
 
       <Modal
         opened={confirmarCierre}

@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { Alert, Group, Modal, SegmentedControl, Stack, Text } from '@mantine/core'
-import { useOdontogramaEnFecha } from '../../../application/odontograma/useOdontogramaEnFecha'
+import {
+  useHistorialPieza,
+  useOdontogramaEnFecha,
+} from '../../../application/odontograma/useOdontogramaEnFecha'
+import { historialHasta } from '../../../domain/odontograma/detallePieza'
 import type { TipoOdontogramaApi } from '../../../domain/odontograma/types'
-import { formatearDiaCalendario } from '../../../shared/utils/fechas'
+import { fechaLocalDeUtc, formatearDiaCalendario } from '../../../shared/utils/fechas'
 import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
+import { DetallePiezaPanel } from './DetallePiezaPanel'
 import { OdontogramaVisor } from './OdontogramaVisor'
 
 interface Props {
@@ -18,6 +23,8 @@ interface Props {
 export function OdontogramaEnFechaModal({ pacienteId, fecha, onCerrar }: Props) {
   const [tipo, setTipo] = useState<TipoOdontogramaApi>('Evolutivo')
   const { odontograma, cargando, error } = useOdontogramaEnFecha(pacienteId, tipo, fecha)
+  const [pieza, setPieza] = useState<number | null>(null)
+  const historial = useHistorialPieza(pacienteId, pieza)
 
   return (
     <Modal
@@ -49,7 +56,22 @@ export function OdontogramaEnFechaModal({ pacienteId, fecha, onCerrar }: Props) 
         ) : !odontograma || odontograma.marcas.length === 0 ? (
           <EstadoVacio mensaje="No había registros en el odontograma hasta ese día." />
         ) : (
-          <OdontogramaVisor marcas={odontograma.marcas} soloLectura />
+          <OdontogramaVisor
+            marcas={odontograma.marcas}
+            soloLectura
+            piezaSeleccionada={pieza}
+            onSeleccionarPiezaChange={setPieza}
+            panelPieza={
+              <DetallePiezaPanel
+                pieza={pieza}
+                marcas={odontograma.marcas.filter((m) => m.pieza === pieza)}
+                historial={historialHasta(historial.historial, fecha, fechaLocalDeUtc)}
+                cargandoHistorial={historial.cargando}
+                errorHistorial={historial.error}
+                notaHistorial="Registros hasta ese día."
+              />
+            }
+          />
         )}
       </Stack>
     </Modal>
