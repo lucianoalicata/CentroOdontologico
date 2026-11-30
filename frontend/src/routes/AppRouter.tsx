@@ -5,7 +5,6 @@ import { LoginPage } from '../features/identidad/LoginPage'
 import { RegistroPacientePage } from '../features/identidad/RegistroPacientePage'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
 import { NoEncontradoPage } from '../shared/pages/NoEncontradoPage'
-import { PanelProvisorioPage } from '../shared/pages/PanelProvisorioPage'
 import { ProhibidoPage } from '../shared/pages/ProhibidoPage'
 import { Spinner } from '../ui/atoms/Spinner/Spinner'
 import { RutaProtegida } from './RutaProtegida'
@@ -55,6 +54,24 @@ const PresentacionesPage = lazy(() =>
 const CuentaPacientePage = lazy(() =>
   import('../features/pagos/CuentaPacientePage').then((m) => ({ default: m.CuentaPacientePage })),
 )
+const AdministracionPage = lazy(() =>
+  import('../features/administracion/AdministracionPage').then((m) => ({ default: m.AdministracionPage })),
+)
+const PortalInicioPage = lazy(() =>
+  import('../features/portal/PortalInicioPage').then((m) => ({ default: m.PortalInicioPage })),
+)
+const MisTurnosPage = lazy(() =>
+  import('../features/portal/MisTurnosPage').then((m) => ({ default: m.MisTurnosPage })),
+)
+const ReservarTurnoPage = lazy(() =>
+  import('../features/portal/ReservarTurnoPage').then((m) => ({ default: m.ReservarTurnoPage })),
+)
+const SaludBucalPage = lazy(() =>
+  import('../features/portal/SaludBucalPage').then((m) => ({ default: m.SaludBucalPage })),
+)
+const CuentaCoberturaPage = lazy(() =>
+  import('../features/portal/CuentaCoberturaPage').then((m) => ({ default: m.CuentaCoberturaPage })),
+)
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
@@ -82,10 +99,7 @@ export function AppRouter() {
           <Route path={RUTAS.prohibido} element={<ProhibidoPage />} />
 
           <Route element={<RutaProtegida roles={['Administrador']} />}>
-            <Route
-              path={RUTAS.administrador}
-              element={<PanelProvisorioPage titulo="Administración" />}
-            />
+            <Route path={RUTAS.administrador} element={<AdministracionPage />} />
             <Route path={RUTAS.prestaciones} element={<PrestacionesPage />} />
             <Route path={RUTAS.obrasSociales} element={<ObrasSocialesPage />} />
           </Route>
@@ -104,10 +118,11 @@ export function AppRouter() {
             <Route path={RUTAS.atencion} element={<AtencionPage />} />
           </Route>
           <Route element={<RutaProtegida roles={['Paciente']} />}>
-            <Route
-              path={RUTAS.paciente}
-              element={<PanelProvisorioPage titulo="Portal del paciente" />}
-            />
+            <Route path={RUTAS.paciente} element={<PortalInicioPage />} />
+            <Route path={RUTAS.portalTurnos} element={<MisTurnosPage />} />
+            <Route path={RUTAS.portalReservar} element={<ReservarTurnoPage />} />
+            <Route path={RUTAS.portalSalud} element={<SaludBucalPage />} />
+            <Route path={RUTAS.portalCuenta} element={<CuentaCoberturaPage />} />
           </Route>
 
           {/* Cobros y presentaciones a obras sociales: secretaría y administrador */}
