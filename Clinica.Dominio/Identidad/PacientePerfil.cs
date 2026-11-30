@@ -63,6 +63,13 @@ public class PacientePerfil : EntidadConBorradoLogico
     }
 
     /// <summary>
+    /// Cambia solo el teléfono de contacto. Es lo que el paciente puede actualizar desde el portal;
+    /// el resto de la ficha lo mantiene la clínica.
+    /// </summary>
+    public void ActualizarTelefono(string telefono) =>
+        Telefono = Guard.Texto(telefono, LongitudMaximaTelefono, "Teléfono");
+
+    /// <summary>
     /// Confirma que quien crea una cuenta es el titular de la ficha: además del DNI, la fecha de
     /// nacimiento debe coincidir con la registrada por la clínica.
     /// </summary>

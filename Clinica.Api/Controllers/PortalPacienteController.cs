@@ -35,6 +35,7 @@ public class PortalPacienteController : ControllerBase
     private readonly OdontogramaPacienteService _odontograma;
     private readonly CuentaPacienteService _cuenta;
     private readonly CoberturaPacienteUseCase _cobertura;
+    private readonly MisDatosService _misDatos;
 
     public PortalPacienteController(
         TurnosPacienteService turnos,
@@ -42,7 +43,8 @@ public class PortalPacienteController : ControllerBase
         ListarAtencionesPacienteUseCase atenciones,
         OdontogramaPacienteService odontograma,
         CuentaPacienteService cuenta,
-        CoberturaPacienteUseCase cobertura)
+        CoberturaPacienteUseCase cobertura,
+        MisDatosService misDatos)
     {
         _turnos = turnos;
         _odontologos = odontologos;
@@ -50,6 +52,7 @@ public class PortalPacienteController : ControllerBase
         _odontograma = odontograma;
         _cuenta = cuenta;
         _cobertura = cobertura;
+        _misDatos = misDatos;
     }
 
     // ---------- Turnos ----------
@@ -155,6 +158,31 @@ public class PortalPacienteController : ControllerBase
     [ProducesResponseType<IReadOnlyList<AfiliacionDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<AfiliacionDto>>> ListarCobertura(CancellationToken ct) =>
         Ok(await _cobertura.EjecutarAsync(ct));
+
+    // ---------- Mis datos ----------
+
+    /// <summary>Datos de la cuenta: los de la ficha (los mantiene la clínica), el teléfono y el email.</summary>
+    [HttpGet("mis-datos")]
+    [ProducesResponseType<MisDatosDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<MisDatosDto>> ObtenerMisDatos(CancellationToken ct) =>
+        Ok(await _misDatos.ObtenerAsync(ct));
+
+    /// <summary>Cambia el teléfono y el email; cambiar el email exige la contraseña actual.</summary>
+    [HttpPut("mis-datos/contacto")]
+    [ProducesResponseType<MisDatosDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<MisDatosDto>> ActualizarContacto(ActualizarContactoDto dto, CancellationToken ct) =>
+        Ok(await _misDatos.ActualizarContactoAsync(dto, ct));
+
+    /// <summary>Cambia la contraseña: exige la actual y la nueva cumple la política de contraseñas.</summary>
+    [HttpPost("mis-datos/contrasena")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CambiarContrasena(CambiarContrasenaDto dto, CancellationToken ct)
+    {
+        await _misDatos.CambiarContrasenaAsync(dto, ct);
+        return NoContent();
+    }
 }
 
 public record CancelarTurnoPortalRequest(string? Motivo);

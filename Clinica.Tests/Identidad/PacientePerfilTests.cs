@@ -62,4 +62,21 @@ public class PacientePerfilTests
         Assert.Equal(new DateOnly(1990, 1, 1), paciente.FechaNacimiento);
         Assert.Null(paciente.Domicilio);
     }
+
+    [Fact]
+    public void ActualizarTelefono_CuandoEsValido_EntoncesSoloCambiaElTelefono()
+    {
+        var paciente = Crear(new DateOnly(1990, 5, 14));
+
+        paciente.ActualizarTelefono("  3815555555 ");
+
+        Assert.Equal("3815555555", paciente.Telefono);
+        Assert.Equal("Juan", paciente.Nombre);
+    }
+
+    [Fact]
+    public void ActualizarTelefono_CuandoEstaVacio_EntoncesLanzaDomainException()
+    {
+        Assert.Throws<DomainException>(() => Crear(new DateOnly(1990, 5, 14)).ActualizarTelefono(" "));
+    }
 }
