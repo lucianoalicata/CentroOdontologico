@@ -22,7 +22,17 @@ import type { EntradaHistoriaClinicaDto } from '../../domain/historiaClinica/typ
  */
 export function HistoriaClinicaPage() {
   const { pacienteId: parametro } = useParams()
-  const pacienteId = Number(parametro)
+  return <HistoriaClinicaContenido pacienteId={Number(parametro)} />
+}
+
+interface ContenidoProps {
+  pacienteId: number
+  /** Dentro de la ficha del paciente: sin encabezado ni enlaces de navegación. */
+  embebido?: boolean
+}
+
+/** Alertas médicas y evolución; se usa en esta pantalla y en la ficha del paciente. */
+export function HistoriaClinicaContenido({ pacienteId, embebido = false }: ContenidoProps) {
   const { tieneRol } = useAuth()
   const esOdontologo = tieneRol('Odontologo')
 
@@ -67,7 +77,7 @@ export function HistoriaClinicaPage() {
   if (!paciente || !historia) {
     return (
       <Stack>
-        {volver}
+        {!embebido && volver}
         <EstadoVacio mensaje="No se pudo cargar la historia clínica del paciente." />
       </Stack>
     )
@@ -75,26 +85,38 @@ export function HistoriaClinicaPage() {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        {volver}
-        <Button
-          component={Link}
-          to={rutaOdontograma(pacienteId)}
-          variant="light"
-          size="xs"
-          leftSection={<IconDental size={14} />}
-        >
-          Ver odontograma
-        </Button>
-      </Group>
+      {embebido ? (
+        esOdontologo && (
+          <Group justify="flex-end">
+            <Button size="xs" leftSection={<IconPlus size={14} />} onClick={abrirNueva}>
+              Nueva entrada
+            </Button>
+          </Group>
+        )
+      ) : (
+        <>
+          <Group justify="space-between">
+            {volver}
+            <Button
+              component={Link}
+              to={rutaOdontograma(pacienteId)}
+              variant="light"
+              size="xs"
+              leftSection={<IconDental size={14} />}
+            >
+              Ver odontograma
+            </Button>
+          </Group>
 
-      <CabeceraPagina
-        titulo={`Historia clínica: ${paciente.apellido}, ${paciente.nombre}`}
-        descripcion={`DNI ${paciente.dni} · ${entradas.length} entradas`}
-        etiquetaAccion={esOdontologo ? 'Nueva entrada' : undefined}
-        iconoAccion={<IconPlus size={16} />}
-        onAccion={esOdontologo ? abrirNueva : undefined}
-      />
+          <CabeceraPagina
+            titulo={`Historia clínica: ${paciente.apellido}, ${paciente.nombre}`}
+            descripcion={`DNI ${paciente.dni} · ${entradas.length} entradas`}
+            etiquetaAccion={esOdontologo ? 'Nueva entrada' : undefined}
+            iconoAccion={<IconPlus size={16} />}
+            onAccion={esOdontologo ? abrirNueva : undefined}
+          />
+        </>
+      )}
 
       <AlertasMedicasPanel
         alertas={historia.alertasMedicas}

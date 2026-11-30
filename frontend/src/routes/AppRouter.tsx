@@ -15,6 +15,9 @@ import { RUTAS, rutaInicial } from './rutas'
 const PacientesPage = lazy(() =>
   import('../features/identidad/PacientesPage').then((m) => ({ default: m.PacientesPage })),
 )
+const FichaPacientePage = lazy(() =>
+  import('../features/identidad/FichaPacientePage').then((m) => ({ default: m.FichaPacientePage })),
+)
 const HistoriaClinicaPage = lazy(() =>
   import('../features/historiaClinica/HistoriaClinicaPage').then((m) => ({
     default: m.HistoriaClinicaPage,
@@ -135,6 +138,7 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
+            <Route path={RUTAS.fichaPaciente} element={<FichaPacientePage />} />
             <Route path={RUTAS.cuentaPaciente} element={<CuentaPacientePage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
             <Route path={RUTAS.historialTurnos} element={<HistorialTurnosPage />} />

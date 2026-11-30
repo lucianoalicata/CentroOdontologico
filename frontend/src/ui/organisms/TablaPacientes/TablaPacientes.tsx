@@ -1,8 +1,18 @@
 import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
-import { ActionIcon, Alert, Button, Group, Paper, Stack, Table, Tooltip } from '@mantine/core'
+import {
+  ActionIcon,
+  Alert,
+  Anchor,
+  Button,
+  Group,
+  Paper,
+  Stack,
+  Table,
+  Tooltip,
+} from '@mantine/core'
 import { IconDental, IconFileText, IconReceipt2, IconRestore } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
-import { rutaCuentaPaciente, rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
+import { rutaFichaPaciente } from '../../../routes/rutas'
 import { formatearFecha, formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { mensajeListaVacia } from '../../../domain/pacientes/reglas'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
@@ -98,7 +108,13 @@ export function TablaPacientes({
                 {pacientes.map((p) => (
                   <Table.Tr key={p.id}>
                     <Table.Td fw={500}>
-                      {p.apellido}, {p.nombre}
+                      {esVistaInactivos ? (
+                        `${p.apellido}, ${p.nombre}`
+                      ) : (
+                        <Anchor component={Link} to={rutaFichaPaciente(p.id)} fw={500} size="sm">
+                          {p.apellido}, {p.nombre}
+                        </Anchor>
+                      )}
                     </Table.Td>
                     <Table.Td>{p.dni}</Table.Td>
                     <Table.Td>{p.telefono}</Table.Td>
@@ -131,7 +147,7 @@ export function TablaPacientes({
                             <Tooltip label="Historia clínica">
                               <ActionIcon
                                 component={Link}
-                                to={rutaHistoriaClinica(p.id)}
+                                to={rutaFichaPaciente(p.id, 'historia')}
                                 variant="subtle"
                                 color="teal"
                                 aria-label="Historia clínica"
@@ -144,7 +160,7 @@ export function TablaPacientes({
                             <Tooltip label="Odontograma">
                               <ActionIcon
                                 component={Link}
-                                to={rutaOdontograma(p.id)}
+                                to={rutaFichaPaciente(p.id, 'odontograma')}
                                 variant="subtle"
                                 color="grape"
                                 aria-label="Odontograma"
@@ -156,7 +172,7 @@ export function TablaPacientes({
                           <Tooltip label="Cuenta y cobertura">
                             <ActionIcon
                               component={Link}
-                              to={rutaCuentaPaciente(p.id)}
+                              to={rutaFichaPaciente(p.id, 'cuenta')}
                               variant="subtle"
                               color="orange"
                               aria-label="Cuenta y cobertura"

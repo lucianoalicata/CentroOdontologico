@@ -19,6 +19,7 @@ export const RUTAS = {
   prestaciones: '/prestaciones',
   obrasSociales: '/obras-sociales',
   presentaciones: '/presentaciones',
+  fichaPaciente: '/pacientes/:pacienteId',
   cuentaPaciente: '/pacientes/:pacienteId/cuenta',
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',
   odontograma: '/pacientes/:pacienteId/odontograma',
@@ -27,6 +28,10 @@ export const RUTAS = {
 
 export const rutaHistoriaClinica = (pacienteId: number) =>
   `/pacientes/${pacienteId}/historia-clinica`
+
+/** Ficha del paciente; con `pestana`, abre esa sección (si el rol la puede ver). */
+export const rutaFichaPaciente = (pacienteId: number, pestana?: string) =>
+  `/pacientes/${pacienteId}${pestana ? `?pestana=${pestana}` : ''}`
 
 export const rutaCuentaPaciente = (pacienteId: number) => `/pacientes/${pacienteId}/cuenta`
 
