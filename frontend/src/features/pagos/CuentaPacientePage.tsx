@@ -14,10 +14,12 @@ import { useCuentaCorriente } from '../../application/pagos/useCuentaCorriente'
 import { usePresupuestos } from '../../application/pagos/usePresupuestos'
 import { useAuth } from '../../auth/useAuth'
 import type { AtencionPendienteDto, CargoDto } from '../../domain/pagos/types'
+import type { AfiliacionDto } from '../../domain/obrasSociales/types'
 import { RUTAS } from '../../routes/rutas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { Spinner } from '../../ui/atoms/Spinner/Spinner'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
+import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
 import { AtencionesPendientes } from '../../ui/organisms/CuentaCorriente/AtencionesPendientes'
 import { ListaCargos } from '../../ui/organisms/CuentaCorriente/ListaCargos'
 import {
@@ -56,6 +58,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
   const cuenta = useCuentaCorriente(pacienteId)
   const presupuestos = usePresupuestos(pacienteId, cuenta.recargar)
   const [accion, setAccion] = useState<Accion>(null)
+  const [afiliacionABaja, setAfiliacionABaja] = useState<AfiliacionDto | null>(null)
   const cerrar = () => setAccion(null)
 
   return (
@@ -138,10 +141,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
               procesandoId={coberturas.procesandoId}
               onRegistrar={coberturas.registrar}
               onVerificar={(a) => void coberturas.verificar(a)}
-              onDarDeBaja={(a) => {
-                if (window.confirm(`¿Dar de baja la afiliación a ${a.obraSocialNombre}?`))
-                  void coberturas.darDeBaja(a)
-              }}
+              onDarDeBaja={setAfiliacionABaja}
             />
           )}
         </Tabs.Panel>
@@ -161,6 +161,21 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
           )}
         </Tabs.Panel>
       </Tabs>
+
+      <ModalConfirmacion
+        abierto={afiliacionABaja !== null}
+        titulo="Dar de baja la afiliación"
+        mensaje={
+          afiliacionABaja ? `¿Das de baja la afiliación a ${afiliacionABaja.obraSocialNombre}?` : ''
+        }
+        detalle="Los cargos ya generados con esa cobertura no cambian. Se puede volver a registrar más adelante."
+        etiquetaConfirmar="Dar de baja"
+        onConfirmar={() => {
+          if (afiliacionABaja) void coberturas.darDeBaja(afiliacionABaja)
+          setAfiliacionABaja(null)
+        }}
+        onCerrar={() => setAfiliacionABaja(null)}
+      />
 
       {accion?.tipo === 'facturar' && (
         <ModalFacturarAtencion
