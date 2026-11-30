@@ -6,6 +6,7 @@ import {
   IconClock,
   IconFileInvoice,
   IconHeartbeat,
+  IconHistory,
   IconHome,
   IconLayoutDashboard,
   IconList,
@@ -26,11 +27,13 @@ export interface ItemMenu {
 const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   Odontologo: [
     { etiqueta: 'Mi agenda', ruta: RUTAS.odontologo, icono: IconCalendarTime },
+    { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Secretaria: [
     { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion, icono: IconCalendarEvent },
+    { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
     { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
@@ -41,6 +44,7 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
     { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales, icono: IconBuildingHospital },
     { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
+    { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Paciente: [

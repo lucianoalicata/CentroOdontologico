@@ -7,6 +7,7 @@ export const RUTAS = {
   atencion: '/atencion/:turnoId',
   secretaria: '/secretaria',
   agendaRecepcion: '/recepcion/agenda',
+  historialTurnos: '/turnos/historial',
   administrador: '/administrador',
   paciente: '/paciente',
   portalTurnos: '/paciente/turnos',

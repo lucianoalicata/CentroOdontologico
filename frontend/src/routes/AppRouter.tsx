@@ -72,6 +72,9 @@ const SaludBucalPage = lazy(() =>
 const CuentaCoberturaPage = lazy(() =>
   import('../features/portal/CuentaCoberturaPage').then((m) => ({ default: m.CuentaCoberturaPage })),
 )
+const HistorialTurnosPage = lazy(() =>
+  import('../features/turnos/HistorialTurnosPage').then((m) => ({ default: m.HistorialTurnosPage })),
+)
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
@@ -134,6 +137,7 @@ export function AppRouter() {
             <Route path={RUTAS.pacientes} element={<PacientesPage />} />
             <Route path={RUTAS.cuentaPaciente} element={<CuentaPacientePage />} />
             <Route path={RUTAS.disponibilidad} element={<DisponibilidadPage />} />
+            <Route path={RUTAS.historialTurnos} element={<HistorialTurnosPage />} />
           </Route>
 
           {/* La historia clínica y el odontograma son solo del odontólogo y el administrador (no de la secretaría) */}
