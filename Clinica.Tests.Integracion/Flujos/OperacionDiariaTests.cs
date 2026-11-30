@@ -96,4 +96,36 @@ public class OperacionDiariaTests
             Assert.False(string.IsNullOrEmpty(enPanel.GetProperty("horaLlegada").GetString()));
         Assert.True(panel.GetProperty("enEspera").GetInt32() >= 1);
     }
+
+    [Fact]
+    public async Task Caja_CuandoSeCobraUnCargo_EntoncesApareceEnLaCajaYElSaldoBaja()
+    {
+        var secretaria = await _api.ClienteComoAsync(Rol.Secretaria);
+        var pacienteId = await NuevoPacienteAsync(secretaria, "46000303");
+        var cargo = await secretaria.PostAsJsonAsync($"/api/pacientes/{pacienteId}/cargos", new { concepto = "Caja", importe = 3000 });
+        cargo.EnsureSuccessStatusCode();
+        var cargoId = (await Json(cargo)).GetProperty("id").GetInt32();
+
+        var conSaldo = await secretaria.GetFromJsonAsync<JsonElement>("/api/cuentas/saldos");
+        var fila = conSaldo.EnumerateArray().Single(s => s.GetProperty("pacienteId").GetInt32() == pacienteId);
+        Assert.Equal(3000m, fila.GetProperty("saldo").GetDecimal());
+        Assert.Equal("46000303", fila.GetProperty("dni").GetString());
+        Assert.DoesNotContain((await secretaria.GetFromJsonAsync<JsonElement>("/api/cuentas/saldos?soloVencidas=true")).EnumerateArray(),
+            s => s.GetProperty("pacienteId").GetInt32() == pacienteId);
+
+        (await secretaria.PostAsJsonAsync($"/api/cargos/{cargoId}/pagos", new { monto = 1200, medio = "Debito" })).EnsureSuccessStatusCode();
+
+        var caja = await secretaria.GetFromJsonAsync<JsonElement>("/api/caja");
+        var movimiento = Assert.Single(caja.GetProperty("movimientos").EnumerateArray(),
+            m => m.GetProperty("cargoId").GetInt32() == cargoId);
+        Assert.Equal(1200m, movimiento.GetProperty("monto").GetDecimal());
+        Assert.Equal("Debito", movimiento.GetProperty("medio").GetString());
+        Assert.False(string.IsNullOrEmpty(movimiento.GetProperty("registradoPor").GetString()));
+        var saldoLuego = (await secretaria.GetFromJsonAsync<JsonElement>("/api/cuentas/saldos")).EnumerateArray()
+            .Single(s => s.GetProperty("pacienteId").GetInt32() == pacienteId);
+        Assert.Equal(1800m, saldoLuego.GetProperty("saldo").GetDecimal());
+
+        var futura = HoyEnClinica().AddDays(1).ToString("yyyy-MM-dd");
+        Assert.Equal(HttpStatusCode.BadRequest, (await secretaria.GetAsync($"/api/caja?fecha={futura}")).StatusCode);
+    }
 }

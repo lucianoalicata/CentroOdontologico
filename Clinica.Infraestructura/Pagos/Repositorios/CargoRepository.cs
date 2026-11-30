@@ -27,6 +27,15 @@ public class CargoRepository : ICargoRepository
             .OrderByDescending(c => c.Fecha).ThenByDescending(c => c.Id)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Cargo>> ListarConSaldoAsync(CancellationToken ct = default) =>
+        await _context.Cargos
+            .Include(c => c.Cuotas)
+            .Include(c => c.Pagos)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .Where(c => !c.Anulado && c.MontoPaciente > c.Pagos.Sum(p => p.Monto))
+            .ToListAsync(ct);
+
     public Task<bool> ExisteCargoVigenteDeEntradaAsync(int entradaHistoriaClinicaId, CancellationToken ct = default) =>
         _context.Cargos.AnyAsync(c => c.EntradaHistoriaClinicaId == entradaHistoriaClinicaId && !c.Anulado, ct);
 }

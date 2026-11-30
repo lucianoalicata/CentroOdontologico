@@ -37,6 +37,8 @@ public class MatrizAutorizacionTests
         ("GET", $"/api/pacientes/{Inexistente}", Personal, null),
         ("GET", $"/api/pacientes/{Inexistente}/turnos", Personal, null),
         ("GET", "/api/paneles/recepcion", Cobros, null),
+        ("GET", "/api/caja", Cobros, null),
+        ("GET", "/api/cuentas/saldos", Cobros, null),
         ("GET", "/api/paneles/odontologo", SoloOdontologo, null),
         ("POST", "/api/pacientes", Personal, new { }),
         ("PUT", $"/api/pacientes/{Inexistente}", Personal, new { }),

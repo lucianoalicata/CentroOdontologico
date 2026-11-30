@@ -211,6 +211,8 @@ builder.Services.AddScoped<IConsultaCoberturas, ConsultaCoberturas>();
 builder.Services.AddScoped<IConsultaCatalogoPrestaciones, ConsultaCatalogoPrestaciones>();
 builder.Services.AddScoped<IConsultaPacientesPagos, ConsultaPacientesPagos>();
 builder.Services.AddScoped<IConsultaPresentaciones, ConsultaPresentaciones>();
+builder.Services.AddScoped<IConsultaCaja, ConsultaCaja>();
+builder.Services.AddScoped<CajaService>();
 builder.Services.AddScoped<CuentaCorrienteService>();
 builder.Services.AddScoped<CuentaPacienteService>();
 builder.Services.AddScoped<IPasarelaPago, PasarelaPagoDeshabilitada>();

@@ -29,6 +29,9 @@ internal class FakeCargos : ICargoRepository
 
     public Task<bool> ExisteCargoVigenteDeEntradaAsync(int entradaHistoriaClinicaId, CancellationToken ct = default) =>
         Task.FromResult(Lista.Any(c => c.EntradaHistoriaClinicaId == entradaHistoriaClinicaId && !c.Anulado));
+
+    public Task<IReadOnlyList<Cargo>> ListarConSaldoAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Cargo>>(Lista.Where(c => !c.Anulado && c.Saldo > 0).ToList());
 }
 
 internal class FakePresupuestos : IPresupuestoRepository
