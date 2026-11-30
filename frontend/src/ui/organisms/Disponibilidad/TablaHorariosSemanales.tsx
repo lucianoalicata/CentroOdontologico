@@ -2,7 +2,7 @@ import { Badge, Table } from '@mantine/core'
 import { DIAS_SEMANA } from '../../../domain/horarios/types'
 import type { FranjaHorariaDto } from '../../../domain/horarios/types'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../atoms/Spinner/Spinner'
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
 
 interface Props {
@@ -16,17 +16,15 @@ function nombreDia(dia: number): string {
   return DIAS_SEMANA.find((d) => d.valor === dia)?.etiqueta ?? `Día ${dia}`
 }
 
-export function TablaHorariosSemanales({
-  franjas,
-  cargando,
-  onEditar,
-  onEliminar,
-}: Props) {
-  if (cargando) return <Spinner />
+export function TablaHorariosSemanales({ franjas, cargando, onEditar, onEliminar }: Props) {
+  if (cargando) return <EstadoCargando filas={4} alto={28} />
 
   if (franjas.length === 0) {
     return (
-      <EstadoVacio mensaje="No hay horarios semanales configurados para este profesional." />
+      <EstadoVacio
+        mensaje="No hay horarios semanales cargados para este profesional."
+        descripcion="Sin horarios no se pueden programar turnos ni reservarlos desde el portal."
+      />
     )
   }
 

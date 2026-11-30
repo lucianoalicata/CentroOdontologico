@@ -121,12 +121,15 @@ export function useDisponibilidadOdontologo(odontologoId: number | null) {
 
   async function eliminarFranja(franjaId: number): Promise<void> {
     if (!odontologoId) return
+    setGuardando(true)
     try {
       await horariosRepository.eliminar(odontologoId, franjaId)
       avisarExito('Horario eliminado correctamente.')
       refrescar()
     } catch (error) {
       avisarError(error)
+    } finally {
+      setGuardando(false)
     }
   }
 
