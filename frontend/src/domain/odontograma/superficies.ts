@@ -6,13 +6,7 @@
 import { esSuperior, tipoPieza, type CaraDental } from './types'
 
 export type SuperficieApi =
-  | 'Vestibular'
-  | 'Lingual'
-  | 'Palatina'
-  | 'Mesial'
-  | 'Distal'
-  | 'Oclusal'
-  | 'Incisal'
+  'Vestibular' | 'Lingual' | 'Palatina' | 'Mesial' | 'Distal' | 'Oclusal' | 'Incisal'
 
 const CARA_DE_SUPERFICIE: Record<SuperficieApi, CaraDental> = {
   Vestibular: 'V',

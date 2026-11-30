@@ -20,12 +20,21 @@ export interface OdontogramaCargado {
   pacienteId: number
   tipo: TipoOdontogramaApi
   estaCerrado: boolean
+  admiteRegistros: boolean
+  motivoSoloLectura: string | null
   marcas: MarcaOdontograma[]
 }
 
 export interface IOdontogramaRepository {
   obtenerOdontograma(pacienteId: number, tipo: TipoOdontogramaApi): Promise<OdontogramaCargado>
   registrarEstadoPieza(pacienteId: number, estado: NuevoEstadoPieza): Promise<OdontogramaCargado>
+  /** Quita un registro cargado por error (solo en el inicial abierto). */
+  quitarEstadoPieza(
+    pacienteId: number,
+    codigoFdi: number,
+    estadoId: number,
+  ): Promise<OdontogramaCargado>
+  cerrarInicial(pacienteId: number): Promise<OdontogramaCargado>
   obtenerHistorialPieza(pacienteId: number, codigoFdi: number): Promise<HistorialPiezaItem[]>
   /** Catálogo de condiciones del backend (se consulta una vez por sesión). */
   listarCondiciones(): Promise<CondicionCatalogo[]>
@@ -72,6 +81,8 @@ export function mapearRespuestaAEstado(data: OdontogramaEstadoApi): OdontogramaC
     pacienteId: data.pacienteId,
     tipo: data.tipo,
     estaCerrado: data.estaCerrado,
+    admiteRegistros: data.admiteRegistros,
+    motivoSoloLectura: data.motivoSoloLectura,
     marcas,
   }
 }
@@ -100,6 +111,32 @@ export const odontogramaRepository: IOdontogramaRepository = {
       const { data } = await apiClient.post<OdontogramaEstadoApi>(
         `/api/odontograma/pacientes/${pacienteId}/piezas/estados`,
         aPayloadRegistrarEstado(estado),
+      )
+      return mapearRespuestaAEstado(data)
+    } catch (error) {
+      throw new Error(parsearError(error), { cause: error })
+    }
+  },
+
+  async quitarEstadoPieza(
+    pacienteId: number,
+    codigoFdi: number,
+    estadoId: number,
+  ): Promise<OdontogramaCargado> {
+    try {
+      const { data } = await apiClient.delete<OdontogramaEstadoApi>(
+        `/api/odontograma/pacientes/${pacienteId}/inicial/piezas/${codigoFdi}/estados/${estadoId}`,
+      )
+      return mapearRespuestaAEstado(data)
+    } catch (error) {
+      throw new Error(parsearError(error), { cause: error })
+    }
+  },
+
+  async cerrarInicial(pacienteId: number): Promise<OdontogramaCargado> {
+    try {
+      const { data } = await apiClient.post<OdontogramaEstadoApi>(
+        `/api/odontograma/pacientes/${pacienteId}/inicial/cerrar`,
       )
       return mapearRespuestaAEstado(data)
     } catch (error) {

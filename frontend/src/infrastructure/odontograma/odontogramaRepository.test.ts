@@ -66,9 +66,10 @@ describe('mapearRespuestaAEstado', () => {
       estaCerrado: false,
       fechaCierre: null,
       cerradoPor: null,
+      admiteRegistros: true,
+      motivoSoloLectura: null,
       piezas: [
         {
-          id: 10,
           codigoFdi: 21,
           estados: [
             {
@@ -89,6 +90,7 @@ describe('mapearRespuestaAEstado', () => {
 
     const resultado = mapearRespuestaAEstado(api)
 
+    expect(resultado.admiteRegistros).toBe(true)
     expect(resultado.marcas).toEqual([
       {
         id: '100',

@@ -49,14 +49,8 @@ export const CUADRANTES_TEMPORAL = {
   inferiorIzquierdo: [71, 72, 73, 74, 75],
 } as const
 
-export const NOMBRE_CARA: Record<CaraDental, string> = {
-  V: 'Vestibular',
-  P: 'Palatina',
-  L: 'Lingual',
-  M: 'Mesial',
-  D: 'Distal',
-  O: 'Oclusal / Incisal',
-}
+/** Debe coincidir con EstadoPieza.LongitudMaximaObservaciones en el dominio del backend. */
+export const LONGITUD_MAXIMA_OBSERVACIONES = 500
 
 export type SugerenciaDenticion = 'permanente' | 'temporal' | 'mixta'
 
@@ -213,8 +207,10 @@ export interface OdontogramaEstadoApi {
   estaCerrado: boolean
   fechaCierre: string | null
   cerradoPor: number | null
+  /** Lo decide el dominio: el inicial hasta que se cierra, el evolutivo después de cerrar el inicial. */
+  admiteRegistros: boolean
+  motivoSoloLectura: string | null
   piezas: {
-    id: number
     codigoFdi: number
     estados: {
       id: number
