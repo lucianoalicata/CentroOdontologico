@@ -52,6 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.usuario
   }, [])
 
+  /** Vuelve a leer la sesión desde la API (por ejemplo, después de cambiar el email). */
+  const refrescarSesion = useCallback(async () => {
+    setUsuario(await authRepository.obtenerSesionActual())
+  }, [])
+
   const logout = useCallback(() => {
     borrarSesion()
     setUsuario(null)
@@ -74,8 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const valor = useMemo<AuthContextValor>(
-    () => ({ usuario, cargando, login, registrarPaciente, logout, tieneRol }),
-    [usuario, cargando, login, registrarPaciente, logout, tieneRol],
+    () => ({ usuario, cargando, login, registrarPaciente, refrescarSesion, logout, tieneRol }),
+    [usuario, cargando, login, registrarPaciente, refrescarSesion, logout, tieneRol],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

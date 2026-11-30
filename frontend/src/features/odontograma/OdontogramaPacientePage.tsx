@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Anchor, Group, Stack, Title } from '@mantine/core'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { usePaciente } from '../../application/pacientes/usePaciente'
-import { rutaHistoriaClinica } from '../../routes/rutas'
+import { rutaFichaPaciente } from '../../routes/rutas'
 import { edadEnAnios } from '../../shared/utils/fechas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { OdontogramaPanel } from './OdontogramaPanel'
@@ -21,10 +21,10 @@ function OdontogramaPaciente({ pacienteId }: { pacienteId: number }) {
 
   return (
     <Stack gap="md">
-      <Anchor component={Link} to={rutaHistoriaClinica(pacienteId)} size="sm">
+      <Anchor component={Link} to={rutaFichaPaciente(pacienteId, 'odontograma')} size="sm">
         <Group gap={4}>
           <IconArrowLeft size={14} />
-          Volver a la historia clínica
+          Ir a la ficha del paciente
         </Group>
       </Anchor>
       <OdontogramaPanel

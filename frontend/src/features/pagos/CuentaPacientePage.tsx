@@ -45,10 +45,25 @@ export function CuentaPacientePage() {
   const pacienteId = Number(parametro)
   if (!Number.isInteger(pacienteId) || pacienteId <= 0)
     return <EstadoVacio mensaje="El paciente indicado no es válido." />
-  return <CuentaPaciente pacienteId={pacienteId} />
+  return <CuentaPacienteContenido pacienteId={pacienteId} />
 }
 
-function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
+export type SeccionCuenta = 'cuenta' | 'cobertura' | 'presupuestos'
+
+interface ContenidoProps {
+  pacienteId: number
+  /** Secciones a mostrar; con una sola no se muestran pestañas internas. */
+  secciones?: SeccionCuenta[]
+  /** Dentro de la ficha del paciente: sin encabezado ni enlace de regreso. */
+  embebido?: boolean
+}
+
+/** Cobertura, cuenta corriente y presupuestos; se usa en esta pantalla y en la ficha del paciente. */
+export function CuentaPacienteContenido({
+  pacienteId,
+  secciones = ['cuenta', 'cobertura', 'presupuestos'],
+  embebido = false,
+}: ContenidoProps) {
   const { tieneRol } = useAuth()
   const puedeCobrar = tieneRol('Secretaria', 'Administrador')
   const esOdontologo = tieneRol('Odontologo')
@@ -63,37 +78,46 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
 
   return (
     <Stack>
-      <Anchor component={Link} to={RUTAS.pacientes} size="sm">
-        <Group gap={4}>
-          <IconArrowLeft size={14} />
-          Volver a pacientes
-        </Group>
-      </Anchor>
+      {!embebido && (
+        <>
+          <Anchor component={Link} to={RUTAS.pacientes} size="sm">
+            <Group gap={4}>
+              <IconArrowLeft size={14} />
+              Volver a pacientes
+            </Group>
+          </Anchor>
 
-      <CabeceraPagina
-        titulo={`Cuenta: ${paciente ? `${paciente.apellido}, ${paciente.nombre}` : `paciente #${pacienteId}`}`}
-        descripcion={paciente ? `DNI ${paciente.dni}` : undefined}
-      />
-
-      <Tabs defaultValue="cuenta" keepMounted={false}>
-        <Tabs.List>
-          <Tabs.Tab value="cuenta" leftSection={<IconReceipt2 size={16} />}>
-            Cuenta corriente
-            {cuenta.cuenta && cuenta.cuenta.saldo > 0 && (
-              <Badge size="xs" color="red" ml={6}>
-                Debe
-              </Badge>
-            )}
-          </Tabs.Tab>
-          <Tabs.Tab value="cobertura" leftSection={<IconShieldCheck size={16} />}>
-            Cobertura
-          </Tabs.Tab>
-          <Tabs.Tab value="presupuestos" leftSection={<IconFileInvoice size={16} />}>
-            Presupuestos
-          </Tabs.Tab>
+          <CabeceraPagina
+            titulo={`Cuenta: ${paciente ? `${paciente.apellido}, ${paciente.nombre}` : `paciente #${pacienteId}`}`}
+            descripcion={paciente ? `DNI ${paciente.dni}` : undefined}
+          />
+        </>
+      )}
+      <Tabs defaultValue={secciones[0]} keepMounted={false}>
+        <Tabs.List display={secciones.length > 1 ? undefined : 'none'}>
+          {secciones.includes('cuenta') && (
+            <Tabs.Tab value="cuenta" leftSection={<IconReceipt2 size={16} />}>
+              Cuenta corriente
+              {cuenta.cuenta && cuenta.cuenta.saldo > 0 && (
+                <Badge size="xs" color="red" ml={6}>
+                  Debe
+                </Badge>
+              )}
+            </Tabs.Tab>
+          )}
+          {secciones.includes('cobertura') && (
+            <Tabs.Tab value="cobertura" leftSection={<IconShieldCheck size={16} />}>
+              Cobertura
+            </Tabs.Tab>
+          )}
+          {secciones.includes('presupuestos') && (
+            <Tabs.Tab value="presupuestos" leftSection={<IconFileInvoice size={16} />}>
+              Presupuestos
+            </Tabs.Tab>
+          )}
         </Tabs.List>
 
-        <Tabs.Panel value="cuenta" pt="md">
+        <Tabs.Panel value="cuenta" pt={secciones.length > 1 ? 'md' : 0}>
           {cuenta.cargando && !cuenta.cuenta ? (
             <EstadoCargando filas={4} alto={28} />
           ) : cuenta.cuenta ? (
@@ -131,7 +155,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
           ) : null}
         </Tabs.Panel>
 
-        <Tabs.Panel value="cobertura" pt="md">
+        <Tabs.Panel value="cobertura" pt={secciones.length > 1 ? 'md' : 0}>
           {coberturas.cargando ? (
             <EstadoCargando filas={4} alto={28} />
           ) : (
@@ -146,7 +170,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
           )}
         </Tabs.Panel>
 
-        <Tabs.Panel value="presupuestos" pt="md">
+        <Tabs.Panel value="presupuestos" pt={secciones.length > 1 ? 'md' : 0}>
           {presupuestos.cargando ? (
             <EstadoCargando filas={4} alto={28} />
           ) : (

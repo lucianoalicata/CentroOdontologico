@@ -24,3 +24,16 @@ public record DiaDisponibleDto(DateOnly Fecha, IReadOnlyList<FranjaLibreDto> Fra
 
 /// <summary>Reserva en línea: el paciente sale de la sesión, no del cuerpo.</summary>
 public record ReservarTurnoDto(int OdontologoId, DateOnly Fecha, string HoraInicio, string? Motivo);
+
+/// <summary>Turno en la ficha del paciente (vista del personal), sin datos clínicos.</summary>
+public record TurnoFichaDto(
+    int Id,
+    TipoTurno Tipo,
+    EstadoTurno Estado,
+    DateOnly Fecha,
+    string? HoraInicio,
+    string? HoraFin,
+    int OdontologoId,
+    string Odontologo,
+    string? Motivo,
+    bool EsProximo);

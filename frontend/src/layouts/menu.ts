@@ -4,12 +4,14 @@ import {
   IconCalendarPlus,
   IconCalendarTime,
   IconClock,
+  IconDoorEnter,
   IconFileInvoice,
   IconHeartbeat,
   IconHistory,
   IconHome,
   IconLayoutDashboard,
   IconList,
+  IconUserCircle,
   IconUsers,
   IconWallet,
   type TablerIcon,
@@ -26,12 +28,14 @@ export interface ItemMenu {
 // Cada módulo agrega acá sus pantallas, en la sección del rol que corresponda.
 const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   Odontologo: [
+    { etiqueta: 'Inicio', ruta: RUTAS.inicioOdontologo, icono: IconHome },
     { etiqueta: 'Mi agenda', ruta: RUTAS.odontologo, icono: IconCalendarTime },
     { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Secretaria: [
+    { etiqueta: 'Inicio', ruta: RUTAS.secretaria, icono: IconHome },
     { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion, icono: IconCalendarEvent },
     { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
@@ -40,6 +44,7 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   ],
   Administrador: [
     { etiqueta: 'Administración', ruta: RUTAS.administrador, icono: IconLayoutDashboard },
+    { etiqueta: 'Recepción', ruta: RUTAS.secretaria, icono: IconDoorEnter },
     { etiqueta: 'Prestaciones', ruta: RUTAS.prestaciones, icono: IconList },
     { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales, icono: IconBuildingHospital },
     { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
@@ -53,6 +58,7 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
     { etiqueta: 'Reservar turno', ruta: RUTAS.portalReservar, icono: IconCalendarPlus },
     { etiqueta: 'Mi salud bucal', ruta: RUTAS.portalSalud, icono: IconHeartbeat },
     { etiqueta: 'Cuenta y cobertura', ruta: RUTAS.portalCuenta, icono: IconWallet },
+    { etiqueta: 'Mis datos', ruta: RUTAS.portalMisDatos, icono: IconUserCircle },
   ],
 }
 

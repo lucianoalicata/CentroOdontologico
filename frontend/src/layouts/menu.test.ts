@@ -23,3 +23,16 @@ describe('itemActivo', () => {
     expect(itemActivo(items, '/paciente')?.ruta).toBe(RUTAS.paciente)
   })
 })
+
+describe('menuParaRoles por rol', () => {
+  it('menuParaRoles_CuandoEsSecretariaUOdontologo_EntoncesEmpiezaPorSuPanelDeInicio', () => {
+    expect(menuParaRoles(['Secretaria'])[0].ruta).toBe(RUTAS.secretaria)
+    expect(menuParaRoles(['Odontologo'])[0].ruta).toBe(RUTAS.inicioOdontologo)
+  })
+
+  it('itemActivo_CuandoElOdontologoEstaEnSuInicio_EntoncesNoMarcaLaAgenda', () => {
+    const items = menuParaRoles(['Odontologo'])
+    expect(itemActivo(items, '/odontologo/inicio')?.ruta).toBe(RUTAS.inicioOdontologo)
+    expect(itemActivo(items, '/odontologo')?.ruta).toBe(RUTAS.odontologo)
+  })
+})

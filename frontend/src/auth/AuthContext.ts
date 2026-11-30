@@ -8,6 +8,8 @@ export interface AuthContextValor {
   login: (credenciales: Credenciales) => Promise<UsuarioSesion>
   /** Crea la cuenta web de un paciente e inicia la sesión */
   registrarPaciente: (registro: RegistroPaciente) => Promise<UsuarioSesion>
+  /** Vuelve a leer los datos de la sesión desde la API */
+  refrescarSesion: () => Promise<void>
   logout: () => void
   /** true si el usuario tiene al menos uno de los roles indicados */
   tieneRol: (...roles: Rol[]) => boolean

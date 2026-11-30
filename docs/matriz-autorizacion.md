@@ -24,6 +24,9 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/auth/me` | Sí | Sí | Sí | Sí |
 | `GET, POST /api/pacientes` (con `?inactivos=true`, los dados de baja) | Sí | Sí | Sí | No |
 | `GET, PUT, DELETE /api/pacientes/{id}`, `PATCH .../reactivar` | Sí | Sí | Sí | No |
+| `GET /api/pacientes/{id}/turnos` (sin datos clínicos) | Sí | Sí | Sí | No |
+| `GET /api/paneles/recepcion` | Sí | No | Sí | No |
+| `GET /api/paneles/odontologo` (incluye alertas médicas) | No | Solo el propio | No | No |
 | `GET /api/odontologos`, `GET, POST .../{id}/horarios` | Sí | Sí | Sí | No |
 | `GET /api/prestaciones`, `GET /api/prestaciones/{id}` | Sí | Sí | Sí | No |
 | `GET /api/prestaciones/todas`, `POST`, `PUT`, `DELETE`, `PATCH .../reactivar` | No | No | Sí | No |
@@ -59,5 +62,6 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/portal/atenciones`, `/odontograma`, `/cuenta`, `/cobertura` | No | No | No | Sí (propios) |
 | `GET /api/portal/odontograma/piezas/{fdi}/historial`, `/odontograma/cambios-por-atencion` | No | No | No | Sí (propios) |
 | `POST /api/portal/cargos/{id}/pago-en-linea` | No | No | No | Sí (cargos propios) |
+| `GET /api/portal/mis-datos`, `PUT .../contacto`, `POST .../contrasena` | No | No | No | Sí (su cuenta) |
 
 Las restricciones "propios" las aplican los casos de uso (`AccionesTurnoService`, `ObtenerTurnoUseCase`, `ConsultarAgendaUseCase`, `CrearEntreTurnoUseCase`, `OdontogramaPacienteService`) y están cubiertas por sus pruebas unitarias.

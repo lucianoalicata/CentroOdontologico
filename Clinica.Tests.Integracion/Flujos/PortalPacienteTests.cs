@@ -204,4 +204,37 @@ public class PortalPacienteTests
         Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/piezas/26/historial")).EnumerateArray());
         Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/cambios-por-atencion")).EnumerateArray());
     }
+
+    [Fact]
+    public async Task MisDatos_CuandoElPacienteCambiaContactoYContrasena_EntoncesPuedeIngresarConLosDatosNuevos()
+    {
+        var paciente = await NuevoPacienteAsync("44000205");
+        var anonimo = _api.ClienteAnonimo();
+
+        var datos = await paciente.GetFromJsonAsync<JsonElement>("/api/portal/mis-datos");
+        Assert.Equal("44000205", datos.GetProperty("dni").GetString());
+        Assert.Equal("portal44000205@correo.test", datos.GetProperty("email").GetString());
+
+        // El teléfono se cambia sin contraseña; el email la exige.
+        var telefono = await paciente.PutAsJsonAsync("/api/portal/mis-datos/contacto",
+            new { telefono = "3819990000", email = "portal44000205@correo.test" });
+        Assert.Equal("3819990000", (await telefono.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("telefono").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await paciente.PutAsJsonAsync("/api/portal/mis-datos/contacto",
+            new { telefono = "3819990000", email = "nuevo44000205@correo.test" })).StatusCode);
+        (await paciente.PutAsJsonAsync("/api/portal/mis-datos/contacto",
+            new { telefono = "3819990000", email = "nuevo44000205@correo.test", passwordActual = "clave2026" })).EnsureSuccessStatusCode();
+
+        // Contraseña: la actual incorrecta o una nueva débil se rechazan.
+        Assert.Equal(HttpStatusCode.BadRequest, (await paciente.PostAsJsonAsync("/api/portal/mis-datos/contrasena",
+            new { passwordActual = "otra2026", passwordNueva = "nueva2027" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await paciente.PostAsJsonAsync("/api/portal/mis-datos/contrasena",
+            new { passwordActual = "clave2026", passwordNueva = "corta" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await paciente.PostAsJsonAsync("/api/portal/mis-datos/contrasena",
+            new { passwordActual = "clave2026", passwordNueva = "nueva2027" })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonimo.PostAsJsonAsync("/api/auth/login",
+            new { email = "nuevo44000205@correo.test", password = "clave2026" })).StatusCode);
+        (await anonimo.PostAsJsonAsync("/api/auth/login",
+            new { email = "nuevo44000205@correo.test", password = "nueva2027" })).EnsureSuccessStatusCode();
+    }
 }

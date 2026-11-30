@@ -4,6 +4,7 @@ export const RUTAS = {
   login: '/login',
   registro: '/registro',
   odontologo: '/odontologo',
+  inicioOdontologo: '/odontologo/inicio',
   atencion: '/atencion/:turnoId',
   secretaria: '/secretaria',
   agendaRecepcion: '/recepcion/agenda',
@@ -14,11 +15,13 @@ export const RUTAS = {
   portalReservar: '/paciente/turnos/nuevo',
   portalSalud: '/paciente/salud',
   portalCuenta: '/paciente/cuenta',
+  portalMisDatos: '/paciente/mis-datos',
   pacientes: '/pacientes',
   disponibilidad: '/disponibilidad',
   prestaciones: '/prestaciones',
   obrasSociales: '/obras-sociales',
   presentaciones: '/presentaciones',
+  fichaPaciente: '/pacientes/:pacienteId',
   cuentaPaciente: '/pacientes/:pacienteId/cuenta',
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',
   odontograma: '/pacientes/:pacienteId/odontograma',
@@ -28,6 +31,10 @@ export const RUTAS = {
 export const rutaHistoriaClinica = (pacienteId: number) =>
   `/pacientes/${pacienteId}/historia-clinica`
 
+/** Ficha del paciente; con `pestana`, abre esa sección (si el rol la puede ver). */
+export const rutaFichaPaciente = (pacienteId: number, pestana?: string) =>
+  `/pacientes/${pacienteId}${pestana ? `?pestana=${pestana}` : ''}`
+
 export const rutaCuentaPaciente = (pacienteId: number) => `/pacientes/${pacienteId}/cuenta`
 
 export const rutaAtencion = (turnoId: number) => `/atencion/${turnoId}`
@@ -36,8 +43,8 @@ export const rutaOdontograma = (pacienteId: number) => `/pacientes/${pacienteId}
 
 // Si un usuario tiene varios roles, se usa el primero de esta lista
 const PRIORIDAD: { rol: Rol; ruta: string }[] = [
-  { rol: 'Odontologo', ruta: RUTAS.odontologo },
-  { rol: 'Secretaria', ruta: RUTAS.agendaRecepcion },
+  { rol: 'Odontologo', ruta: RUTAS.inicioOdontologo },
+  { rol: 'Secretaria', ruta: RUTAS.secretaria },
   { rol: 'Administrador', ruta: RUTAS.administrador },
   { rol: 'Paciente', ruta: RUTAS.paciente },
 ]

@@ -1,4 +1,5 @@
 import { apiClient } from '../http/apiClient'
+import type { TurnoFichaDto } from '../../domain/pacientes/ficha'
 import type { ResultadoPaginado } from '../../domain/shared/types'
 import type {
   ActualizarPacienteDto,
@@ -32,6 +33,12 @@ export const pacientesRepository = {
 
   async obtenerPorId(id: number): Promise<PacienteDto> {
     const { data } = await apiClient.get<PacienteDto>(`/api/pacientes/${id}`)
+    return data
+  },
+
+  /** Turnos del paciente para su ficha: próximos y anteriores, sin datos clínicos. */
+  async listarTurnos(id: number): Promise<TurnoFichaDto[]> {
+    const { data } = await apiClient.get<TurnoFichaDto[]>(`/api/pacientes/${id}/turnos`)
     return data
   },
 
