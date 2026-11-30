@@ -6,6 +6,7 @@ interface Props {
   onEliminar: () => void
   etiquetaEditar?: string
   etiquetaEliminar?: string
+  deshabilitado?: boolean
 }
 
 /**
@@ -17,6 +18,7 @@ export function AccionesTabla({
   onEliminar,
   etiquetaEditar = 'Editar',
   etiquetaEliminar = 'Dar de baja',
+  deshabilitado = false,
 }: Props) {
   return (
     <Group gap="xs" justify="flex-end">
@@ -25,6 +27,7 @@ export function AccionesTabla({
           variant="subtle"
           color="blue"
           aria-label={etiquetaEditar}
+          disabled={deshabilitado}
           onClick={onEditar}
         >
           <IconEdit size={16} />
@@ -35,6 +38,7 @@ export function AccionesTabla({
           variant="subtle"
           color="red"
           aria-label={etiquetaEliminar}
+          disabled={deshabilitado}
           onClick={onEliminar}
         >
           <IconTrash size={16} />

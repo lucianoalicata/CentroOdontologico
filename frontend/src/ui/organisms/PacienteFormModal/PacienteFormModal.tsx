@@ -1,10 +1,11 @@
-import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { usePacienteForm } from '../../../application/pacientes/usePacienteForm'
 import {
   LONGITUD_MAXIMA_PACIENTE,
   type PacienteDto,
   type ValoresInicialesPaciente,
 } from '../../../domain/pacientes/types'
+import { fechaLocalIso } from '../../../shared/utils/fechas'
 
 interface Props {
   abierto: boolean
@@ -25,7 +26,7 @@ export function PacienteFormModal({
   pacienteEditar,
   valoresIniciales,
 }: Props) {
-  const { form, guardando, esEdicion, guardar } = usePacienteForm({
+  const { form, guardando, error, esEdicion, guardar, cerrar } = usePacienteForm({
     abierto,
     pacienteEditar,
     valoresIniciales,
@@ -36,12 +37,18 @@ export function PacienteFormModal({
   return (
     <Modal
       opened={abierto}
-      onClose={onCerrar}
+      onClose={cerrar}
       title={esEdicion ? 'Editar paciente' : 'Nuevo paciente'}
       size="md"
     >
       <form onSubmit={form.onSubmit(guardar)}>
         <Stack>
+          {error && (
+            <Alert color="red" variant="light">
+              {error}
+            </Alert>
+          )}
+
           <Group grow>
             <TextInput
               label="Nombre"
@@ -61,6 +68,8 @@ export function PacienteFormModal({
             <TextInput
               label="DNI"
               placeholder="Sin puntos"
+              description={esEdicion ? 'El DNI no se modifica' : undefined}
+              inputMode="numeric"
               maxLength={10}
               required={!esEdicion}
               disabled={esEdicion}
@@ -70,6 +79,7 @@ export function PacienteFormModal({
               label="Fecha de nacimiento"
               type="date"
               required
+              max={fechaLocalIso()}
               {...form.getInputProps('fechaNacimiento')}
             />
           </Group>
@@ -88,7 +98,7 @@ export function PacienteFormModal({
           />
 
           <Group justify="flex-end" mt="md">
-            <Button variant="default" onClick={onCerrar} disabled={guardando}>
+            <Button variant="default" onClick={cerrar} disabled={guardando}>
               Cancelar
             </Button>
             <Button type="submit" loading={guardando}>

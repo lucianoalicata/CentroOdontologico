@@ -12,14 +12,17 @@ import type {
  * Los componentes nunca llaman a apiClient directamente.
  */
 export const pacientesRepository = {
+  /** Busca en el padrón; con `inactivos` busca entre los pacientes dados de baja. */
   async buscar(
     filtro: string,
     pageIndex: number,
     pageSize = 10,
+    inactivos = false,
   ): Promise<ResultadoPaginado<PacienteDto>> {
     const { data } = await apiClient.get<ResultadoPaginado<PacienteDto>>('/api/pacientes', {
       params: {
         filtro: filtro.trim() || undefined,
+        inactivos: inactivos || undefined,
         pageIndex,
         pageSize,
       },

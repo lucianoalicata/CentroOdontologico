@@ -10,7 +10,12 @@ export interface PacienteDto {
   domicilio: string | null
   tieneCuentaWeb: boolean
   activo: boolean
+  /** Momento de la baja (UTC), si el paciente está dado de baja. */
+  fechaBaja: string | null
 }
+
+/** Qué parte del padrón se lista: los pacientes activos o los dados de baja. */
+export type VistaPadron = 'activos' | 'inactivos'
 
 export interface RegistrarPacienteDto {
   nombre: string
