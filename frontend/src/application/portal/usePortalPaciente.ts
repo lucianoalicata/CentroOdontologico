@@ -46,8 +46,7 @@ export function useOdontogramaPaciente(tipo: TipoOdontogramaApi, hasta: string |
 /** Historial de una pieza propia; sin pieza seleccionada no consulta. */
 export function useHistorialPiezaPaciente(pieza: number | null) {
   const consulta = useConsulta(
-    () =>
-      pieza === null ? Promise.resolve([]) : portalRepository.obtenerHistorialPieza(pieza),
+    () => (pieza === null ? Promise.resolve([]) : portalRepository.obtenerHistorialPieza(pieza)),
     [pieza],
   )
   return { ...consulta, historial: consulta.datos ?? [] }
