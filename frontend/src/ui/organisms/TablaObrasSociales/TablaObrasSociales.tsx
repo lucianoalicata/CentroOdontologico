@@ -1,9 +1,9 @@
 import { ActionIcon, Badge, Group, Paper, Table, Tooltip } from '@mantine/core'
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import { IconEdit, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { ETIQUETA_MODALIDAD } from '../../../domain/obrasSociales/reglas'
 import type { ObraSocialDto } from '../../../domain/obrasSociales/types'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../atoms/Spinner/Spinner'
 
 interface Props {
   obrasSociales: ObraSocialDto[]
@@ -21,7 +21,7 @@ export function TablaObrasSociales({
   onDarDeBaja,
   onReactivar,
 }: Props) {
-  if (cargando) return <Spinner altura={200} />
+  if (cargando) return <EstadoCargando filas={4} alto={28} />
 
   return (
     <Paper withBorder radius="md" p="md">

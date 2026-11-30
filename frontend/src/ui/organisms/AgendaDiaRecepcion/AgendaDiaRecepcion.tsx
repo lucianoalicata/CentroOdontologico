@@ -1,7 +1,7 @@
 import { Alert, Paper, Stack, Text, Title } from '@mantine/core'
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../atoms/Spinner/Spinner'
 import { FilaTurnoRecepcion } from '../../molecules/FilaTurnoRecepcion/FilaTurnoRecepcion'
 
 export interface AgendaDiaRecepcionProps {
@@ -24,7 +24,14 @@ interface SeccionProps {
   onMarcarAusente: (turnoId: number) => void
 }
 
-function SeccionTurnos({ titulo, color, vacio, items, accionandoTurnoId, ...acciones }: SeccionProps) {
+function SeccionTurnos({
+  titulo,
+  color,
+  vacio,
+  items,
+  accionandoTurnoId,
+  ...acciones
+}: SeccionProps) {
   return (
     <Stack gap="xs">
       <Title order={5} c={color} tt="uppercase">
@@ -61,7 +68,7 @@ export function AgendaDiaRecepcion({
   error,
   ...resto
 }: AgendaDiaRecepcionProps) {
-  if (cargando) return <Spinner altura={200} />
+  if (cargando) return <EstadoCargando filas={4} alto={28} />
 
   if (error) {
     return (

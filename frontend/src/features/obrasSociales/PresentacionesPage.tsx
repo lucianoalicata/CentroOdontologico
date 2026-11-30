@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { Badge, Button, Group, Paper, Select, Stack, Table, Text } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { usePresentaciones } from '../../application/obrasSociales/usePresentaciones'
@@ -9,7 +10,6 @@ import {
 } from '../../domain/obrasSociales/reglas'
 import { formatearPrecio } from '../../shared/utils/moneda'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../ui/atoms/Spinner/Spinner'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { DetallePresentacion } from '../../ui/organisms/Presentaciones/DetallePresentacion'
 
@@ -68,7 +68,7 @@ export function PresentacionesPage() {
           </Paper>
 
           {p.cargando ? (
-            <Spinner altura={200} />
+            <EstadoCargando filas={4} alto={28} />
           ) : p.presentaciones.length === 0 ? (
             <Paper withBorder radius="md">
               <EstadoVacio mensaje="Todavía no hay presentaciones." />

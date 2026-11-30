@@ -45,6 +45,7 @@ using Clinica.Infraestructura.Pagos.Repositorios;
 using Clinica.Infraestructura.Pagos.Servicios;
 using Clinica.Infraestructura.Persistencia;
 using Clinica.Infraestructura.Turnos.Consultas;
+using Clinica.Infraestructura.Turnos.Datos;
 using Clinica.Infraestructura.Turnos.Repositorios;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -161,6 +162,7 @@ builder.Services.AddScoped<IDisponibilidadService, DisponibilidadService>();
 builder.Services.AddScoped<IConsultaPerfiles, ConsultaPerfiles>();
 builder.Services.AddScoped<ProgramarTurnoUseCase>();
 builder.Services.AddScoped<TurnosPacienteService>();
+builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<CrearEntreTurnoUseCase>();
 builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
 builder.Services.AddSingleton<IReloj, RelojClinica>();
@@ -246,6 +248,10 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosCli
     await NomencladorSeeder.SeedAsync(db);
     await CondicionesDentalesSeeder.SeedAsync(db);
     await ObrasSocialesSeeder.SeedAsync(db);
+
+    // Solo en desarrollo: las pruebas de integración cargan sus propios horarios.
+    if (app.Environment.IsDevelopment())
+        await HorariosSeeder.SeedAsync(db);
 }
 
 // 10. Pipeline HTTP y Middlewares

@@ -227,7 +227,7 @@ Todos usan la contraseña `Dev12345!`:
 | Administrador | `admin@clinica.test` | `/administrador` | **Administración** (accesos y envío de recordatorios), **Prestaciones**, **Obras sociales**, **Presentaciones** y **Pacientes** |
 | Paciente | `paciente@clinica.test` | `/paciente` | **Portal del paciente**: inicio, mis turnos, reservar turno, mi salud bucal (atenciones y odontograma) y cuenta y cobertura |
 
-Un paciente también puede crear su propia cuenta desde **Creá tu cuenta** en la pantalla de inicio de sesión (`/registro`). Si ya tiene ficha en la clínica, se vincula con el mismo DNI y fecha de nacimiento. Para reservar turnos en línea, el odontólogo tiene que tener horarios cargados en **Horarios**.
+Un paciente también puede crear su propia cuenta desde **Creá tu cuenta** en la pantalla de inicio de sesión (`/registro`). Si ya tiene ficha en la clínica, se vincula con el mismo DNI y fecha de nacimiento. Para reservar turnos en línea, el odontólogo tiene que tener horarios cargados en **Horarios**; en desarrollo se carga una semana típica (lunes a viernes de 9 a 13, y martes y jueves de 16 a 20) a cada odontólogo que no tenga horarios.
 
 ---
 

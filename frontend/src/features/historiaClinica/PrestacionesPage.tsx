@@ -3,6 +3,7 @@ import { IconPlus } from '@tabler/icons-react'
 import { Stack } from '@mantine/core'
 import { usePrestacionesAdmin } from '../../application/prestaciones/usePrestacionesAdmin'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
+import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
 import { PrestacionFormModal } from '../../ui/organisms/PrestacionFormModal/PrestacionFormModal'
 import { TablaPrestaciones } from '../../ui/organisms/TablaPrestaciones/TablaPrestaciones'
 import type { PrestacionDto } from '../../domain/prestaciones/types'
@@ -40,12 +41,12 @@ export function PrestacionesPage() {
     setModalAbierto(true)
   }
 
-  async function confirmarBaja(prestacion: PrestacionDto) {
-    const confirmado = window.confirm(
-      `¿Confirma que desea dar de baja la prestación ${prestacion.codigo} - ${prestacion.titulo}? ` +
-        'Dejará de ofrecerse al registrar atenciones, pero el historial no se modifica.',
-    )
-    if (confirmado) await darDeBaja(prestacion)
+  const [aDarDeBaja, setADarDeBaja] = useState<PrestacionDto | null>(null)
+
+  async function confirmarBaja() {
+    if (!aDarDeBaja) return
+    await darDeBaja(aDarDeBaja)
+    setADarDeBaja(null)
   }
 
   return (
@@ -68,7 +69,7 @@ export function PrestacionesPage() {
         onCambiarCategoria={cambiarCategoria}
         onCambiarMostrarInactivas={cambiarMostrarInactivas}
         onEditar={abrirEditar}
-        onDarDeBaja={confirmarBaja}
+        onDarDeBaja={setADarDeBaja}
         onReactivar={reactivar}
       />
 
@@ -77,6 +78,16 @@ export function PrestacionesPage() {
         onCerrar={() => setModalAbierto(false)}
         onGuardado={forzarRecarga}
         prestacionEditar={prestacionEditar}
+      />
+
+      <ModalConfirmacion
+        abierto={aDarDeBaja !== null}
+        titulo="Dar de baja la prestación"
+        mensaje={aDarDeBaja ? `¿Das de baja ${aDarDeBaja.codigo} · ${aDarDeBaja.titulo}?` : ''}
+        detalle="Dejará de ofrecerse al registrar atenciones y presupuestos. El historial no se modifica y se puede reactivar."
+        etiquetaConfirmar="Dar de baja"
+        onConfirmar={() => void confirmarBaja()}
+        onCerrar={() => setADarDeBaja(null)}
       />
     </Stack>
   )

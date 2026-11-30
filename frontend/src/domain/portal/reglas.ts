@@ -1,16 +1,17 @@
 // Presentación del portal del paciente. Las reglas (anticipación, topes, cancelación) las aplica
 // la API; acá solo se ordena y se nombra lo que llega.
 import type { CargoDto, CuentaCorrienteDto } from '../pagos/types'
+import { ETIQUETA_ESTADO } from '../turnos/reglas'
 import type { EstadoTurno } from '../turnos/types'
 import type { ProfesionalDto, TurnoPacienteDto } from './types'
 
-/** Estado del turno con el lenguaje del paciente. */
+/** Estado del turno con el lenguaje del paciente y el mismo color que ve el personal. */
 export const ESTADO_TURNO_PACIENTE: Record<EstadoTurno, { etiqueta: string; color: string }> = {
-  Pendiente: { etiqueta: 'Reservado', color: 'clinica' },
-  EnCurso: { etiqueta: 'En atención', color: 'blue' },
-  Finalizado: { etiqueta: 'Atendido', color: 'gray' },
-  Ausente: { etiqueta: 'No asistió', color: 'orange' },
-  Cancelado: { etiqueta: 'Cancelado', color: 'red' },
+  Pendiente: { etiqueta: 'Reservado', color: ETIQUETA_ESTADO.Pendiente.color },
+  EnCurso: { etiqueta: 'En atención', color: ETIQUETA_ESTADO.EnCurso.color },
+  Finalizado: { etiqueta: 'Atendido', color: ETIQUETA_ESTADO.Finalizado.color },
+  Ausente: { etiqueta: 'No asistió', color: ETIQUETA_ESTADO.Ausente.color },
+  Cancelado: { etiqueta: 'Cancelado', color: ETIQUETA_ESTADO.Cancelado.color },
 }
 
 export function nombreProfesional(p: Pick<ProfesionalDto, 'nombre' | 'apellido'>): string {

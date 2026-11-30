@@ -1,9 +1,8 @@
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import {
   ActionIcon,
   Badge,
-  Center,
   Group,
-  Loader,
   Paper,
   Select,
   Stack,
@@ -80,9 +79,7 @@ export function TablaPrestaciones({
         </Group>
 
         {cargando ? (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <EstadoCargando filas={5} alto={24} />
         ) : prestaciones.length === 0 ? (
           <EstadoVacio mensaje="No se encontraron prestaciones que coincidan con la búsqueda." />
         ) : (

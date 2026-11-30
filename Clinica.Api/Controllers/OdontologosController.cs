@@ -1,10 +1,8 @@
 ﻿using Clinica.Api.Seguridad;
-using Clinica.Aplicacion.Comun.Excepciones;
 using Clinica.Aplicacion.Identidad.Dtos;
 using Clinica.Aplicacion.Identidad.Servicios;
-using Clinica.Aplicacion.Turnos;
-using Clinica.Dominio.Comun;
-using Clinica.Dominio.Turnos;
+using Clinica.Aplicacion.Turnos.Dtos;
+using Clinica.Aplicacion.Turnos.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,17 +16,14 @@ namespace Clinica.Api.Controllers;
 public class OdontologosController : ControllerBase
 {
     private readonly ListarOdontologosActivosUseCase _listarActivos;
-    private readonly IHorarioDisponibleRepository _horarios;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly HorariosService _horariosService;
 
     public OdontologosController(
         ListarOdontologosActivosUseCase listarActivos,
-        IHorarioDisponibleRepository horarios,
-        IUnitOfWork unitOfWork)
+        HorariosService horariosService)
     {
         _listarActivos = listarActivos;
-        _horarios = horarios;
-        _unitOfWork = unitOfWork;
+        _horariosService = horariosService;
     }
 
     [HttpGet]
@@ -37,66 +32,33 @@ public class OdontologosController : ControllerBase
         Ok(await _listarActivos.EjecutarAsync(ct));
 
     [HttpGet("{odontologoId:int}/horarios")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ListarHorarios(int odontologoId, CancellationToken ct)
-    {
-        Guard.IdValido(odontologoId, "Odontólogo");
-
-        var horarios = await _horarios.ListarPorOdontologoAsync(odontologoId, ct);
-        var resultado = horarios.Select(h => new
-        {
-            h.Id,
-            h.OdontologoId,
-            h.DiaSemana,
-            HoraInicio = TurnoMapeo.AHoraTexto(h.HoraInicio),
-            HoraFin = TurnoMapeo.AHoraTexto(h.HoraFin),
-            h.DuracionTurnoMinutos
-        });
-
-        return Ok(resultado);
-    }
+    [ProducesResponseType<IReadOnlyList<HorarioDisponibleDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<HorarioDisponibleDto>>> ListarHorarios(int odontologoId, CancellationToken ct) =>
+        Ok(await _horariosService.ListarAsync(odontologoId, ct));
 
     [HttpPost("{odontologoId:int}/horarios")]
-    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType<HorarioDisponibleDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> CrearHorario(
-        int odontologoId,
-        [FromBody] CrearHorarioDisponibleRequest request,
-        CancellationToken ct)
+    public async Task<ActionResult<HorarioDisponibleDto>> CrearHorario(
+        int odontologoId, [FromBody] GuardarHorarioDto request, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await _horariosService.CrearAsync(odontologoId, request, ct));
+
+    [HttpPut("{odontologoId:int}/horarios/{horarioId:int}")]
+    [ProducesResponseType<HorarioDisponibleDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HorarioDisponibleDto>> ActualizarHorario(
+        int odontologoId, int horarioId, [FromBody] GuardarHorarioDto request, CancellationToken ct) =>
+        Ok(await _horariosService.ActualizarAsync(odontologoId, horarioId, request, ct));
+
+    /// <summary>Da de baja una franja. Los turnos ya reservados se mantienen.</summary>
+    [HttpDelete("{odontologoId:int}/horarios/{horarioId:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> EliminarHorario(int odontologoId, int horarioId, CancellationToken ct)
     {
-        Guard.IdValido(odontologoId, "Odontólogo");
-
-        var horaInicio = TurnoMapeo.LeerHora(request.HoraInicio, "La hora de inicio");
-        var horaFin = TurnoMapeo.LeerHora(request.HoraFin, "La hora de fin");
-
-        var existentes = await _horarios.ListarPorOdontologoAsync(odontologoId, ct);
-        var nuevo = new HorarioDisponible(
-            odontologoId,
-            request.DiaSemana,
-            horaInicio,
-            horaFin,
-            request.DuracionTurnoMinutos);
-
-        nuevo.ValidarQueNoSeSolapaCon(existentes);
-
-        await _horarios.AgregarAsync(nuevo, ct);
-        await _unitOfWork.GuardarCambiosAsync(ct);
-
-        return StatusCode(StatusCodes.Status201Created, new
-        {
-            nuevo.Id,
-            nuevo.OdontologoId,
-            nuevo.DiaSemana,
-            HoraInicio = TurnoMapeo.AHoraTexto(nuevo.HoraInicio),
-            HoraFin = TurnoMapeo.AHoraTexto(nuevo.HoraFin),
-            nuevo.DuracionTurnoMinutos
-        });
+        await _horariosService.EliminarAsync(odontologoId, horarioId, ct);
+        return NoContent();
     }
 }
-
-public record CrearHorarioDisponibleRequest(
-    DiaSemana DiaSemana,
-    string HoraInicio,
-    string HoraFin,
-    int DuracionTurnoMinutos);

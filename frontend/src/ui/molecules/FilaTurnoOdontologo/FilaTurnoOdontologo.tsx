@@ -1,9 +1,10 @@
 import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
-import { IconPlayerPlay, IconStethoscope } from '@tabler/icons-react'
+import { IconEye, IconPlayerPlay, IconStethoscope } from '@tabler/icons-react'
 import {
   horarioTexto,
   puedeContinuarAtencion,
   puedeIniciarAtencion,
+  puedeVerAtencion,
 } from '../../../domain/turnos/reglas'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
 import { EstadoTurnoBadge } from '../../atoms/EstadoTurnoBadge/EstadoTurnoBadge'
@@ -13,6 +14,7 @@ interface FilaTurnoOdontologoProps {
   hoyIso: string
   cargandoAccion: boolean
   onIniciarAtencion: (item: TurnoAgendaItemDto) => void
+  /** Abre la atención: la retoma si está en curso o la muestra en modo lectura si finalizó. */
   onContinuarAtencion: (item: TurnoAgendaItemDto) => void
 }
 
@@ -58,6 +60,15 @@ export function FilaTurnoOdontologo({
             onClick={() => onContinuarAtencion(item)}
           >
             Continuar atención
+          </Button>
+        ) : puedeVerAtencion(item) ? (
+          <Button
+            variant="subtle"
+            color="gray"
+            leftSection={<IconEye size={16} />}
+            onClick={() => onContinuarAtencion(item)}
+          >
+            Ver atención
           </Button>
         ) : (
           puedeIniciarAtencion(item, hoyIso) && (
