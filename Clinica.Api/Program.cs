@@ -162,6 +162,7 @@ builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdont
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
+builder.Services.AddScoped<QuitarEstadoPiezaUseCase>();
 builder.Services.AddScoped<ListarCondicionesDentalesUseCase>();
 
 // 7e. Inyección de dependencias de Obras sociales

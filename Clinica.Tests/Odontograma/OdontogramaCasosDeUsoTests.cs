@@ -3,6 +3,7 @@ using Clinica.Aplicacion.Odontograma.Dtos;
 using Clinica.Aplicacion.Odontograma.Servicios;
 using Clinica.Dominio.Comun;
 using Clinica.Dominio.Odontograma;
+using Clinica.Tests.Turnos;
 
 namespace Clinica.Tests.Odontograma;
 
@@ -30,6 +31,7 @@ public class OdontogramaCasosDeUsoTests
     {
         var repo = new FakeOdontogramas();
         var condicion = repo.SembrarCondicion("CAR", "Caries");
+        repo.Sembrar(7, TipoOdontograma.Inicial, cerrado: true);
         var pacientes = new FakeConsultaPacientesOdontograma { Activos = { 7 }, Entradas = { (42, 7) } };
         var usuario = new FakeUsuarioActualOdontograma { Roles = new[] { "Odontologo" }, OdontologoId = 3 };
         var uow = new FakeUnitOfWorkOdontograma();
@@ -96,11 +98,14 @@ public class OdontogramaCasosDeUsoTests
         var usuario = new FakeUsuarioActualOdontograma { Roles = new[] { "Odontologo" }, OdontologoId = 2 };
         var uow = new FakeUnitOfWorkOdontograma();
 
-        var cerrarUseCase = new CerrarOdontogramaInicialUseCase(repo, usuario, uow);
+        var reloj = new FakeReloj(new DateTime(2026, 11, 30, 12, 0, 0));
+        var cerrarUseCase = new CerrarOdontogramaInicialUseCase(repo, usuario, uow, reloj);
         var registrarUseCase = new RegistrarEstadoPiezaUseCase(repo, pacientes, usuario, uow);
 
         var cerrado = await cerrarUseCase.EjecutarAsync(new CerrarOdontogramaInicialDto(5));
         Assert.True(cerrado.EstaCerrado);
+        Assert.False(cerrado.AdmiteRegistros);
+        Assert.Equal(reloj.AhoraUtc, cerrado.FechaCierre);
 
         await Assert.ThrowsAsync<DomainException>(() =>
             registrarUseCase.EjecutarAsync(new RegistrarEstadoPiezaDto(
@@ -126,5 +131,87 @@ public class OdontogramaCasosDeUsoTests
 
         Assert.Equal(2, historial.Count);
         Assert.All(historial, item => Assert.Equal(condicion.Id, item.CondicionDentalId));
+    }
+
+    [Fact]
+    public async Task RegistrarEstadoPieza_CuandoEsEvolutivoYElInicialNoEstaCerrado_EntoncesLanzaDomainExceptionYNoGuarda()
+    {
+        var repo = new FakeOdontogramas();
+        var condicion = repo.SembrarCondicion();
+        repo.Sembrar(7, TipoOdontograma.Inicial, cerrado: false);
+        var uow = new FakeUnitOfWorkOdontograma();
+        var useCase = new RegistrarEstadoPiezaUseCase(
+            repo, new FakeConsultaPacientesOdontograma { Activos = { 7 } }, new FakeUsuarioActualOdontograma(), uow);
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() => useCase.EjecutarAsync(new RegistrarEstadoPiezaDto(
+            7, TipoOdontograma.Evolutivo, 16, condicion.Id, EtapaPieza.Realizado, SuperficieDental.Oclusal)));
+
+        Assert.Contains("se cierra el odontograma inicial", ex.Message);
+        Assert.Equal(0, uow.Guardados);
+        Assert.DoesNotContain(repo.Lista, o => o.Tipo == TipoOdontograma.Evolutivo);
+    }
+
+    [Fact]
+    public async Task ObtenerOdontograma_CuandoEsElEvolutivo_EntoncesMuestraElInicialComoPuntoDePartida()
+    {
+        var repo = new FakeOdontogramas();
+        var caries = repo.SembrarCondicion();
+        var inicial = repo.Sembrar(4, TipoOdontograma.Inicial);
+        inicial.RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal);
+        inicial.Cerrar(1, new DateTime(2026, 11, 30, 15, 0, 0, DateTimeKind.Utc));
+        var useCase = new ObtenerOdontogramaUseCase(
+            repo, new FakeConsultaPacientesOdontograma { Activos = { 4 } }, new FakeUsuarioActualOdontograma(),
+            new FakeUnitOfWorkOdontograma());
+
+        var evolutivo = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo);
+
+        Assert.True(evolutivo.AdmiteRegistros);
+        Assert.Null(evolutivo.MotivoSoloLectura);
+        var pieza = Assert.Single(evolutivo.Piezas);
+        Assert.Equal(16, pieza.CodigoFdi);
+        Assert.Equal(SuperficieDental.Oclusal, Assert.Single(pieza.Estados).Superficie);
+    }
+
+    [Fact]
+    public async Task ObtenerOdontograma_CuandoEsElEvolutivoSinInicialCerrado_EntoncesInformaElMotivo()
+    {
+        var repo = new FakeOdontogramas();
+        var useCase = new ObtenerOdontogramaUseCase(
+            repo, new FakeConsultaPacientesOdontograma { Activos = { 4 } }, new FakeUsuarioActualOdontograma(),
+            new FakeUnitOfWorkOdontograma());
+
+        var evolutivo = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo);
+
+        Assert.False(evolutivo.AdmiteRegistros);
+        Assert.Contains("inicial", evolutivo.MotivoSoloLectura);
+    }
+
+    [Fact]
+    public async Task QuitarEstadoPieza_CuandoElInicialEstaAbierto_EntoncesQuitaYGuarda()
+    {
+        var repo = new FakeOdontogramas();
+        var caries = repo.SembrarCondicion();
+        var inicial = repo.Sembrar(3, TipoOdontograma.Inicial);
+        var estado = AsignadorId.ConId(
+            inicial.RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal), 50);
+        var uow = new FakeUnitOfWorkOdontograma();
+        var useCase = new QuitarEstadoPiezaUseCase(repo, new FakeUsuarioActualOdontograma(), uow);
+
+        var resultado = await useCase.EjecutarAsync(new QuitarEstadoPiezaDto(3, 16, estado.Id));
+
+        Assert.Empty(resultado.Piezas);
+        Assert.Equal(1, uow.Guardados);
+    }
+
+    [Fact]
+    public async Task QuitarEstadoPieza_CuandoNoEsOdontologo_EntoncesLanzaAccesoDenegadoException()
+    {
+        var useCase = new QuitarEstadoPiezaUseCase(
+            new FakeOdontogramas(),
+            new FakeUsuarioActualOdontograma { Roles = ["Administrador"], OdontologoId = null },
+            new FakeUnitOfWorkOdontograma());
+
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
+            useCase.EjecutarAsync(new QuitarEstadoPiezaDto(3, 16, 1)));
     }
 }

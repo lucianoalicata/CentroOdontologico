@@ -23,6 +23,9 @@ public class PiezaOdontogramaConfig : IEntityTypeConfiguration<PiezaOdontograma>
         builder.Navigation(p => p.Estados)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        // Se calcula a partir de Estados; no es otra relación.
+        builder.Ignore(p => p.EstadosVigentes);
+
         builder.HasIndex(p => new { p.OdontogramaId, p.CodigoFdi }).IsUnique();
     }
 }

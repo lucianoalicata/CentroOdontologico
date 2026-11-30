@@ -67,6 +67,9 @@ public class AtencionTests
         var entradaId = cuerpoEntrada.GetProperty("id").GetInt32();
 
         // 5. Cargar el odontograma vinculado a la entrada, con el id de condición tomado del catálogo.
+        //    El evolutivo se habilita al cerrar el inicial (que se crea al consultarlo por primera vez).
+        (await odontologo.GetAsync($"/api/odontograma/pacientes/{pacienteId}")).EnsureSuccessStatusCode();
+        (await odontologo.PostAsync($"/api/odontograma/pacientes/{pacienteId}/inicial/cerrar", null)).EnsureSuccessStatusCode();
         var condiciones = await odontologo.GetFromJsonAsync<JsonElement>("/api/odontograma/condiciones");
         var caries = condiciones.EnumerateArray().Single(c => c.GetProperty("codigo").GetString() == "CAR");
         var estado = await odontologo.PostAsJsonAsync($"/api/odontograma/pacientes/{pacienteId}/piezas/estados", new
@@ -99,7 +102,7 @@ public class AtencionTests
 
         var respuesta = await odontologo.PostAsJsonAsync($"/api/odontograma/pacientes/{b}/piezas/estados", new
         {
-            pacienteId = b, tipoOdontograma = "Evolutivo", codigoFdi = 11,
+            pacienteId = b, tipoOdontograma = "Inicial", codigoFdi = 11,
             condicionDentalId = condiciones[0].GetProperty("id").GetInt32(), etapa = "Existente",
             entradaHistoriaClinicaId = entradaId,
         });

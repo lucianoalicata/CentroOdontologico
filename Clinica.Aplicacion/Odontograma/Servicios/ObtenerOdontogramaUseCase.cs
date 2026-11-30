@@ -55,6 +55,10 @@ public class ObtenerOdontogramaUseCase
             await _unitOfWork.GuardarCambiosAsync(ct);
         }
 
-        return OdontogramaMapeo.OdontogramaADto(odontograma);
+        var inicial = tipo == TipoOdontograma.Inicial
+            ? odontograma
+            : await _odontogramas.ObtenerPorPacienteYTipoAsync(pacienteId, TipoOdontograma.Inicial, ct);
+
+        return OdontogramaMapeo.OdontogramaADto(odontograma, inicial);
     }
 }

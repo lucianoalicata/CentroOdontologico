@@ -1,4 +1,5 @@
 using Clinica.Aplicacion.Comun.Excepciones;
+using Clinica.Aplicacion.Comun.Puertos;
 using Clinica.Aplicacion.Identidad;
 using Clinica.Aplicacion.Odontograma.Dtos;
 using Clinica.Dominio.Comun;
@@ -14,15 +15,18 @@ public class CerrarOdontogramaInicialUseCase
     private readonly IOdontogramaRepository _odontogramas;
     private readonly IUsuarioActual _usuario;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IReloj _reloj;
 
     public CerrarOdontogramaInicialUseCase(
         IOdontogramaRepository odontogramas,
         IUsuarioActual usuario,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IReloj reloj)
     {
         _odontogramas = odontogramas;
         _usuario = usuario;
         _unitOfWork = unitOfWork;
+        _reloj = reloj;
     }
 
     public async Task<OdontogramaDto> EjecutarAsync(
@@ -36,9 +40,9 @@ public class CerrarOdontogramaInicialUseCase
             dto.PacienteId, TipoOdontograma.Inicial, ct)
             ?? throw new NoEncontradoException("el odontograma inicial del paciente");
 
-        odontograma.Cerrar(usuarioId);
+        odontograma.Cerrar(usuarioId, _reloj.AhoraUtc);
         await _unitOfWork.GuardarCambiosAsync(ct);
 
-        return OdontogramaMapeo.OdontogramaADto(odontograma);
+        return OdontogramaMapeo.OdontogramaADto(odontograma, odontograma);
     }
 }

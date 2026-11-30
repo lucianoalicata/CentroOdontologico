@@ -10,7 +10,8 @@ namespace Clinica.Aplicacion.Odontograma.Servicios;
 
 /// <summary>
 /// Registra el estado de una pieza (y superficie opcional) en el odontograma Inicial o Evolutivo.
-/// Solo odontólogo; admite vínculo opcional a una entrada de historia clínica.
+/// Solo odontólogo; admite vínculo opcional a una entrada de historia clínica. El evolutivo
+/// recién admite registros cuando el inicial del paciente está cerrado.
 /// </summary>
 public class RegistrarEstadoPiezaUseCase
 {
@@ -53,13 +54,22 @@ public class RegistrarEstadoPiezaUseCase
         var condicion = await _odontogramas.ObtenerCondicionPorIdAsync(dto.CondicionDentalId, ct)
             ?? throw new NoEncontradoException("la condición dental");
 
-        var odontograma = await _odontogramas.ObtenerPorPacienteYTipoAsync(
-            dto.PacienteId, dto.TipoOdontograma, ct);
+        var inicial = await _odontogramas.ObtenerPorPacienteYTipoAsync(
+            dto.PacienteId, TipoOdontograma.Inicial, ct);
+        var odontograma = dto.TipoOdontograma == TipoOdontograma.Inicial
+            ? inicial
+            : await _odontogramas.ObtenerPorPacienteYTipoAsync(dto.PacienteId, TipoOdontograma.Evolutivo, ct);
         var esNuevo = odontograma is null;
 
         odontograma ??= dto.TipoOdontograma == TipoOdontograma.Inicial
             ? OdontogramaEntidad.CrearInicial(dto.PacienteId)
             : OdontogramaEntidad.CrearEvolutivo(dto.PacienteId);
+        if (dto.TipoOdontograma == TipoOdontograma.Inicial)
+            inicial = odontograma;
+
+        var motivo = odontograma.MotivoDeSoloLectura(inicialCerrado: inicial?.EstaCerrado == true);
+        if (motivo is not null)
+            throw new DomainException(motivo);
 
         odontograma.RegistrarEstadoPieza(
             dto.CodigoFdi,
@@ -73,6 +83,6 @@ public class RegistrarEstadoPiezaUseCase
             await _odontogramas.AgregarAsync(odontograma, ct);
 
         await _unitOfWork.GuardarCambiosAsync(ct);
-        return OdontogramaMapeo.OdontogramaADto(odontograma);
+        return OdontogramaMapeo.OdontogramaADto(odontograma, inicial);
     }
 }

@@ -14,12 +14,14 @@ public record EstadoPiezaDto(
     DateTime FechaCreacion
 );
 
+/// <summary>Estado actual de una pieza (en el evolutivo incluye lo que viene del inicial).</summary>
 public record PiezaOdontogramaDto(
-    int Id,
     int CodigoFdi,
     IReadOnlyList<EstadoPiezaDto> Estados
 );
 
+/// <param name="AdmiteRegistros">Si se pueden registrar estados (lo decide el dominio).</param>
+/// <param name="MotivoSoloLectura">Por qué no se pueden registrar, para mostrarlo tal cual.</param>
 public record OdontogramaDto(
     int Id,
     int PacienteId,
@@ -27,6 +29,8 @@ public record OdontogramaDto(
     bool EstaCerrado,
     DateTime? FechaCierre,
     int? CerradoPor,
+    bool AdmiteRegistros,
+    string? MotivoSoloLectura,
     IReadOnlyList<PiezaOdontogramaDto> Piezas
 );
 
@@ -43,6 +47,13 @@ public record RegistrarEstadoPiezaDto(
 
 public record CerrarOdontogramaInicialDto(
     int PacienteId
+);
+
+/// <summary>Quitar un registro cargado por error en el odontograma inicial abierto.</summary>
+public record QuitarEstadoPiezaDto(
+    int PacienteId,
+    int CodigoFdi,
+    int EstadoPiezaId
 );
 
 public record HistorialPiezaItemDto(
