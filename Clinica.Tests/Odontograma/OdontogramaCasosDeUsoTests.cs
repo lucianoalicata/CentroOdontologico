@@ -252,40 +252,129 @@ public class OdontogramaCasosDeUsoTests
     }
 }
 
-public class ConsultarOdontogramaPacienteUseCaseTests
+public class OdontogramaPacienteServiceTests
 {
     private static FakeUsuarioActualOdontograma Paciente(int pacienteId) =>
         new() { Roles = ["Paciente"], OdontologoId = null, PacienteIdAsignado = pacienteId };
 
+    private static OdontogramaPacienteService Servicio(FakeOdontogramas repo, int pacienteId = 4) =>
+        new(repo, Paciente(pacienteId), new FakeReloj(new DateTime(2026, 11, 30, 12, 0, 0)));
+
+    /// <summary>Asigna Id y fecha de creación como lo haría la base al guardar.</summary>
+    private static EstadoPieza Fechado(EstadoPieza estado, int id, DateTime fechaUtc)
+    {
+        AsignadorId.ConId(estado, id);
+        typeof(Entidad).GetProperty(nameof(Entidad.FechaCreacion))!
+            .SetValue(estado, DateTime.SpecifyKind(fechaUtc, DateTimeKind.Utc));
+        return estado;
+    }
+
+    /// <summary>
+    /// Paciente 4: caries oclusal en la 16 en el inicial (2/11, sin atención), planificada en la atención 7
+    /// (10/11) y realizada en la atención 9 (20/11), con una corona en la 21 en esa misma atención.
+    /// El paciente 5 tiene sus propios registros.
+    /// </summary>
+    private static FakeOdontogramas RepoConEvolucion()
+    {
+        var repo = new FakeOdontogramas();
+        var caries = repo.SembrarCondicion();
+        var corona = repo.SembrarCondicion("COR", "Corona", porSuperficie: false);
+        var inicial = repo.Sembrar(4, TipoOdontograma.Inicial);
+        Fechado(inicial.RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal), 1, new DateTime(2026, 11, 2, 13, 0, 0));
+        inicial.Cerrar(1, new DateTime(2026, 11, 2, 14, 0, 0, DateTimeKind.Utc));
+        var evolutivo = repo.Sembrar(4, TipoOdontograma.Evolutivo);
+        Fechado(evolutivo.RegistrarEstadoPieza(16, caries, EtapaPieza.Planificado, SuperficieDental.Oclusal, "Profunda", 7), 2, new DateTime(2026, 11, 10, 15, 0, 0));
+        Fechado(evolutivo.RegistrarEstadoPieza(16, caries, EtapaPieza.Realizado, SuperficieDental.Oclusal, "Obturada", 9), 3, new DateTime(2026, 11, 20, 15, 0, 0));
+        Fechado(evolutivo.RegistrarEstadoPieza(21, corona, EtapaPieza.Planificado, null, null, 9), 4, new DateTime(2026, 11, 20, 15, 5, 0));
+        Fechado(repo.Sembrar(5, TipoOdontograma.Inicial).RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, null, "Ajeno", 8), 5, new DateTime(2026, 11, 3, 13, 0, 0));
+        return repo;
+    }
+
     [Fact]
-    public async Task Ejecutar_CuandoNoTieneOdontograma_EntoncesDevuelveNullSinCrearlo()
+    public async Task Obtener_CuandoNoTieneOdontograma_EntoncesDevuelveNullSinCrearlo()
     {
         var repo = new FakeOdontogramas();
 
-        var resultado = await new ConsultarOdontogramaPacienteUseCase(repo, Paciente(4)).EjecutarAsync(TipoOdontograma.Inicial);
+        var resultado = await Servicio(repo).ObtenerAsync(TipoOdontograma.Inicial);
 
         Assert.Null(resultado);
         Assert.Empty(repo.Lista);
     }
 
     [Fact]
-    public async Task Ejecutar_CuandoTieneElInicial_EntoncesDevuelveSusEstados()
+    public async Task Obtener_CuandoTieneElInicial_EntoncesDevuelveSoloSusEstados()
     {
         var repo = new FakeOdontogramas();
         var caries = repo.SembrarCondicion();
         repo.Sembrar(4, TipoOdontograma.Inicial).RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal);
         repo.Sembrar(5, TipoOdontograma.Inicial).RegistrarEstadoPieza(21, caries, EtapaPieza.Existente);
 
-        var resultado = await new ConsultarOdontogramaPacienteUseCase(repo, Paciente(4)).EjecutarAsync(TipoOdontograma.Inicial);
+        var resultado = await Servicio(repo).ObtenerAsync(TipoOdontograma.Inicial);
 
         Assert.Equal(16, Assert.Single(resultado!.Piezas).CodigoFdi);
     }
 
     [Fact]
-    public async Task Ejecutar_CuandoNoEsPaciente_EntoncesLanzaAccesoDenegado()
+    public async Task Obtener_CuandoPideUnaFechaPasada_EntoncesDevuelveComoEstabaEnModoLectura()
     {
-        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
-            new ConsultarOdontogramaPacienteUseCase(new FakeOdontogramas(), new FakeUsuarioActualOdontograma())
-                .EjecutarAsync(TipoOdontograma.Inicial));
+        var servicio = Servicio(RepoConEvolucion());
+
+        var alDiez = await servicio.ObtenerAsync(TipoOdontograma.Evolutivo, new DateOnly(2026, 11, 10));
+        var actual = await servicio.ObtenerAsync(TipoOdontograma.Evolutivo);
+
+        var pieza = Assert.Single(alDiez!.Piezas);
+        Assert.Equal(EtapaPieza.Planificado, Assert.Single(pieza.Estados).Etapa);
+        Assert.False(alDiez.AdmiteRegistros);
+        Assert.Contains("10/11/2026", alDiez.MotivoSoloLectura);
+        Assert.Equal(2, actual!.Piezas.Count);
+    }
+
+    [Fact]
+    public async Task Obtener_CuandoLaFechaEsFutura_EntoncesLanzaDomainException()
+    {
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Servicio(RepoConEvolucion()).ObtenerAsync(TipoOdontograma.Evolutivo, new DateOnly(2026, 12, 1)));
+
+        Assert.Contains("futura", ex.Message);
+    }
+
+    [Fact]
+    public async Task HistorialPieza_CuandoLaPiezaTieneRegistros_EntoncesDevuelveLosPropiosDelMasReciente()
+    {
+        var historial = await Servicio(RepoConEvolucion()).HistorialPiezaAsync(16);
+
+        Assert.Equal([3, 2, 1], historial.Select(h => h.EstadoPiezaId));
+        Assert.Equal("Obturada", historial[0].Observaciones);
+        Assert.Equal(TipoOdontograma.Inicial, historial[2].TipoOdontograma);
+    }
+
+    [Fact]
+    public async Task HistorialPieza_CuandoElCodigoNoEsFdi_EntoncesLanzaDomainException()
+    {
+        await Assert.ThrowsAsync<DomainException>(() => Servicio(RepoConEvolucion()).HistorialPiezaAsync(19));
+    }
+
+    [Fact]
+    public async Task CambiosPorAtencion_CuandoHayRegistrosDeAtenciones_EntoncesLosAgrupaPorEntradaSinLosAjenos()
+    {
+        var cambios = await Servicio(RepoConEvolucion()).CambiosPorAtencionAsync();
+
+        Assert.Equal([9, 7], cambios.Select(c => c.EntradaHistoriaClinicaId));
+        Assert.Equal([16, 21], cambios[0].Cambios.Select(c => c.CodigoFdi));
+        var planificado = Assert.Single(cambios[1].Cambios);
+        Assert.Equal(SuperficieDental.Oclusal, planificado.Superficie);
+        Assert.Equal(EtapaPieza.Planificado, planificado.Etapa);
+        Assert.Equal("Profunda", planificado.Observaciones);
+    }
+
+    [Fact]
+    public async Task Operaciones_CuandoNoEsPaciente_EntoncesLanzanAccesoDenegado()
+    {
+        var servicio = new OdontogramaPacienteService(
+            RepoConEvolucion(), new FakeUsuarioActualOdontograma(), new FakeReloj(new DateTime(2026, 11, 30)));
+
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => servicio.ObtenerAsync(TipoOdontograma.Inicial));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => servicio.HistorialPiezaAsync(16));
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => servicio.CambiosPorAtencionAsync());
     }
 }

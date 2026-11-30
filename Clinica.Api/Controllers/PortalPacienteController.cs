@@ -32,7 +32,7 @@ public class PortalPacienteController : ControllerBase
     private readonly TurnosPacienteService _turnos;
     private readonly ListarOdontologosActivosUseCase _odontologos;
     private readonly ListarAtencionesPacienteUseCase _atenciones;
-    private readonly ConsultarOdontogramaPacienteUseCase _odontograma;
+    private readonly OdontogramaPacienteService _odontograma;
     private readonly CuentaPacienteService _cuenta;
     private readonly CoberturaPacienteUseCase _cobertura;
 
@@ -40,7 +40,7 @@ public class PortalPacienteController : ControllerBase
         TurnosPacienteService turnos,
         ListarOdontologosActivosUseCase odontologos,
         ListarAtencionesPacienteUseCase atenciones,
-        ConsultarOdontogramaPacienteUseCase odontograma,
+        OdontogramaPacienteService odontograma,
         CuentaPacienteService cuenta,
         CoberturaPacienteUseCase cobertura)
     {
@@ -105,13 +105,34 @@ public class PortalPacienteController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<EntradaHistoriaClinicaDto>>> ListarAtenciones(CancellationToken ct) =>
         Ok(await _atenciones.EjecutarAsync(ct));
 
-    /// <summary>Odontograma inicial o evolutivo en modo lectura; 204 si todavía no se cargó.</summary>
+    /// <summary>
+    /// Odontograma inicial o evolutivo en modo lectura; con <c>hasta</c>, tal como quedó al final de ese
+    /// día. 204 si todavía no se cargó.
+    /// </summary>
     [HttpGet("odontograma")]
     [ProducesResponseType<OdontogramaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<OdontogramaDto?>> ObtenerOdontograma(
-        [FromQuery] TipoOdontograma tipo = TipoOdontograma.Inicial, CancellationToken ct = default) =>
-        Ok(await _odontograma.EjecutarAsync(tipo, ct));
+        [FromQuery] TipoOdontograma tipo = TipoOdontograma.Inicial,
+        [FromQuery] DateOnly? hasta = null,
+        CancellationToken ct = default) =>
+        Ok(await _odontograma.ObtenerAsync(tipo, hasta, ct));
+
+    /// <summary>Historial de una pieza propia (inicial y evolutivo), del registro más reciente al más antiguo.</summary>
+    [HttpGet("odontograma/piezas/{codigoFdi:int}/historial")]
+    [ProducesResponseType<IReadOnlyList<HistorialPiezaItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<HistorialPiezaItemDto>>> ObtenerHistorialPieza(
+        int codigoFdi, CancellationToken ct) =>
+        Ok(await _odontograma.HistorialPiezaAsync(codigoFdi, ct));
+
+    /// <summary>Registros del odontograma hechos en cada atención, agrupados por entrada de historia clínica.</summary>
+    [HttpGet("odontograma/cambios-por-atencion")]
+    [ProducesResponseType<IReadOnlyList<CambiosOdontogramaAtencionDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<CambiosOdontogramaAtencionDto>>> ListarCambiosPorAtencion(
+        CancellationToken ct) =>
+        Ok(await _odontograma.CambiosPorAtencionAsync(ct));
 
     // ---------- Cuenta y cobertura ----------
 

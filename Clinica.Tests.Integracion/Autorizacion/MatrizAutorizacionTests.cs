@@ -118,6 +118,8 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/portal/turnos/{Inexistente}/cancelar", SoloPaciente, new { motivo = "Matriz" }),
         ("GET", "/api/portal/atenciones", SoloPaciente, null),
         ("GET", "/api/portal/odontograma", SoloPaciente, null),
+        ("GET", "/api/portal/odontograma/piezas/16/historial", SoloPaciente, null),
+        ("GET", "/api/portal/odontograma/cambios-por-atencion", SoloPaciente, null),
         ("GET", "/api/portal/cuenta", SoloPaciente, null),
         ("POST", $"/api/portal/cargos/{Inexistente}/pago-en-linea", SoloPaciente, null),
         ("GET", "/api/portal/cobertura", SoloPaciente, null),

@@ -41,22 +41,6 @@ public class ObtenerHistorialPiezaUseCase
 
         var odontogramas = await _odontogramas.ListarPorPacienteAsync(pacienteId, ct);
 
-        return odontogramas
-            .SelectMany(o => o.Piezas
-                .Where(p => p.CodigoFdi == codigoFdi)
-                .SelectMany(p => p.Estados.Select(e => new HistorialPiezaItemDto(
-                    e.Id,
-                    o.Tipo,
-                    e.CondicionDentalId,
-                    e.CondicionCodigo,
-                    e.CondicionNombre,
-                    e.Superficie,
-                    e.Etapa,
-                    e.Observaciones,
-                    e.EntradaHistoriaClinicaId,
-                    e.FechaCreacion))))
-            .OrderByDescending(x => x.FechaRegistro)
-            .ThenByDescending(x => x.EstadoPiezaId)
-            .ToList();
+        return OdontogramaMapeo.HistorialDePieza(odontogramas, codigoFdi);
     }
 }
