@@ -9,6 +9,8 @@ namespace Clinica.Tests.Odontograma;
 
 public class OdontogramaCasosDeUsoTests
 {
+    private static FakeReloj Reloj() => new(new DateTime(2026, 11, 30, 12, 0, 0));
+
     [Fact]
     public async Task ObtenerOdontograma_InicialYEvolutivo_CreaSiNoExiste()
     {
@@ -16,7 +18,7 @@ public class OdontogramaCasosDeUsoTests
         var pacientes = new FakeConsultaPacientesOdontograma { Activos = { 1 } };
         var usuario = new FakeUsuarioActualOdontograma { Roles = new[] { "Odontologo" } };
         var uow = new FakeUnitOfWorkOdontograma();
-        var useCase = new ObtenerOdontogramaUseCase(repo, pacientes, usuario, uow);
+        var useCase = new ObtenerOdontogramaUseCase(repo, pacientes, usuario, uow, Reloj());
 
         var inicial = await useCase.EjecutarAsync(1, TipoOdontograma.Inicial);
         var evolutivo = await useCase.EjecutarAsync(1, TipoOdontograma.Evolutivo);
@@ -161,7 +163,7 @@ public class OdontogramaCasosDeUsoTests
         inicial.Cerrar(1, new DateTime(2026, 11, 30, 15, 0, 0, DateTimeKind.Utc));
         var useCase = new ObtenerOdontogramaUseCase(
             repo, new FakeConsultaPacientesOdontograma { Activos = { 4 } }, new FakeUsuarioActualOdontograma(),
-            new FakeUnitOfWorkOdontograma());
+            new FakeUnitOfWorkOdontograma(), Reloj());
 
         var evolutivo = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo);
 
@@ -173,12 +175,46 @@ public class OdontogramaCasosDeUsoTests
     }
 
     [Fact]
+    public async Task ObtenerOdontograma_CuandoSePideHastaUnaFecha_EntoncesExcluyeLosRegistrosPosterioresYEsDeSoloLectura()
+    {
+        var repo = new FakeOdontogramas();
+        var caries = repo.SembrarCondicion();
+        var inicial = repo.Sembrar(4, TipoOdontograma.Inicial);
+        Fechado(inicial.RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal), 1, new DateTime(2026, 11, 2, 13, 0, 0));
+        inicial.Cerrar(1, new DateTime(2026, 11, 2, 14, 0, 0, DateTimeKind.Utc));
+        var evolutivo = repo.Sembrar(4, TipoOdontograma.Evolutivo);
+        // Registrado el 10/11 a las 23:30 en la clínica (02:30 UTC del 11/11): cuenta para el 10/11.
+        Fechado(evolutivo.RegistrarEstadoPieza(16, caries, EtapaPieza.Planificado, SuperficieDental.Oclusal), 2, new DateTime(2026, 11, 11, 2, 30, 0));
+        Fechado(evolutivo.RegistrarEstadoPieza(16, caries, EtapaPieza.Realizado, SuperficieDental.Oclusal), 3, new DateTime(2026, 11, 20, 15, 0, 0));
+        var useCase = new ObtenerOdontogramaUseCase(
+            repo, new FakeConsultaPacientesOdontograma { Activos = { 4 } }, new FakeUsuarioActualOdontograma(),
+            new FakeUnitOfWorkOdontograma(), Reloj());
+
+        var alDiez = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo, hasta: new DateOnly(2026, 11, 10));
+        var actual = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo);
+
+        Assert.Equal(EtapaPieza.Planificado, Assert.Single(Assert.Single(alDiez.Piezas).Estados).Etapa);
+        Assert.False(alDiez.AdmiteRegistros);
+        Assert.Contains("10/11/2026", alDiez.MotivoSoloLectura);
+        Assert.Equal(EtapaPieza.Realizado, Assert.Single(Assert.Single(actual.Piezas).Estados).Etapa);
+        Assert.True(actual.AdmiteRegistros);
+    }
+
+    /// <summary>Asigna Id y fecha de creación como lo haría la base al guardar.</summary>
+    private static void Fechado(EstadoPieza estado, int id, DateTime fechaUtc)
+    {
+        AsignadorId.ConId(estado, id);
+        typeof(Clinica.Dominio.Comun.Entidad).GetProperty(nameof(Clinica.Dominio.Comun.Entidad.FechaCreacion))!
+            .SetValue(estado, DateTime.SpecifyKind(fechaUtc, DateTimeKind.Utc));
+    }
+
+    [Fact]
     public async Task ObtenerOdontograma_CuandoEsElEvolutivoSinInicialCerrado_EntoncesInformaElMotivo()
     {
         var repo = new FakeOdontogramas();
         var useCase = new ObtenerOdontogramaUseCase(
             repo, new FakeConsultaPacientesOdontograma { Activos = { 4 } }, new FakeUsuarioActualOdontograma(),
-            new FakeUnitOfWorkOdontograma());
+            new FakeUnitOfWorkOdontograma(), Reloj());
 
         var evolutivo = await useCase.EjecutarAsync(4, TipoOdontograma.Evolutivo);
 

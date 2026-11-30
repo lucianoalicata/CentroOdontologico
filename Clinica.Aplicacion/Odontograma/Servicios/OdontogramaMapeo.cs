@@ -22,12 +22,21 @@ internal static class OdontogramaMapeo
     /// Odontograma inicial del paciente. Para un evolutivo define si admite registros y aporta
     /// el punto de partida del estado actual; para un inicial se ignora.
     /// </param>
-    public static OdontogramaDto OdontogramaADto(OdontogramaEntidad odontograma, OdontogramaEntidad? inicial)
+    /// <param name="vistaHistorica">
+    /// Fecha (en la clínica) y su límite en UTC cuando se pide el estado de un día pasado: la vista
+    /// es de solo lectura.
+    /// </param>
+    public static OdontogramaDto OdontogramaADto(
+        OdontogramaEntidad odontograma,
+        OdontogramaEntidad? inicial,
+        (DateOnly Fecha, DateTime AntesDeUtc)? vistaHistorica = null)
     {
         var inicialCerrado = odontograma.Tipo == TipoOdontograma.Inicial
             ? odontograma.EstaCerrado
             : inicial?.EstaCerrado == true;
-        var motivo = odontograma.MotivoDeSoloLectura(inicialCerrado);
+        var motivo = vistaHistorica is { } vista
+            ? $"Estado del odontograma al {vista.Fecha:dd/MM/yyyy} (solo lectura)."
+            : odontograma.MotivoDeSoloLectura(inicialCerrado);
 
         return new(
             odontograma.Id,
@@ -38,7 +47,7 @@ internal static class OdontogramaMapeo
             odontograma.CerradoPor,
             AdmiteRegistros: motivo is null,
             MotivoSoloLectura: motivo,
-            odontograma.EstadoActual(inicial)
+            odontograma.EstadoActual(inicial, vistaHistorica?.AntesDeUtc)
                 .Select(p => new PiezaOdontogramaDto(
                     p.CodigoFdi,
                     p.Estados

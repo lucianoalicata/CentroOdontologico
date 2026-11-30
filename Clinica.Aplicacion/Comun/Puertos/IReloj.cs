@@ -13,4 +13,7 @@ public interface IReloj
 
     /// <summary>Instante actual en UTC, para las fechas que se guardan (verificaciones, pagos).</summary>
     DateTime AhoraUtc { get; }
+
+    /// <summary>Instante UTC de una fecha y hora expresadas en la zona horaria de la clínica.</summary>
+    DateTime AUtc(DateTime enClinica);
 }

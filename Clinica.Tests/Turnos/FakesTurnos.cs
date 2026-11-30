@@ -158,7 +158,9 @@ internal class FakeReloj : IReloj
     public DateTime AhoraEnClinica { get; set; }
 
     /// <summary>La clínica está en UTC-3.</summary>
-    public DateTime AhoraUtc => DateTime.SpecifyKind(AhoraEnClinica.AddHours(3), DateTimeKind.Utc);
+    public DateTime AhoraUtc => AUtc(AhoraEnClinica);
+
+    public DateTime AUtc(DateTime enClinica) => DateTime.SpecifyKind(enClinica.AddHours(3), DateTimeKind.Utc);
 }
 
 internal class FakeUnitOfWork : IUnitOfWork

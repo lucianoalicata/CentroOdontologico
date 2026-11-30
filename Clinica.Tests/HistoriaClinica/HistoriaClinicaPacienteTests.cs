@@ -112,4 +112,54 @@ public class HistoriaClinicaPacienteTests
         typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(entidad, id);
         return entidad;
     }
+
+    // ---------- Reglas de corrección (auditoría) ----------
+
+    [Fact]
+    public void AgregarEntrada_CuandoOtroProfesionalCorrige_EntoncesLanzaDomainException()
+    {
+        var historia = new HistoriaClinicaPaciente(5);
+        var original = ConId(historia.AgregarEntrada(3, "Diagnóstico inicial."), 10);
+
+        var ex = Assert.Throws<DomainException>(() => historia.AgregarEntrada(4, "Corrijo.", null, original.Id));
+
+        Assert.Equal("Solo el profesional que registró la entrada puede corregirla.", ex.Message);
+        Assert.Single(historia.Entradas);
+    }
+
+    [Fact]
+    public void AgregarEntrada_CuandoLaEntradaYaFueCorregida_EntoncesExigeCorregirLaUltimaVersion()
+    {
+        var historia = new HistoriaClinicaPaciente(5);
+        var original = ConId(historia.AgregarEntrada(3, "Diagnóstico inicial."), 10);
+        var correccion = ConId(historia.AgregarEntrada(3, "Era la pieza 26.", null, original.Id), 11);
+
+        var ex = Assert.Throws<DomainException>(() => historia.AgregarEntrada(3, "Otra corrección.", null, original.Id));
+        Assert.Contains("#11", ex.Message);
+
+        var segunda = historia.AgregarEntrada(3, "Era la pieza 27.", null, correccion.Id);
+        Assert.Equal(11, segunda.CorrigeEntradaId);
+        Assert.Equal(11, historia.CorreccionDe(10));
+    }
+
+    [Fact]
+    public void AgregarEntrada_CuandoLaCorreccionNoTieneComentario_EntoncesLanzaDomainException()
+    {
+        var historia = new HistoriaClinicaPaciente(5);
+        var original = ConId(historia.AgregarEntrada(3, "Diagnóstico inicial."), 10);
+        var prestacion = new PrestacionRealizada("02.01", "Obturación", 1000m, 1, 16, null);
+
+        var ex = Assert.Throws<DomainException>(() => historia.AgregarEntrada(3, "  ", [prestacion], original.Id));
+
+        Assert.Contains("explicar el cambio", ex.Message);
+    }
+
+    [Fact]
+    public void AgregarEntrada_CuandoLaCorreccionSeVinculaAUnTurno_EntoncesLanzaDomainException()
+    {
+        var historia = new HistoriaClinicaPaciente(5);
+        var original = ConId(historia.AgregarEntrada(3, "Diagnóstico inicial."), 10);
+
+        Assert.Throws<DomainException>(() => historia.AgregarEntrada(3, "Corrijo.", null, original.Id, turnoId: 8));
+    }
 }

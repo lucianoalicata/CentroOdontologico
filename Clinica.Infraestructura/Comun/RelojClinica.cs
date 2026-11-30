@@ -11,6 +11,9 @@ public class RelojClinica : IReloj
 
     public DateTime AhoraUtc => DateTime.UtcNow;
 
+    public DateTime AUtc(DateTime enClinica) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(enClinica, DateTimeKind.Unspecified), ZonaClinica);
+
     /// <summary>Fecha en la clínica de un instante guardado en UTC (por ejemplo, la creación de una entrada).</summary>
     public static DateOnly FechaEnClinica(DateTime utc) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), ZonaClinica));
