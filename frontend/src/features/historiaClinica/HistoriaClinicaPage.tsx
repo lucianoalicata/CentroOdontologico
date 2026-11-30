@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Anchor, Button, Center, Group, Loader, Stack, Text } from '@mantine/core'
-import { IconArrowLeft, IconDental, IconPlus } from '@tabler/icons-react'
+import { IconArrowLeft, IconDental, IconHistory, IconPlus } from '@tabler/icons-react'
 import { useAuth } from '../../auth/useAuth'
 import { useHistoriaClinica } from '../../application/historiaClinica/useHistoriaClinica'
 import { RUTAS, rutaOdontograma } from '../../routes/rutas'
@@ -11,6 +11,8 @@ import { AdjuntosEntrada } from '../../ui/organisms/AdjuntosEntrada/AdjuntosEntr
 import { AlertasMedicasPanel } from '../../ui/organisms/AlertasMedicasPanel/AlertasMedicasPanel'
 import { EvolucionHistoriaClinica } from '../../ui/organisms/EvolucionHistoriaClinica/EvolucionHistoriaClinica'
 import { RegistrarEntradaModal } from '../../ui/organisms/RegistrarEntradaModal/RegistrarEntradaModal'
+import { OdontogramaEnFechaModal } from '../../ui/organisms/Odontograma/OdontogramaEnFechaModal'
+import { fechaLocalDeUtc } from '../../shared/utils/fechas'
 import type { EntradaHistoriaClinicaDto } from '../../domain/historiaClinica/types'
 
 /**
@@ -36,6 +38,7 @@ export function HistoriaClinicaPage() {
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [corrigeEntrada, setCorrigeEntrada] = useState<EntradaHistoriaClinicaDto | null>(null)
+  const [fechaOdontograma, setFechaOdontograma] = useState<string | null>(null)
 
   function abrirNueva() {
     setCorrigeEntrada(null)
@@ -112,6 +115,22 @@ export function HistoriaClinicaPage() {
         renderExtra={(entrada) => (
           <AdjuntosEntrada entradaId={entrada.id} puedeSubir={esOdontologo} />
         )}
+        renderAcciones={(entrada) => (
+          <Button
+            size="xs"
+            variant="subtle"
+            leftSection={<IconHistory size={14} />}
+            onClick={() => setFechaOdontograma(fechaLocalDeUtc(entrada.fechaCreacion))}
+          >
+            Odontograma de ese día
+          </Button>
+        )}
+      />
+
+      <OdontogramaEnFechaModal
+        pacienteId={pacienteId}
+        fecha={fechaOdontograma}
+        onCerrar={() => setFechaOdontograma(null)}
       />
 
       {esOdontologo && (

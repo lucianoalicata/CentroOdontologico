@@ -1,18 +1,24 @@
 import type { ReactNode } from 'react'
 import { Badge, Button, Group, Paper, Stack, Table, Text, Timeline } from '@mantine/core'
 import { IconArrowBackUp, IconNotes } from '@tabler/icons-react'
-import { formatearFechaHora } from '../../../shared/utils/fechas'
+import { formatearFecha, formatearFechaHora } from '../../../shared/utils/fechas'
 import { formatearPrecio } from '../../../shared/utils/moneda'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
 import type { EntradaHistoriaClinicaDto } from '../../../domain/historiaClinica/types'
 
 interface Props {
   entradas: EntradaHistoriaClinicaDto[]
+  /** Respaldo si la API no informó el nombre del profesional. */
   nombreOdontologo: (odontologoId: number) => string
+  /** La pantalla admite correcciones; cada entrada indica además si la API la permite. */
   puedeCorregir: boolean
   onCorregir: (entrada: EntradaHistoriaClinicaDto) => void
   /** Contenido extra por entrada (por ejemplo, los adjuntos). */
   renderExtra?: (entrada: EntradaHistoriaClinicaDto) => ReactNode
+  /** Acciones adicionales por entrada (por ejemplo, ver el odontograma de ese día). */
+  renderAcciones?: (entrada: EntradaHistoriaClinicaDto) => ReactNode
+  /** Mensaje cuando no hay entradas. */
+  mensajeVacio?: string
 }
 
 /**
@@ -25,17 +31,21 @@ export function EvolucionHistoriaClinica({
   puedeCorregir,
   onCorregir,
   renderExtra,
+  renderAcciones,
+  mensajeVacio = 'Todavía no hay entradas en la historia clínica.',
 }: Props) {
   if (entradas.length === 0) {
     return (
       <Paper withBorder p="md" radius="md">
-        <EstadoVacio mensaje="Todavía no hay entradas en la historia clínica." />
+        <EstadoVacio icono={<IconNotes size={24} stroke={1.6} />} mensaje={mensajeVacio} />
       </Paper>
     )
   }
 
+  const porId = new Map(entradas.map((e) => [e.id, e]))
+
   return (
-    <Paper withBorder p="md" radius="md">
+    <Paper withBorder p="lg" radius="md" shadow="xs">
       <Timeline bulletSize={26} lineWidth={2}>
         {entradas.map((entrada) => (
           <Timeline.Item
@@ -45,22 +55,27 @@ export function EvolucionHistoriaClinica({
               <Group gap="xs">
                 <Text fw={600}>{formatearFechaHora(entrada.fechaCreacion)}</Text>
                 <Text size="sm" c="dimmed">
-                  {nombreOdontologo(entrada.odontologoId)}
+                  {entrada.odontologo ?? nombreOdontologo(entrada.odontologoId)}
                 </Text>
                 {entrada.corrigeEntradaId !== null && (
                   <Badge size="sm" color="orange" variant="light">
                     Corrige la entrada #{entrada.corrigeEntradaId}
+                    {porId.get(entrada.corrigeEntradaId)
+                      ? ` del ${formatearFecha(porId.get(entrada.corrigeEntradaId)?.fechaCreacion)}`
+                      : ''}
                   </Badge>
                 )}
                 {entrada.fueCorregida && (
                   <Badge size="sm" color="gray" variant="light">
-                    Corregida
+                    {entrada.corregidaPorEntradaId
+                      ? `Corregida por la entrada #${entrada.corregidaPorEntradaId}`
+                      : 'Corregida'}
                   </Badge>
                 )}
               </Group>
             }
           >
-            <Stack gap="xs" mt={4} mb="md">
+            <Stack gap="xs" mt={4} mb="md" opacity={entrada.fueCorregida ? 0.7 : 1}>
               <Text size="xs" c="dimmed">
                 Entrada #{entrada.id}
               </Text>
@@ -100,8 +115,9 @@ export function EvolucionHistoriaClinica({
 
               {renderExtra?.(entrada)}
 
-              {puedeCorregir && (
-                <Group>
+              <Group gap="xs">
+                {renderAcciones?.(entrada)}
+                {puedeCorregir && entrada.puedeCorregir && (
                   <Button
                     size="xs"
                     variant="subtle"
@@ -111,8 +127,8 @@ export function EvolucionHistoriaClinica({
                   >
                     Registrar corrección
                   </Button>
-                </Group>
-              )}
+                )}
+              </Group>
             </Stack>
           </Timeline.Item>
         ))}

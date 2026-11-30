@@ -28,6 +28,8 @@ export interface EntradaHistoriaClinicaDto {
   odontologo: string | null
   /** Entrada que corrige a esta, si fue corregida. */
   corregidaPorEntradaId: number | null
+  /** Lo decide la API: el autor puede corregir la última versión de su entrada. */
+  puedeCorregir: boolean
 }
 
 export interface HistoriaClinicaDto {

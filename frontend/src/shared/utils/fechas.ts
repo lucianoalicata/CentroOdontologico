@@ -70,3 +70,8 @@ export function formatearDiaCalendario(
   const texto = (estilo === 'largo' ? DIA_LARGO : DIA_CORTO).format(local).replace(/\./g, '')
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
+
+// Día local (YYYY-MM-DD) de una marca temporal UTC, por ejemplo para consultar el estado de ese día.
+export function fechaLocalDeUtc(fechaUtc: FechaEntrada): string | null {
+  return parsearUtc(fechaUtc)?.format('YYYY-MM-DD') ?? null
+}

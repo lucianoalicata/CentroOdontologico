@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   edadEnAnios,
   fechaLocalIso,
+  fechaLocalDeUtc,
   formatearDiaCalendario,
   formatearFecha,
   formatearFechaCalendario,
@@ -63,5 +64,13 @@ describe('formatearDiaCalendario', () => {
 
   it('formatearDiaCalendario_CuandoNoEsUnaFecha_EntoncesDevuelveGuion', () => {
     expect(formatearDiaCalendario(null)).toBe('-');
+  });
+});
+
+describe('fechaLocalDeUtc', () => {
+  it('fechaLocalDeUtc_CuandoEnUtcYaEsElDiaSiguiente_EntoncesDevuelveElDiaDeLaClinica', () => {
+    // 02:30 UTC del 11/11 son las 23:30 del 10/11 en Argentina.
+    expect(fechaLocalDeUtc('2026-11-11T02:30:00Z')).toBe('2026-11-10');
+    expect(fechaLocalDeUtc(null)).toBeNull();
   });
 });
