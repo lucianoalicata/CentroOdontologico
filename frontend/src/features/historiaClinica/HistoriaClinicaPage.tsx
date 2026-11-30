@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { Link, useParams } from 'react-router-dom'
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
-import { IconArrowLeft, IconDental, IconHistory, IconPlus } from '@tabler/icons-react'
+import { IconArrowLeft, IconDental, IconHistory, IconPlus, IconPrinter } from '@tabler/icons-react'
 import { useAuth } from '../../auth/useAuth'
 import { useHistoriaClinica } from '../../application/historiaClinica/useHistoriaClinica'
-import { RUTAS, rutaOdontograma } from '../../routes/rutas'
+import { RUTAS, rutaImprimirHistoriaClinica, rutaOdontograma } from '../../routes/rutas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { AdjuntosEntrada } from '../../ui/organisms/AdjuntosEntrada/AdjuntosEntrada'
@@ -83,29 +83,48 @@ export function HistoriaClinicaContenido({ pacienteId, embebido = false }: Conte
     )
   }
 
+  // Copia para entregar al paciente: se abre en otra pestaña lista para imprimir.
+  const copia = (
+    <Button
+      component="a"
+      href={rutaImprimirHistoriaClinica(pacienteId)}
+      target="_blank"
+      rel="noopener"
+      variant="default"
+      size="xs"
+      leftSection={<IconPrinter size={14} />}
+    >
+      Copia para el paciente
+    </Button>
+  )
+
   return (
     <Stack>
       {embebido ? (
-        esOdontologo && (
-          <Group justify="flex-end">
+        <Group justify="flex-end">
+          {copia}
+          {esOdontologo && (
             <Button size="xs" leftSection={<IconPlus size={14} />} onClick={abrirNueva}>
               Nueva entrada
             </Button>
-          </Group>
-        )
+          )}
+        </Group>
       ) : (
         <>
           <Group justify="space-between">
             {volver}
-            <Button
-              component={Link}
-              to={rutaOdontograma(pacienteId)}
-              variant="light"
-              size="xs"
-              leftSection={<IconDental size={14} />}
-            >
-              Ver odontograma
-            </Button>
+            <Group gap="xs">
+              {copia}
+              <Button
+                component={Link}
+                to={rutaOdontograma(pacienteId)}
+                variant="light"
+                size="xs"
+                leftSection={<IconDental size={14} />}
+              >
+                Ver odontograma
+              </Button>
+            </Group>
           </Group>
 
           <CabeceraPagina

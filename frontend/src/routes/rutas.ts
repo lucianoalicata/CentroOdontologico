@@ -26,6 +26,11 @@ export const RUTAS = {
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',
   odontograma: '/pacientes/:pacienteId/odontograma',
   prohibido: '/prohibido',
+  // Documentos imprimibles (se abren en otra pestaña, sin el menú)
+  imprimirComprobante: '/imprimir/pacientes/:pacienteId/pagos/:pagoId',
+  imprimirPresupuesto: '/imprimir/pacientes/:pacienteId/presupuestos/:presupuestoId',
+  imprimirHistoriaClinica: '/imprimir/pacientes/:pacienteId/historia-clinica',
+  imprimirMiHistoriaClinica: '/imprimir/mi-historia-clinica',
 } as const
 
 export const rutaHistoriaClinica = (pacienteId: number) =>
@@ -36,6 +41,15 @@ export const rutaFichaPaciente = (pacienteId: number, pestana?: string) =>
   `/pacientes/${pacienteId}${pestana ? `?pestana=${pestana}` : ''}`
 
 export const rutaCuentaPaciente = (pacienteId: number) => `/pacientes/${pacienteId}/cuenta`
+
+export const rutaImprimirComprobante = (pacienteId: number, pagoId: number) =>
+  `/imprimir/pacientes/${pacienteId}/pagos/${pagoId}`
+
+export const rutaImprimirPresupuesto = (pacienteId: number, presupuestoId: number) =>
+  `/imprimir/pacientes/${pacienteId}/presupuestos/${presupuestoId}`
+
+export const rutaImprimirHistoriaClinica = (pacienteId: number) =>
+  `/imprimir/pacientes/${pacienteId}/historia-clinica`
 
 export const rutaAtencion = (turnoId: number) => `/atencion/${turnoId}`
 

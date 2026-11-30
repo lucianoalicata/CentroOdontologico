@@ -1,5 +1,5 @@
 import { Accordion, Badge, Button, Group, Stack, Table, Text } from '@mantine/core'
-import { IconCash, IconCalendarDollar, IconBan } from '@tabler/icons-react'
+import { IconCash, IconCalendarDollar, IconBan, IconReceipt } from '@tabler/icons-react'
 import {
   ETIQUETA_MEDIO_PAGO,
   ETIQUETA_ORIGEN,
@@ -17,13 +17,22 @@ interface Props {
   onPagar: (c: CargoDto) => void
   onFinanciar: (c: CargoDto) => void
   onAnular: (c: CargoDto) => void
+  /** Dirección del comprobante imprimible de un pago (si se puede emitir). */
+  urlComprobante?: (pagoId: number) => string
 }
 
 const COLOR_ESTADO = { Anulado: 'gray', Saldado: 'teal', ConDeuda: 'red' } as const
 const ETIQUETA_ESTADO = { Anulado: 'Anulado', Saldado: 'Saldado', ConDeuda: 'Con deuda' } as const
 
 /** Organism: cargos del paciente con sus prestaciones, cuotas y pagos. */
-export function ListaCargos({ cargos, puedeCobrar, onPagar, onFinanciar, onAnular }: Props) {
+export function ListaCargos({
+  cargos,
+  puedeCobrar,
+  onPagar,
+  onFinanciar,
+  onAnular,
+  urlComprobante,
+}: Props) {
   if (cargos.length === 0) return <EstadoVacio mensaje="El paciente no tiene cargos." />
 
   return (
@@ -132,11 +141,26 @@ export function ListaCargos({ cargos, puedeCobrar, onPagar, onFinanciar, onAnula
                       Pagos
                     </Text>
                     {c.pagos.map((p) => (
-                      <Text key={p.id} size="sm">
-                        {formatearFechaHora(p.fecha)} · {ETIQUETA_MEDIO_PAGO[p.medio]} ·{' '}
-                        {formatearPrecio(p.monto)}
-                        {p.numeroCuota ? ` (desde la cuota ${p.numeroCuota})` : ''}
-                      </Text>
+                      <Group key={p.id} gap="xs" wrap="nowrap">
+                        <Text size="sm">
+                          {formatearFechaHora(p.fecha)} · {ETIQUETA_MEDIO_PAGO[p.medio]} ·{' '}
+                          {formatearPrecio(p.monto)}
+                          {p.numeroCuota ? ` (desde la cuota ${p.numeroCuota})` : ''}
+                        </Text>
+                        {urlComprobante && (
+                          <Button
+                            component="a"
+                            href={urlComprobante(p.id)}
+                            target="_blank"
+                            rel="noopener"
+                            size="compact-xs"
+                            variant="subtle"
+                            leftSection={<IconReceipt size={12} />}
+                          >
+                            Comprobante
+                          </Button>
+                        )}
+                      </Group>
                     ))}
                   </Stack>
                 )}

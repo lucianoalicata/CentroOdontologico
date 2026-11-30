@@ -10,7 +10,8 @@ import {
   Tabs,
   Text,
 } from '@mantine/core'
-import { IconCalendarEvent, IconDental, IconNotes } from '@tabler/icons-react'
+import { IconCalendarEvent, IconDental, IconNotes, IconPrinter } from '@tabler/icons-react'
+import { RUTAS } from '../../routes/rutas'
 import {
   useAtencionesPaciente,
   useCambiosPorAtencion,
@@ -72,6 +73,18 @@ export function SaludBucalPage() {
       <CabeceraPagina
         titulo="Mi salud bucal"
         descripcion="Tus atenciones en la clínica y el estado de tus piezas dentales."
+        extra={
+          <Button
+            component="a"
+            href={RUTAS.imprimirMiHistoriaClinica}
+            target="_blank"
+            rel="noopener"
+            variant="default"
+            leftSection={<IconPrinter size={16} />}
+          >
+            Imprimir mi historia clínica
+          </Button>
+        }
       />
 
       <Tabs value={pestana} onChange={setPestana}>
