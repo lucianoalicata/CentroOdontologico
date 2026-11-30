@@ -13,12 +13,13 @@ namespace Clinica.Tests.Identidad;
 public class LongitudesIdentidadTests
 {
     private static readonly DateOnly Nacimiento = new(1990, 5, 10);
+    private static readonly DateOnly Hoy = new(2026, 11, 30);
 
     private static string Texto(int largo) => new('a', largo);
 
     private static PacientePerfil Paciente(
         string? nombre = null, string? apellido = null, string? telefono = null, string? domicilio = null) =>
-        new(nombre ?? "Juan", apellido ?? "Pérez", "30111222", telefono ?? "3811111111", Nacimiento, domicilio);
+        new(nombre ?? "Juan", apellido ?? "Pérez", "30111222", telefono ?? "3811111111", Nacimiento, Hoy, domicilio);
 
     // ---------- Guard ----------
 
@@ -73,7 +74,7 @@ public class LongitudesIdentidadTests
         var paciente = Paciente(domicilio: "San Martín 100");
 
         Assert.Throws<DomainException>(() => paciente.ActualizarDatos(
-            "Juan", "Pérez", "3811111111", Nacimiento, Texto(PacientePerfil.LongitudMaximaDomicilio + 1)));
+            "Juan", "Pérez", "3811111111", Nacimiento, Hoy, Texto(PacientePerfil.LongitudMaximaDomicilio + 1)));
         Assert.Equal("San Martín 100", paciente.Domicilio);
     }
 

@@ -27,6 +27,7 @@ using Clinica.Infraestructura.HistoriaClinica.Almacenamiento;
 using Clinica.Infraestructura.HistoriaClinica.Consultas;
 using Clinica.Infraestructura.HistoriaClinica.Datos;
 using Clinica.Infraestructura.HistoriaClinica.Repositorios;
+using Clinica.Infraestructura.Identidad.Consultas;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.ObrasSociales.Consultas;
@@ -126,6 +127,7 @@ builder.Services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ClinicaDbCon
 builder.Services.AddScoped<IPacienteService, PacienteService>();
 builder.Services.AddScoped<ListarOdontologosActivosUseCase>();
 builder.Services.AddScoped<RegistrarPacienteUseCase>();
+builder.Services.AddScoped<IConsultaTurnosPaciente, ConsultaTurnosPaciente>();
 builder.Services.AddScoped<IOdontologoConsulta, OdontologoConsulta>();
 
 // 7b. Inyección de dependencias de Historia clínica

@@ -10,6 +10,9 @@ public class PacientePerfil : EntidadConBorradoLogico
     public const int LongitudMaximaTelefono = 30;
     public const int LongitudMaximaDomicilio = 200;
 
+    /// <summary>Tope de edad para detectar fechas de nacimiento mal cargadas (por ejemplo, 1026 en lugar de 2026).</summary>
+    public const int EdadMaximaAnios = 120;
+
     public int? UsuarioId { get; private set; }
     public string Nombre { get; private set; } = null!;
     public string Apellido { get; private set; } = null!;
@@ -28,6 +31,7 @@ public class PacientePerfil : EntidadConBorradoLogico
         string dni,
         string telefono,
         DateOnly fechaNacimiento,
+        DateOnly hoy,
         string? domicilio = null,
         int? usuarioId = null)
     {
@@ -35,18 +39,20 @@ public class PacientePerfil : EntidadConBorradoLogico
         Apellido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
         Dni = NormalizarDni(dni);
         Telefono = Guard.Texto(telefono, LongitudMaximaTelefono, "Teléfono");
-        FechaNacimiento = ValidarFechaNacimiento(fechaNacimiento);
+        FechaNacimiento = ValidarFechaNacimiento(fechaNacimiento, hoy);
         Domicilio = NormalizarDomicilio(domicilio);
         UsuarioId = usuarioId.HasValue ? Guard.IdValido(usuarioId.Value, "UsuarioId") : null;
     }
 
-    public void ActualizarDatos(string nombre, string apellido, string telefono, DateOnly fechaNacimiento, string? domicilio = null)
+    /// <param name="hoy">Fecha actual en la zona horaria de la clínica (la da el reloj de la aplicación).</param>
+    public void ActualizarDatos(
+        string nombre, string apellido, string telefono, DateOnly fechaNacimiento, DateOnly hoy, string? domicilio = null)
     {
         // Se valida todo antes de asignar: si un dato es inválido, el paciente no queda a medias.
         var nombreValido = Guard.Texto(nombre, LongitudMaximaNombre, "Nombre");
         var apellidoValido = Guard.Texto(apellido, LongitudMaximaApellido, "Apellido");
         var telefonoValido = Guard.Texto(telefono, LongitudMaximaTelefono, "Teléfono");
-        var fechaValida = ValidarFechaNacimiento(fechaNacimiento);
+        var fechaValida = ValidarFechaNacimiento(fechaNacimiento, hoy);
         var domicilioValido = NormalizarDomicilio(domicilio);
 
         Nombre = nombreValido;
@@ -76,11 +82,13 @@ public class PacientePerfil : EntidadConBorradoLogico
         return limpio;
     }
 
-    private static DateOnly ValidarFechaNacimiento(DateOnly fecha)
+    private static DateOnly ValidarFechaNacimiento(DateOnly fecha, DateOnly hoy)
     {
-        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
         if (fecha > hoy)
             throw new DomainException("La fecha de nacimiento no puede ser futura.");
+        if (fecha < hoy.AddYears(-EdadMaximaAnios))
+            throw new DomainException(
+                $"La fecha de nacimiento no es válida: el paciente tendría más de {EdadMaximaAnios} años.");
         return fecha;
     }
 }

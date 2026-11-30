@@ -17,7 +17,8 @@ public record PacienteDto(
     DateOnly FechaNacimiento,
     string? Domicilio,
     bool TieneCuentaWeb,
-    bool Activo);
+    bool Activo,
+    DateTime? FechaBaja);
 
 public record ActualizarPacienteDto(
     string Nombre,

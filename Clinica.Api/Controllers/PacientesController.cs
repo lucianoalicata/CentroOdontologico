@@ -25,14 +25,19 @@ public class PacientesController : ControllerBase
         _registrarPaciente = registrarPaciente;
     }
 
+    /// <summary>
+    /// Busca pacientes por apellido y nombre, DNI o teléfono. Con <c>inactivos=true</c> busca entre
+    /// los dados de baja, para reactivarlos.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<ResultadoPaginado<PacienteDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ResultadoPaginado<PacienteDto>>> Buscar(
         [FromQuery] string? filtro,
+        [FromQuery] bool inactivos = false,
         [FromQuery] int pageIndex = 1,
         [FromQuery] int pageSize = 10,
         CancellationToken ct = default) =>
-        Ok(await _pacientes.BuscarPaginadoAsync(filtro, pageIndex, pageSize, ct));
+        Ok(await _pacientes.BuscarPaginadoAsync(filtro, inactivos, pageIndex, pageSize, ct));
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<PacienteDto>(StatusCodes.Status200OK)]
@@ -56,8 +61,10 @@ public class PacientesController : ControllerBase
     public async Task<ActionResult<PacienteDto>> Actualizar(int id, ActualizarPacienteDto dto, CancellationToken ct) =>
         Ok(await _pacientes.ActualizarAsync(id, dto, ct));
 
+    /// <summary>Da de baja al paciente. No se permite si tiene turnos pendientes.</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DarDeBaja(int id, CancellationToken ct)
     {

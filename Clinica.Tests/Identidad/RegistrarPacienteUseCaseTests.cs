@@ -2,18 +2,23 @@
 using Clinica.Aplicacion.Identidad.Servicios;
 using Clinica.Dominio.Comun;
 using Clinica.Dominio.Identidad;
+using Clinica.Tests.Turnos;
 
 namespace Clinica.Tests.Identidad;
 
 public class RegistrarPacienteUseCaseTests
 {
+    private static readonly DateOnly Hoy = new(2026, 11, 30);
+
     private readonly FakePacientes _pacientes = new();
     private readonly FakeUnitOfWork _uow = new();
+    // 22:30 en la clínica ya es el día siguiente en UTC: la fecha válida es la local.
+    private readonly FakeReloj _reloj = new(new DateTime(2026, 11, 30, 22, 30, 0));
     private readonly RegistrarPacienteUseCase _sut;
 
     public RegistrarPacienteUseCaseTests()
     {
-        _sut = new RegistrarPacienteUseCase(_pacientes, _uow);
+        _sut = new RegistrarPacienteUseCase(_pacientes, _uow, _reloj);
     }
 
     [Fact]
@@ -33,7 +38,7 @@ public class RegistrarPacienteUseCaseTests
     [Fact]
     public async Task Ejecutar_CuandoDniYaExisteActivo_EntoncesLanzaDomainException()
     {
-        _pacientes.Lista.Add(new PacientePerfil("Ana", "Gómez", "30111222", "3814440000", new DateOnly(1990, 1, 1)));
+        _pacientes.Lista.Add(new PacientePerfil("Ana", "Gómez", "30111222", "3814440000", new DateOnly(1990, 1, 1), Hoy));
         var dto = new RegistrarPacienteDto("Otra", "Persona", "30111222", "3819999999", new DateOnly(1995, 5, 5), null);
 
         await Assert.ThrowsAsync<DomainException>(() => _sut.EjecutarAsync(dto));
@@ -43,7 +48,7 @@ public class RegistrarPacienteUseCaseTests
     [Fact]
     public async Task Ejecutar_CuandoDniExisteDadoDeBaja_EntoncesLoReactivaYActualizaSinDuplicar()
     {
-        var inactivo = new PacientePerfil("Ana", "Vieja", "30111222", "3810000000", new DateOnly(1990, 1, 1), "Dir vieja");
+        var inactivo = new PacientePerfil("Ana", "Vieja", "30111222", "3810000000", new DateOnly(1990, 1, 1), Hoy, "Dir vieja");
         inactivo.Desactivar();
         _pacientes.Lista.Add(inactivo);
 
@@ -56,6 +61,25 @@ public class RegistrarPacienteUseCaseTests
         Assert.Equal("Nueva", resultado.Apellido);
         Assert.Equal("Av. Aconquija 1200", resultado.Domicilio);
         Assert.Equal(1, _uow.Guardados);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoNaceManianaEnLaClinicaAunqueEnUtcYaSeaManiana_EntoncesLanzaDomainException()
+    {
+        var dto = new RegistrarPacienteDto("Bebé", "Futuro", "50123456", "3815551111", Hoy.AddDays(1), null);
+
+        await Assert.ThrowsAsync<DomainException>(() => _sut.EjecutarAsync(dto));
+        Assert.Empty(_pacientes.Lista);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoNacioHoyEnLaClinica_EntoncesLoRegistra()
+    {
+        var dto = new RegistrarPacienteDto("Bebé", "Nuevo", "50123457", "3815551111", Hoy, null);
+
+        var resultado = await _sut.EjecutarAsync(dto);
+
+        Assert.Equal(Hoy, resultado.FechaNacimiento);
     }
 
     private class FakePacientes : IPacienteRepository
@@ -77,7 +101,8 @@ public class RegistrarPacienteUseCaseTests
         public Task<PacientePerfil?> ObtenerPorIdIncluyendoInactivosAsync(int id, CancellationToken ct = default) =>
             Task.FromResult(Lista.FirstOrDefault(p => p.Id == id));
 
-        public Task<ResultadoPaginado<PacientePerfil>> BuscarPaginadoAsync(string? filtro, int pageIndex, int pageSize, CancellationToken ct = default) =>
+        public Task<ResultadoPaginado<PacientePerfil>> BuscarPaginadoAsync(
+            string? filtro, bool inactivos, int pageIndex, int pageSize, CancellationToken ct = default) =>
             throw new NotImplementedException();
     }
 
