@@ -121,7 +121,7 @@ export function useOdontograma(
           codigoFdi: marca.pieza,
           condicionDentalId: idCondicionEnCatalogo(marca.condicion, catalogo),
           etapa: marca.etapa,
-          superficie: marca.cara,
+          cara: marca.cara,
           observaciones: marca.observaciones ?? null,
           entradaHistoriaClinicaId,
         });

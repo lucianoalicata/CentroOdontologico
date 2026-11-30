@@ -16,8 +16,8 @@ import { IconDeviceFloppy, IconHistory } from '@tabler/icons-react'
 import { useOdontograma } from '../../application/odontograma/useOdontograma'
 import { useAuth } from '../../auth/useAuth'
 import { formatearFechaHora } from '../../shared/utils/fechas'
+import { nombreCara } from '../../domain/odontograma/superficies'
 import {
-  NOMBRE_CARA,
   type MarcaOdontograma,
   type TipoOdontogramaApi,
 } from '../../domain/odontograma/types'
@@ -201,9 +201,7 @@ export function OdontogramaPanel({
                     {item.condicionCodigo} — {item.condicionNombre}
                   </Table.Td>
                   <Table.Td>
-                    {item.superficie
-                      ? `${item.superficie} (${NOMBRE_CARA[item.superficie]})`
-                      : 'Completa'}
+                    {item.cara ? nombreCara(piezaHistorial, item.cara) : 'Pieza completa'}
                   </Table.Td>
                   <Table.Td>{item.etapa}</Table.Td>
                   <Table.Td>{item.observaciones ?? '—'}</Table.Td>
