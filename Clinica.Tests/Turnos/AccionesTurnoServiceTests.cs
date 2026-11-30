@@ -63,6 +63,29 @@ public class AccionesTurnoServiceTests
     }
 
     [Fact]
+    public async Task Cancelar_CuandoElPacienteCancelaConMenosDe24Horas_EntoncesLanzaDomainExceptionYNoGuarda()
+    {
+        var turno = Programado(Hoy); // hoy a las 11:00, son las 10:00
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Paciente(Paciente)).CancelarAsync(turno.Id, "Me surgió un viaje"));
+
+        Assert.Contains("24 horas", ex.Message);
+        Assert.Equal(EstadoTurno.Pendiente, turno.Estado);
+        Assert.Equal(0, _uow.Guardados);
+    }
+
+    [Fact]
+    public async Task Cancelar_CuandoLaSecretariaCancelaConMenosDe24Horas_EntoncesSePermite()
+    {
+        var turno = Programado(Hoy);
+
+        var resultado = await Crear(FakeUsuarioActual.Secretaria()).CancelarAsync(turno.Id, "Avisó por teléfono");
+
+        Assert.Equal(EstadoTurno.Cancelado, resultado.Estado);
+    }
+
+    [Fact]
     public async Task Cancelar_CuandoElPacienteIntentaCancelarUnTurnoAjeno_EntoncesLanzaAccesoDenegado()
     {
         var turno = Programado(pacienteId: 25);

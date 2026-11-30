@@ -149,6 +149,16 @@ public class Turno : Entidad
         Estado = EstadoTurno.Ausente;
     }
 
+    /// <summary>
+    /// Momento de inicio en hora de la clínica. Un entre-turno no tiene hora: se toma el comienzo del día.
+    /// </summary>
+    public DateTime Inicio => Fecha.ToDateTime(HoraInicio ?? TimeOnly.MinValue);
+
+    /// <summary>True si es un turno programado activo que se superpone con la franja indicada.</summary>
+    public bool SeSuperponeCon(DateOnly fecha, TimeOnly inicio, TimeOnly fin) =>
+        Tipo == TipoTurno.Programado && EstaActivo && Fecha == fecha
+        && HoraInicio < fin && inicio < HoraFin;
+
     public void Cancelar(string motivo, int usuarioId)
     {
         if (Estado != EstadoTurno.Pendiente)

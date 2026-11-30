@@ -54,4 +54,12 @@ public class TurnoRepository : ITurnoRepository
                         && t.OrdenEntreTurno != null)
             .MaxAsync(t => (int?)t.OrdenEntreTurno, ct) ?? 0;
     }
+
+    public async Task<IReadOnlyList<Turno>> ListarPorPacienteAsync(int pacienteId, CancellationToken ct = default) =>
+        await _context.Turnos
+            .AsNoTracking()
+            .Where(t => t.PacienteId == pacienteId)
+            .OrderByDescending(t => t.Fecha)
+            .ThenByDescending(t => t.HoraInicio)
+            .ToListAsync(ct);
 }

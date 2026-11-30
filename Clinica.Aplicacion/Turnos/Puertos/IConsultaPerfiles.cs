@@ -19,4 +19,8 @@ public interface IConsultaPerfiles
     /// para que la agenda siga mostrando turnos viejos.
     /// </summary>
     Task<IReadOnlyDictionary<int, string>> ObtenerNombresPacientesAsync(IEnumerable<int> pacienteIds, CancellationToken ct = default);
+
+    /// <summary>Nombre ("Apellido, Nombre") y especialidad de cada odontólogo, incluidos los dados de baja.</summary>
+    Task<IReadOnlyDictionary<int, OdontologoResumenDto>> ObtenerOdontologosAsync(
+        IEnumerable<int> odontologoIds, CancellationToken ct = default);
 }

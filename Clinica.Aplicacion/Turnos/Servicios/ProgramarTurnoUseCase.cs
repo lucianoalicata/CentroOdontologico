@@ -60,6 +60,16 @@ public class ProgramarTurnoUseCase
         var franja = await BuscarFranjaLibreAsync(dto.OdontologoId, dto.Fecha, horaInicio, ct)
             ?? throw new DomainException("El horario elegido no está disponible. Elegí otra franja libre.");
 
+        var turnosDelPaciente = await _turnos.ListarPorPacienteAsync(dto.PacienteId, ct);
+        if (turnosDelPaciente.Any(t => t.SeSuperponeCon(dto.Fecha, franja.Inicio, franja.Fin)))
+            throw new DomainException("El paciente ya tiene otro turno en ese horario.");
+
+        if (origen == OrigenCreacion.Web)
+            ReglasReservaPaciente.ValidarReserva(
+                dto.Fecha.ToDateTime(franja.Inicio),
+                ahora,
+                turnosDelPaciente.Count(t => t.Estado == EstadoTurno.Pendiente && t.Inicio > ahora));
+
         var turno = Turno.CrearProgramado(
             dto.OdontologoId,
             dto.PacienteId,

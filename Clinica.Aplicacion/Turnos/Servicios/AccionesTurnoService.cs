@@ -45,6 +45,10 @@ public class AccionesTurnoService : IAccionesTurnoService
         if (turno.Fecha < Hoy())
             throw new DomainException("No se puede cancelar un turno de una fecha que ya pasó. Si no vino, marcalo como ausente.");
 
+        // El paciente cancela desde el portal con anticipación; el personal puede hacerlo siempre.
+        if (!PermisosTurno.EsPersonal(_usuario) && !PermisosTurno.EsOdontologo(_usuario))
+            ReglasReservaPaciente.ValidarCancelacion(turno.Inicio, _reloj.AhoraEnClinica);
+
         turno.Cancelar(motivo, _usuario.UsuarioId);
         return await GuardarAsync(turno, ct);
     }

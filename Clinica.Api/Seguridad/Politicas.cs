@@ -11,5 +11,8 @@
 
         // Cobros: pagos, cuotas, anulaciones y presentaciones a obras sociales (secretaría o administrador)
         public const string GestionCobros = nameof(GestionCobros);
+
+        // Portal del paciente: cada operación actúa sobre el perfil de la sesión
+        public const string SoloPaciente = nameof(SoloPaciente);
     }
 }

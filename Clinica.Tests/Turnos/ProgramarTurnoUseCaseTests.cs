@@ -239,4 +239,59 @@ public class ProgramarTurnoUseCaseTests
         await Assert.ThrowsAsync<DomainException>(() =>
             Crear(FakeUsuarioActual.Secretaria()).EjecutarAsync(Dto(odontologoId: odontologoId, pacienteId: pacienteId)));
     }
+
+    // ---------- Reglas de la reserva en línea y superposición ----------
+
+    [Fact]
+    public async Task Ejecutar_CuandoElPacienteYaTieneOtroTurnoEnEseHorario_EntoncesLanzaDomainException()
+    {
+        _perfiles.OdontologosActivos.Add(2);
+        _horarios.Lista.Add(new HorarioDisponible(2, DiaSemana.Lunes, new TimeOnly(9, 0), new TimeOnly(11, 0), 30));
+        _turnos.Sembrar(Turno.CrearProgramado(2, Paciente, Lunes, new TimeOnly(9, 30), new TimeOnly(10, 0),
+            null, OrigenCreacion.TelefonoSecretaria, 1));
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Secretaria()).EjecutarAsync(Dto("09:30")));
+
+        Assert.Equal("El paciente ya tiene otro turno en ese horario.", ex.Message);
+        Assert.Single(_turnos.Lista);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElPacienteReservaEnLineaConTresPendientes_EntoncesLanzaDomainException()
+    {
+        foreach (var hora in new[] { 9, 10 })
+            _turnos.Sembrar(Turno.CrearProgramado(Odontologo, Paciente, Lunes.AddDays(7), new TimeOnly(hora, 0),
+                new TimeOnly(hora, 30), null, OrigenCreacion.Web, 1));
+        _turnos.Sembrar(Turno.CrearProgramado(Odontologo, Paciente, Lunes.AddDays(14), new TimeOnly(9, 0),
+            new TimeOnly(9, 30), null, OrigenCreacion.Web, 1));
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Paciente(Paciente)).EjecutarAsync(Dto("09:30")));
+
+        Assert.Contains("3 turnos pendientes", ex.Message);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoLaSecretariaProgramaConTresPendientes_EntoncesNoAplicaElTope()
+    {
+        foreach (var semana in new[] { 1, 2, 3 })
+            _turnos.Sembrar(Turno.CrearProgramado(Odontologo, Paciente, Lunes.AddDays(7 * semana), new TimeOnly(9, 0),
+                new TimeOnly(9, 30), null, OrigenCreacion.Web, 1));
+
+        var resultado = await Crear(FakeUsuarioActual.Secretaria()).EjecutarAsync(Dto("09:30"));
+
+        Assert.Equal(EstadoTurno.Pendiente, resultado.Estado);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoElPacienteReservaConMenosDeDosHoras_EntoncesLanzaDomainException()
+    {
+        _reloj.AhoraEnClinica = Lunes.ToDateTime(new TimeOnly(8, 0));
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Paciente(Paciente)).EjecutarAsync(Dto("09:30")));
+
+        Assert.Contains("anticipación", ex.Message);
+    }
 }

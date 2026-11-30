@@ -60,6 +60,13 @@ internal class FakeTurnos : ITurnoRepository
             .Select(t => t.OrdenEntreTurno!.Value)
             .DefaultIfEmpty(0)
             .Max());
+
+    public Task<IReadOnlyList<Turno>> ListarPorPacienteAsync(int pacienteId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Turno>>(Lista
+            .Where(t => t.PacienteId == pacienteId)
+            .OrderByDescending(t => t.Fecha)
+            .ThenByDescending(t => t.HoraInicio)
+            .ToList());
 }
 
 internal class FakeHorarios : IHorarioDisponibleRepository
@@ -108,6 +115,13 @@ internal class FakeConsultaPerfiles : IConsultaPerfiles
             pacienteIds.Distinct()
                 .Where(NombresPacientes.ContainsKey)
                 .ToDictionary(id => id, id => NombresPacientes[id]));
+
+    public Dictionary<int, OdontologoResumenDto> Odontologos { get; } = new();
+
+    public Task<IReadOnlyDictionary<int, OdontologoResumenDto>> ObtenerOdontologosAsync(
+        IEnumerable<int> odontologoIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyDictionary<int, OdontologoResumenDto>>(
+            odontologoIds.Distinct().Where(Odontologos.ContainsKey).ToDictionary(id => id, id => Odontologos[id]));
 }
 
 internal class FakeUsuarioActual : IUsuarioActual
