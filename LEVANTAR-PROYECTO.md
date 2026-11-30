@@ -222,8 +222,8 @@ Todos usan la contraseña `Dev12345!`:
 
 | Rol | Correo electrónico | Ruta inicial | Qué podés probar hoy |
 | :--- | :--- | :--- | :--- |
-| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` | **Agenda del día**, **Pacientes** (con la cuenta, cobertura y presupuestos de cada paciente), **Presentaciones** y **Horarios** |
-| Odontólogo | `odontologo@clinica.test` | `/odontologo` | **Mi agenda**, **Pacientes** (con accesos a historia clínica y odontograma) y **Horarios** |
+| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` | **Agenda del día**, **Turnos atendidos** (búsqueda y bandeja sin facturar), **Pacientes** (con la cuenta, cobertura y presupuestos de cada paciente), **Presentaciones** y **Horarios** |
+| Odontólogo | `odontologo@clinica.test` | `/odontologo` | **Mi agenda**, **Turnos atendidos**, **Pacientes** (con accesos a historia clínica y odontograma) y **Horarios** |
 | Administrador | `admin@clinica.test` | `/administrador` | **Administración** (accesos y envío de recordatorios), **Prestaciones**, **Obras sociales**, **Presentaciones** y **Pacientes** |
 | Paciente | `paciente@clinica.test` | `/paciente` | **Portal del paciente**: inicio, mis turnos, reservar turno, mi salud bucal (atenciones y odontograma) y cuenta y cobertura |
 
