@@ -215,3 +215,41 @@ public class OdontogramaCasosDeUsoTests
             useCase.EjecutarAsync(new QuitarEstadoPiezaDto(3, 16, 1)));
     }
 }
+
+public class ConsultarOdontogramaPacienteUseCaseTests
+{
+    private static FakeUsuarioActualOdontograma Paciente(int pacienteId) =>
+        new() { Roles = ["Paciente"], OdontologoId = null, PacienteIdAsignado = pacienteId };
+
+    [Fact]
+    public async Task Ejecutar_CuandoNoTieneOdontograma_EntoncesDevuelveNullSinCrearlo()
+    {
+        var repo = new FakeOdontogramas();
+
+        var resultado = await new ConsultarOdontogramaPacienteUseCase(repo, Paciente(4)).EjecutarAsync(TipoOdontograma.Inicial);
+
+        Assert.Null(resultado);
+        Assert.Empty(repo.Lista);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoTieneElInicial_EntoncesDevuelveSusEstados()
+    {
+        var repo = new FakeOdontogramas();
+        var caries = repo.SembrarCondicion();
+        repo.Sembrar(4, TipoOdontograma.Inicial).RegistrarEstadoPieza(16, caries, EtapaPieza.Existente, SuperficieDental.Oclusal);
+        repo.Sembrar(5, TipoOdontograma.Inicial).RegistrarEstadoPieza(21, caries, EtapaPieza.Existente);
+
+        var resultado = await new ConsultarOdontogramaPacienteUseCase(repo, Paciente(4)).EjecutarAsync(TipoOdontograma.Inicial);
+
+        Assert.Equal(16, Assert.Single(resultado!.Piezas).CodigoFdi);
+    }
+
+    [Fact]
+    public async Task Ejecutar_CuandoNoEsPaciente_EntoncesLanzaAccesoDenegado()
+    {
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
+            new ConsultarOdontogramaPacienteUseCase(new FakeOdontogramas(), new FakeUsuarioActualOdontograma())
+                .EjecutarAsync(TipoOdontograma.Inicial));
+    }
+}

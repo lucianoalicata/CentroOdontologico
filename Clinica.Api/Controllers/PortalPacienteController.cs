@@ -1,8 +1,18 @@
 using Clinica.Api.Seguridad;
+using Clinica.Aplicacion.HistoriaClinica.Dtos;
+using Clinica.Aplicacion.HistoriaClinica.Servicios;
 using Clinica.Aplicacion.Identidad.Dtos;
 using Clinica.Aplicacion.Identidad.Servicios;
+using Clinica.Aplicacion.ObrasSociales.Dtos;
+using Clinica.Aplicacion.ObrasSociales.Servicios;
+using Clinica.Aplicacion.Odontograma.Dtos;
+using Clinica.Aplicacion.Odontograma.Servicios;
+using Clinica.Aplicacion.Pagos.Dtos;
+using Clinica.Aplicacion.Pagos.Puertos;
+using Clinica.Aplicacion.Pagos.Servicios;
 using Clinica.Aplicacion.Turnos.Dtos;
 using Clinica.Aplicacion.Turnos.Servicios;
+using Clinica.Dominio.Odontograma;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,11 +31,25 @@ public class PortalPacienteController : ControllerBase
 {
     private readonly TurnosPacienteService _turnos;
     private readonly ListarOdontologosActivosUseCase _odontologos;
+    private readonly ListarAtencionesPacienteUseCase _atenciones;
+    private readonly ConsultarOdontogramaPacienteUseCase _odontograma;
+    private readonly CuentaPacienteService _cuenta;
+    private readonly CoberturaPacienteUseCase _cobertura;
 
-    public PortalPacienteController(TurnosPacienteService turnos, ListarOdontologosActivosUseCase odontologos)
+    public PortalPacienteController(
+        TurnosPacienteService turnos,
+        ListarOdontologosActivosUseCase odontologos,
+        ListarAtencionesPacienteUseCase atenciones,
+        ConsultarOdontogramaPacienteUseCase odontograma,
+        CuentaPacienteService cuenta,
+        CoberturaPacienteUseCase cobertura)
     {
         _turnos = turnos;
         _odontologos = odontologos;
+        _atenciones = atenciones;
+        _odontograma = odontograma;
+        _cuenta = cuenta;
+        _cobertura = cobertura;
     }
 
     // ---------- Turnos ----------
@@ -72,6 +96,44 @@ public class PortalPacienteController : ControllerBase
     public async Task<ActionResult<TurnoDto>> Cancelar(
         int turnoId, [FromBody] CancelarTurnoPortalRequest? request, CancellationToken ct) =>
         Ok(await _turnos.CancelarAsync(turnoId, request?.Motivo, ct));
+
+    // ---------- Salud bucal ----------
+
+    /// <summary>Atenciones anteriores (de la más reciente), con profesional, prestaciones y observaciones.</summary>
+    [HttpGet("atenciones")]
+    [ProducesResponseType<IReadOnlyList<EntradaHistoriaClinicaDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<EntradaHistoriaClinicaDto>>> ListarAtenciones(CancellationToken ct) =>
+        Ok(await _atenciones.EjecutarAsync(ct));
+
+    /// <summary>Odontograma inicial o evolutivo en modo lectura; 204 si todavía no se cargó.</summary>
+    [HttpGet("odontograma")]
+    [ProducesResponseType<OdontogramaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult<OdontogramaDto?>> ObtenerOdontograma(
+        [FromQuery] TipoOdontograma tipo = TipoOdontograma.Inicial, CancellationToken ct = default) =>
+        Ok(await _odontograma.EjecutarAsync(tipo, ct));
+
+    // ---------- Cuenta y cobertura ----------
+
+    /// <summary>Estado de cuenta: cargos vigentes (saldados y pendientes), cuotas, pagos y saldo.</summary>
+    [HttpGet("cuenta")]
+    [ProducesResponseType<CuentaPacienteDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<CuentaPacienteDto>> ObtenerCuenta(CancellationToken ct) =>
+        Ok(await _cuenta.ObtenerAsync(ct));
+
+    /// <summary>Inicia el pago en línea del saldo de un cargo. Responde 400 mientras no haya pasarela habilitada.</summary>
+    [HttpPost("cargos/{cargoId:int}/pago-en-linea")]
+    [ProducesResponseType<IntencionPagoDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IntencionPagoDto>> IniciarPagoEnLinea(int cargoId, CancellationToken ct) =>
+        Ok(await _cuenta.IniciarPagoEnLineaAsync(cargoId, ct));
+
+    /// <summary>Obras sociales del paciente con número de afiliado y estado de verificación.</summary>
+    [HttpGet("cobertura")]
+    [ProducesResponseType<IReadOnlyList<AfiliacionDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<AfiliacionDto>>> ListarCobertura(CancellationToken ct) =>
+        Ok(await _cobertura.EjecutarAsync(ct));
 }
 
 public record CancelarTurnoPortalRequest(string? Motivo);

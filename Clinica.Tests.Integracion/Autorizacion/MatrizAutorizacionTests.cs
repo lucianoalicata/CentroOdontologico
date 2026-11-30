@@ -111,6 +111,11 @@ public class MatrizAutorizacionTests
         ("GET", "/api/portal/turnos", SoloPaciente, null),
         ("POST", "/api/portal/turnos", SoloPaciente, new { odontologoId = 999999, fecha = "2099-01-05", horaInicio = "09:00" }),
         ("POST", $"/api/portal/turnos/{Inexistente}/cancelar", SoloPaciente, new { motivo = "Matriz" }),
+        ("GET", "/api/portal/atenciones", SoloPaciente, null),
+        ("GET", "/api/portal/odontograma", SoloPaciente, null),
+        ("GET", "/api/portal/cuenta", SoloPaciente, null),
+        ("POST", $"/api/portal/cargos/{Inexistente}/pago-en-linea", SoloPaciente, null),
+        ("GET", "/api/portal/cobertura", SoloPaciente, null),
 
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),

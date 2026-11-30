@@ -24,7 +24,9 @@ public class PortalPacienteTests
     private static int DiaSemana(DateOnly fecha) => fecha.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)fecha.DayOfWeek;
 
     /// <summary>Paciente nuevo con cuenta web propia, para no depender de otros escenarios.</summary>
-    private async Task<HttpClient> NuevoPacienteAsync(string dni)
+    private async Task<HttpClient> NuevoPacienteAsync(string dni) => (await NuevoPacienteConIdAsync(dni)).Cliente;
+
+    private async Task<(HttpClient Cliente, int PacienteId)> NuevoPacienteConIdAsync(string dni)
     {
         var registro = await _api.ClienteAnonimo().PostAsJsonAsync("/api/auth/registro", new
         {
@@ -32,10 +34,11 @@ public class PortalPacienteTests
             dni, telefono = "3815550200", fechaNacimiento = "1988-07-01",
         });
         registro.EnsureSuccessStatusCode();
-        var token = (await registro.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+        var sesion = await registro.Content.ReadFromJsonAsync<JsonElement>();
         var cliente = _api.ClienteAnonimo();
-        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return cliente;
+        cliente.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", sesion.GetProperty("token").GetString());
+        return (cliente, sesion.GetProperty("usuario").GetProperty("pacienteId").GetInt32());
     }
 
     [Fact]
@@ -94,5 +97,60 @@ public class PortalPacienteTests
             (await otro.PostAsJsonAsync($"/api/portal/turnos/{turnoId}/cancelar", new { })).StatusCode);
         var cancelado = await paciente.PostAsJsonAsync($"/api/portal/turnos/{turnoId}/cancelar", new { motivo = "Viaje" });
         Assert.Equal("Cancelado", (await cancelado.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("estado").GetString());
+    }
+
+    [Fact]
+    public async Task Portal_CuandoElPacienteConsultaSuSalud_EntoncesVeSoloLoSuyoEnModoLectura()
+    {
+        var secretaria = await _api.ClienteComoAsync(Rol.Secretaria);
+        var odontologo = await _api.ClienteComoAsync(Rol.Odontologo);
+        var (paciente, pacienteId) = await NuevoPacienteConIdAsync("44000201");
+
+        // Antes de cualquier atención: todo vacío y el odontograma no se crea.
+        Assert.Empty((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/atenciones")).EnumerateArray());
+        var sinOdontograma = await paciente.GetAsync("/api/portal/odontograma");
+        Assert.Equal(HttpStatusCode.NoContent, sinOdontograma.StatusCode);
+
+        // La clínica registra una atención, el odontograma, un cargo y la obra social.
+        var entrada = await odontologo.PostAsJsonAsync($"/api/pacientes/{pacienteId}/historia-clinica/entradas",
+            new { pacienteId, comentario = "Control y limpieza" });
+        entrada.EnsureSuccessStatusCode();
+        (await odontologo.GetAsync($"/api/odontograma/pacientes/{pacienteId}")).EnsureSuccessStatusCode();
+        var condiciones = await odontologo.GetFromJsonAsync<JsonElement>("/api/odontograma/condiciones");
+        var caries = condiciones.EnumerateArray().Single(c => c.GetProperty("codigo").GetString() == "CAR").GetProperty("id").GetInt32();
+        (await odontologo.PostAsJsonAsync($"/api/odontograma/pacientes/{pacienteId}/piezas/estados", new
+        {
+            tipoOdontograma = "Inicial", codigoFdi = 26, condicionDentalId = caries, etapa = "Existente", superficie = "Oclusal",
+        })).EnsureSuccessStatusCode();
+        var cargo = await secretaria.PostAsJsonAsync($"/api/pacientes/{pacienteId}/cargos", new { concepto = "Consulta", importe = 15000 });
+        cargo.EnsureSuccessStatusCode();
+        var cargoId = (await cargo.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var obras = await secretaria.GetFromJsonAsync<JsonElement>("/api/obras-sociales");
+        var osde = obras.EnumerateArray().Single(o => o.GetProperty("codigo").GetString() == "OSDE").GetProperty("id").GetInt32();
+        (await secretaria.PostAsJsonAsync($"/api/pacientes/{pacienteId}/afiliaciones",
+            new { obraSocialId = osde, numeroAfiliado = "61234561" })).EnsureSuccessStatusCode();
+
+        // El paciente lo ve desde el portal.
+        var atencion = Assert.Single((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/atenciones")).EnumerateArray());
+        Assert.Equal("Control y limpieza", atencion.GetProperty("comentario").GetString());
+        Assert.False(string.IsNullOrEmpty(atencion.GetProperty("odontologo").GetString()));
+
+        var odontograma = await paciente.GetFromJsonAsync<JsonElement>("/api/portal/odontograma?tipo=Inicial");
+        Assert.Equal(26, Assert.Single(odontograma.GetProperty("piezas").EnumerateArray()).GetProperty("codigoFdi").GetInt32());
+
+        var cuenta = await paciente.GetFromJsonAsync<JsonElement>("/api/portal/cuenta");
+        Assert.Equal(15000m, cuenta.GetProperty("cuenta").GetProperty("saldo").GetDecimal());
+        Assert.False(cuenta.GetProperty("pagoEnLineaDisponible").GetBoolean());
+        var pago = await paciente.PostAsync($"/api/portal/cargos/{cargoId}/pago-en-linea", null);
+        Assert.Equal(HttpStatusCode.BadRequest, pago.StatusCode);
+        Assert.Contains("todavía no está disponible", await pago.Content.ReadAsStringAsync());
+
+        var cobertura = Assert.Single((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/cobertura")).EnumerateArray());
+        Assert.Equal("OSDE", cobertura.GetProperty("obraSocialCodigo").GetString());
+
+        // Otro paciente no ve nada de esto ni puede pagar ese cargo.
+        var otro = await NuevoPacienteAsync("44000202");
+        Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/atenciones")).EnumerateArray());
+        Assert.Equal(HttpStatusCode.NotFound, (await otro.PostAsync($"/api/portal/cargos/{cargoId}/pago-en-linea", null)).StatusCode);
     }
 }

@@ -18,14 +18,17 @@ public class HistoriaClinicaCasosDeUsoTests
     private readonly FakeHistorias _historias = new();
     private readonly FakeConsultaPacientes _pacientes = new();
     private readonly FakeUnitOfWork _uow = new();
+    private readonly FakeConsultaProfesionales _profesionales = new();
 
     public HistoriaClinicaCasosDeUsoTests()
     {
         _pacientes.Activos.Add(Paciente);
+        _profesionales.Nombres[Odontologo] = "Díaz, Carolina";
     }
 
     private ObtenerHistoriaClinicaUseCase Obtener(FakeUsuarioActual u) => new(_historias, _pacientes, u, _uow);
-    private ListarEvolucionUseCase Evolucion(FakeUsuarioActual u) => new(_historias, _pacientes, u);
+    private ListarEvolucionUseCase Evolucion(FakeUsuarioActual u) => new(_historias, _pacientes, u, _profesionales);
+    private ListarAtencionesPacienteUseCase Atenciones(FakeUsuarioActual u) => new(_historias, _profesionales, u);
     private ListarHistorialPrestacionesUseCase Historial(FakeUsuarioActual u) => new(_historias, _pacientes, u);
     private ActualizarAlertasMedicasUseCase Alertas(FakeUsuarioActual u) => new(_historias, _pacientes, u, _uow);
 
@@ -104,6 +107,8 @@ public class HistoriaClinicaCasosDeUsoTests
         Assert.Equal(2, lista.Count);
         Assert.Equal(original.Id, lista[0].Id);
         Assert.True(lista[0].FueCorregida);
+        Assert.Equal(correccion.Id, lista[0].CorregidaPorEntradaId);
+        Assert.Equal("Díaz, Carolina", lista[0].Odontologo);
         Assert.Equal(correccion.Id, lista[1].Id);
         Assert.False(lista[1].FueCorregida);
         Assert.Equal(original.Id, lista[1].CorrigeEntradaId);
@@ -201,5 +206,37 @@ public class HistoriaClinicaCasosDeUsoTests
     {
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
             Alertas(FakeUsuarioActual.Administrador()).EjecutarAsync(Paciente, new ActualizarAlertasDto("x")));
+    }
+
+    // ---------- Atenciones del paciente (portal) ----------
+
+    [Fact]
+    public async Task ListarAtencionesPaciente_CuandoEsElTitular_EntoncesDevuelveSusEntradasDeLaMasReciente()
+    {
+        var historia = _historias.Sembrar(Paciente);
+        var primera = _historias.SembrarEntrada(historia, Odontologo, "Control");
+        var segunda = _historias.SembrarEntrada(historia, Odontologo, "Limpieza");
+        var ajena = _historias.Sembrar(99);
+        _historias.SembrarEntrada(ajena, Odontologo, "No es suya");
+
+        var lista = await Atenciones(FakeUsuarioActual.Paciente(Paciente)).EjecutarAsync();
+
+        Assert.Equal([segunda.Id, primera.Id], lista.Select(e => e.Id));
+        Assert.All(lista, e => Assert.Equal("Díaz, Carolina", e.Odontologo));
+    }
+
+    [Fact]
+    public async Task ListarAtencionesPaciente_CuandoNoTieneHistoria_EntoncesDevuelveVacioSinCrearla()
+    {
+        var lista = await Atenciones(FakeUsuarioActual.Paciente(Paciente)).EjecutarAsync();
+
+        Assert.Empty(lista);
+        Assert.Empty(_historias.Lista);
+    }
+
+    [Fact]
+    public async Task ListarAtencionesPaciente_CuandoNoEsPaciente_EntoncesLanzaAccesoDenegado()
+    {
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() => Atenciones(Odonto()).EjecutarAsync());
     }
 }
