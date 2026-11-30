@@ -1,5 +1,6 @@
 ﻿using Clinica.Aplicacion.Identidad.Puertos;
 using Clinica.Dominio.Identidad;
+using Clinica.Infraestructura.Comun;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Infraestructura.Persistencia;
@@ -33,9 +34,10 @@ public static class DbSeeder
         // Los perfiles necesitan el Id del usuario, por eso se guardan en un segundo paso
         db.Set<SecretariaPerfil>().Add(new SecretariaPerfil(secretaria.Id, "S-001"));
         db.Set<OdontologoPerfil>().Add(new OdontologoPerfil(odontologo.Id, "MP-1001", "Odontología general"));
+        var hoy = RelojClinica.FechaEnClinica(DateTime.UtcNow);
         db.Set<PacientePerfil>().AddRange(
-            new PacientePerfil("Juan", "Pérez", "30111222", "1155550001", new DateOnly(1990, 5, 14), usuarioId: paciente.Id),
-            new PacientePerfil("María", "López", "12345678", "1155550002", new DateOnly(1948, 3, 2)));
+            new PacientePerfil("Juan", "Pérez", "30111222", "1155550001", new DateOnly(1990, 5, 14), hoy, usuarioId: paciente.Id),
+            new PacientePerfil("María", "López", "12345678", "1155550002", new DateOnly(1948, 3, 2), hoy));
         await db.SaveChangesAsync(ct);
 
         await transaccion.CommitAsync(ct);

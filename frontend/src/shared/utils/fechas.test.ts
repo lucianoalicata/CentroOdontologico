@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fechaLocalIso, formatearFecha, formatearFechaCalendario } from './fechas';
+import { edadEnAnios, fechaLocalIso, formatearFecha, formatearFechaCalendario } from './fechas';
 
 describe('formatearFechaCalendario', () => {
   it('formatearFechaCalendario_CuandoRecibeFechaSinHora_EntoncesNoCorreElDia', () => {
@@ -27,5 +27,24 @@ describe('formatearFecha', () => {
 describe('fechaLocalIso', () => {
   it('fechaLocalIso_CuandoSumaDiasQueCruzanElMes_EntoncesDevuelveLaFechaLocal', () => {
     expect(fechaLocalIso(3, new Date(2026, 10, 29, 23, 30))).toBe('2026-12-02');
+  });
+});
+
+describe('edadEnAnios', () => {
+  const hoy = new Date(2026, 10, 30); // 30/11/2026
+
+  it('edadEnAnios_CuandoYaCumplioEsteAnio_EntoncesCuentaElAnioActual', () => {
+    expect(edadEnAnios('2020-11-30', hoy)).toBe(6);
+    expect(edadEnAnios('1990-01-15', hoy)).toBe(36);
+  });
+
+  it('edadEnAnios_CuandoTodaviaNoCumplio_EntoncesRestaUnAnio', () => {
+    expect(edadEnAnios('2020-12-01', hoy)).toBe(5);
+  });
+
+  it('edadEnAnios_CuandoLaFechaNoEsValida_EntoncesDevuelveNull', () => {
+    expect(edadEnAnios(null, hoy)).toBeNull();
+    expect(edadEnAnios('sin-fecha', hoy)).toBeNull();
+    expect(edadEnAnios('2027-01-01', hoy)).toBeNull();
   });
 });

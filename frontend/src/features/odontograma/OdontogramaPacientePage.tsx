@@ -3,6 +3,7 @@ import { Anchor, Container, Group, Stack, Title } from '@mantine/core'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { usePaciente } from '../../application/pacientes/usePaciente'
 import { rutaHistoriaClinica } from '../../routes/rutas'
+import { edadEnAnios } from '../../shared/utils/fechas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { OdontogramaPanel } from './OdontogramaPanel'
 
@@ -29,6 +30,7 @@ function OdontogramaPaciente({ pacienteId }: { pacienteId: number }) {
         </Anchor>
         <OdontogramaPanel
           pacienteId={pacienteId}
+          edadPaciente={edadEnAnios(paciente?.fechaNacimiento)}
           titulo={
             <Title order={2}>
               Odontograma:{' '}

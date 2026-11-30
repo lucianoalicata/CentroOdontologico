@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
+import { nombreCara } from '../../../domain/odontograma/superficies';
 import {
   condicionPorId,
   CUADRANTES_PERMANENTE,
   CUADRANTES_TEMPORAL,
-  NOMBRE_CARA,
   type CaraDental,
   type Denticion,
   type MarcaOdontograma,
@@ -266,7 +266,7 @@ function PiezaSvg({
                     }
                   }}
                 >
-                  <title>{`Pieza ${geo.pieza} · cara ${r.cara} (${NOMBRE_CARA[r.cara]})${marca ? ` · ${condicionPorId(marca.condicion).nombre}` : ''}`}</title>
+                  <title>{`Pieza ${geo.pieza} · cara ${nombreCara(geo.pieza, r.cara)}${marca ? ` · ${condicionPorId(marca.condicion).nombre}` : ''}`}</title>
                 </path>
               );
             })}

@@ -67,6 +67,7 @@ public class MatrizAutorizacionTests
         ("GET", $"/api/odontograma/pacientes/{Inexistente}/piezas/16/historial", Clinicos, null),
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/piezas/estados", SoloOdontologo, new { }),
         ("POST", $"/api/odontograma/pacientes/{Inexistente}/inicial/cerrar", SoloOdontologo, null),
+        ("DELETE", $"/api/odontograma/pacientes/{Inexistente}/inicial/piezas/16/estados/1", SoloOdontologo, null),
 
         // Obras sociales y afiliaciones
         ("GET", "/api/obras-sociales", Personal, null),

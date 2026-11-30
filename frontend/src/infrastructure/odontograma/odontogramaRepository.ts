@@ -4,13 +4,15 @@ import {
   codigoCondicionDesdeApi,
   type CondicionCatalogo,
 } from '../../domain/odontograma/condiciones'
-import {
-  type CaraDental,
-  type HistorialPiezaItem,
-  type MarcaOdontograma,
-  type OdontogramaEstadoApi,
-  type RegistrarEstadoPiezaPayload,
-  type TipoOdontogramaApi,
+import { caraDesdeApi, superficieParaApi } from '../../domain/odontograma/superficies'
+import type {
+  HistorialPiezaApi,
+  HistorialPiezaItem,
+  MarcaOdontograma,
+  NuevoEstadoPieza,
+  OdontogramaEstadoApi,
+  RegistrarEstadoPiezaPayload,
+  TipoOdontogramaApi,
 } from '../../domain/odontograma/types'
 
 export interface OdontogramaCargado {
@@ -18,15 +20,21 @@ export interface OdontogramaCargado {
   pacienteId: number
   tipo: TipoOdontogramaApi
   estaCerrado: boolean
+  admiteRegistros: boolean
+  motivoSoloLectura: string | null
   marcas: MarcaOdontograma[]
 }
 
 export interface IOdontogramaRepository {
   obtenerOdontograma(pacienteId: number, tipo: TipoOdontogramaApi): Promise<OdontogramaCargado>
-  registrarEstadoPieza(
+  registrarEstadoPieza(pacienteId: number, estado: NuevoEstadoPieza): Promise<OdontogramaCargado>
+  /** Quita un registro cargado por error (solo en el inicial abierto). */
+  quitarEstadoPieza(
     pacienteId: number,
-    payload: RegistrarEstadoPiezaPayload,
+    codigoFdi: number,
+    estadoId: number,
   ): Promise<OdontogramaCargado>
+  cerrarInicial(pacienteId: number): Promise<OdontogramaCargado>
   obtenerHistorialPieza(pacienteId: number, codigoFdi: number): Promise<HistorialPiezaItem[]>
   /** Catálogo de condiciones del backend (se consulta una vez por sesión). */
   listarCondiciones(): Promise<CondicionCatalogo[]>
@@ -34,7 +42,25 @@ export interface IOdontogramaRepository {
 
 let catalogoCondiciones: Promise<CondicionCatalogo[]> | null = null
 
-function mapearRespuestaAEstado(data: OdontogramaEstadoApi): OdontogramaCargado {
+/** Cuerpo que espera la API: la cara del dibujo se traduce a la superficie anatómica de la pieza. */
+export function aPayloadRegistrarEstado(estado: NuevoEstadoPieza): RegistrarEstadoPiezaPayload {
+  return {
+    tipoOdontograma: estado.tipoOdontograma,
+    codigoFdi: estado.codigoFdi,
+    condicionDentalId: estado.condicionDentalId,
+    etapa: estado.etapa,
+    superficie: estado.cara ? superficieParaApi(estado.codigoFdi, estado.cara) : null,
+    observaciones: estado.observaciones ?? null,
+    entradaHistoriaClinicaId: estado.entradaHistoriaClinicaId ?? null,
+  }
+}
+
+export function aHistorialPieza(item: HistorialPiezaApi): HistorialPiezaItem {
+  const { superficie, ...resto } = item
+  return { ...resto, cara: caraDesdeApi(superficie) }
+}
+
+export function mapearRespuestaAEstado(data: OdontogramaEstadoApi): OdontogramaCargado {
   const marcas: MarcaOdontograma[] = []
 
   for (const pieza of data.piezas ?? []) {
@@ -42,7 +68,7 @@ function mapearRespuestaAEstado(data: OdontogramaEstadoApi): OdontogramaCargado 
       marcas.push({
         id: String(estado.id),
         pieza: pieza.codigoFdi,
-        cara: (estado.superficie as CaraDental | null) ?? null,
+        cara: caraDesdeApi(estado.superficie),
         condicion: codigoCondicionDesdeApi(estado.condicionCodigo, estado.condicionNombre),
         etapa: estado.etapa,
         observaciones: estado.observaciones ?? undefined,
@@ -55,6 +81,8 @@ function mapearRespuestaAEstado(data: OdontogramaEstadoApi): OdontogramaCargado 
     pacienteId: data.pacienteId,
     tipo: data.tipo,
     estaCerrado: data.estaCerrado,
+    admiteRegistros: data.admiteRegistros,
+    motivoSoloLectura: data.motivoSoloLectura,
     marcas,
   }
 }
@@ -77,12 +105,38 @@ export const odontogramaRepository: IOdontogramaRepository = {
 
   async registrarEstadoPieza(
     pacienteId: number,
-    payload: RegistrarEstadoPiezaPayload,
+    estado: NuevoEstadoPieza,
   ): Promise<OdontogramaCargado> {
     try {
       const { data } = await apiClient.post<OdontogramaEstadoApi>(
         `/api/odontograma/pacientes/${pacienteId}/piezas/estados`,
-        payload,
+        aPayloadRegistrarEstado(estado),
+      )
+      return mapearRespuestaAEstado(data)
+    } catch (error) {
+      throw new Error(parsearError(error), { cause: error })
+    }
+  },
+
+  async quitarEstadoPieza(
+    pacienteId: number,
+    codigoFdi: number,
+    estadoId: number,
+  ): Promise<OdontogramaCargado> {
+    try {
+      const { data } = await apiClient.delete<OdontogramaEstadoApi>(
+        `/api/odontograma/pacientes/${pacienteId}/inicial/piezas/${codigoFdi}/estados/${estadoId}`,
+      )
+      return mapearRespuestaAEstado(data)
+    } catch (error) {
+      throw new Error(parsearError(error), { cause: error })
+    }
+  },
+
+  async cerrarInicial(pacienteId: number): Promise<OdontogramaCargado> {
+    try {
+      const { data } = await apiClient.post<OdontogramaEstadoApi>(
+        `/api/odontograma/pacientes/${pacienteId}/inicial/cerrar`,
       )
       return mapearRespuestaAEstado(data)
     } catch (error) {
@@ -95,10 +149,10 @@ export const odontogramaRepository: IOdontogramaRepository = {
     codigoFdi: number,
   ): Promise<HistorialPiezaItem[]> {
     try {
-      const { data } = await apiClient.get<HistorialPiezaItem[]>(
+      const { data } = await apiClient.get<HistorialPiezaApi[]>(
         `/api/odontograma/pacientes/${pacienteId}/piezas/${codigoFdi}/historial`,
       )
-      return data
+      return data.map(aHistorialPieza)
     } catch (error) {
       throw new Error(parsearError(error), { cause: error })
     }

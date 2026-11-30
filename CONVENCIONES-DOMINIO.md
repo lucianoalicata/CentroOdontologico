@@ -191,6 +191,9 @@ En el entorno de desarrollo, la API aplica las migraciones pendientes y carga lo
 - `Usuario` representa una cuenta de acceso. Se relaciona con `UsuarioRol` (uno a muchos) y con perfiles opcionales (uno a cero o uno): `PacientePerfil`, `OdontologoPerfil`, `SecretariaPerfil`.
 - Roles disponibles (`RolUsuario`): `Administrador`, `Secretaria`, `Odontologo`, `Paciente`. El administrador es un rol, no un indicador adicional: una persona puede acumular varios.
 - `PacientePerfil` existe de forma independiente: tiene nombre, apellido y DNI propios, y su `UsuarioId` es opcional. Un paciente puede estar registrado sin cuenta web y obtenerla más adelante.
+- El DNI (7 u 8 dígitos, sin puntos) es único en el padrón. Registrar un DNI dado de baja reactiva esa ficha con los datos nuevos en lugar de duplicarla.
+- La fecha de nacimiento se valida contra la fecha de la clínica (`IReloj`): no puede ser futura ni implicar más de 120 años.
+- La baja es lógica: la historia clínica, el odontograma y la cuenta corriente se conservan. No se permite con turnos pendientes o en curso; primero se cancelan. Los dados de baja se listan aparte (`GET /api/pacientes?inactivos=true`) para reactivarlos.
 - Un usuario siempre conserva al menos un rol.
 - La coherencia entre rol y perfil (por ejemplo, "un usuario con rol Odontólogo debe tener su `OdontologoPerfil`") se garantiza en la capa de aplicación, dentro de una transacción.
 
@@ -296,6 +299,10 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 ### Historia clínica y odontograma
 
 - El odontograma distingue `Inicial` (estado de ingreso, con valor pericial) y `Evolutivo` (estado actual).
+- El inicial es un borrador hasta que el odontólogo lo cierra: repetir una condición en la misma superficie corrige el registro y se pueden quitar registros cargados por error. Al cerrarse queda inmutable. Solo el inicial se cierra.
+- El evolutivo se habilita cuando el inicial está cerrado y parte de su estado. Cada registro se agrega sin pisar el anterior; el estado actual de cada condición y superficie es el último registro, y el historial por pieza los muestra todos. Sus registros no se quitan.
+- Las superficies se nombran por su anatomía (`SuperficieDental`) y deben existir en la pieza: palatina en el maxilar superior y lingual en el inferior; incisal en incisivos y caninos, oclusal en premolares y molares. Las condiciones de pieza completa (endodoncia, corona, ausente, prótesis, extracción) no llevan superficie.
+- La API informa en `AdmiteRegistros` y `MotivoSoloLectura` si el odontograma admite registros, para que la interfaz no repita la regla.
 - Cada `EstadoPieza` referencia opcionalmente la `EntradaHistoriaClinica` que originó el cambio, para conservar la trazabilidad.
 
 ### Pagos

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useForm } from '@mantine/form'
 import { pacientesRepository } from '../../infrastructure/pacientes/pacientesRepository'
-import { avisarError, avisarExito } from '../../shared/utils/avisos'
+import { parsearError } from '../../infrastructure/http/errorParser'
+import { avisarExito } from '../../shared/utils/avisos'
 import type { PacienteDto, ValoresInicialesPaciente } from '../../domain/pacientes/types'
 
 export type { ValoresInicialesPaciente }
@@ -16,6 +17,8 @@ interface UsePacienteFormOptions {
 
 /**
  * Caso de uso: crear o editar un paciente.
+ * El formulario solo exige los campos obligatorios; las reglas del padrón (DNI de 7 u 8 dígitos,
+ * fecha de nacimiento válida, DNI único) las valida el dominio y su mensaje se muestra en el modal.
  * SRP: solo gestiona el formulario y la operación de guardado.
  * ISP: separado de usePacientes, que maneja la lista.
  */
@@ -27,6 +30,7 @@ export function usePacienteForm({
   onCerrar,
 }: UsePacienteFormOptions) {
   const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const esEdicion = Boolean(pacienteEditar)
 
   const form = useForm({
@@ -41,11 +45,7 @@ export function usePacienteForm({
     validate: {
       nombre: (v) => (v.trim().length === 0 ? 'El nombre es obligatorio.' : null),
       apellido: (v) => (v.trim().length === 0 ? 'El apellido es obligatorio.' : null),
-      dni: (v) => {
-        if (esEdicion) return null
-        const limpio = v.replace(/\./g, '').trim()
-        return /^\d{7,8}$/.test(limpio) ? null : 'El DNI debe tener 7 u 8 dígitos.'
-      },
+      dni: (v) => (!esEdicion && v.trim().length === 0 ? 'El DNI es obligatorio.' : null),
       telefono: (v) => (v.trim().length === 0 ? 'El teléfono es obligatorio.' : null),
       fechaNacimiento: (v) =>
         v.trim().length === 0 ? 'La fecha de nacimiento es obligatoria.' : null,
@@ -81,6 +81,7 @@ export function usePacienteForm({
 
   async function guardar(valores: typeof form.values) {
     setGuardando(true)
+    setError(null)
     try {
       const domicilioLimpio = valores.domicilio.trim() || null
       let resultado: PacienteDto
@@ -107,13 +108,19 @@ export function usePacienteForm({
       }
 
       onGuardado(resultado)
-      onCerrar()
-    } catch (error) {
-      avisarError(error)
+      cerrar()
+    } catch (err) {
+      setError(parsearError(err))
     } finally {
       setGuardando(false)
     }
   }
 
-  return { form, guardando, esEdicion, guardar }
+  /** Cierra el modal descartando el error del intento anterior. */
+  function cerrar() {
+    setError(null)
+    onCerrar()
+  }
+
+  return { form, guardando, error, esEdicion, guardar, cerrar }
 }

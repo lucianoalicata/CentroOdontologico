@@ -12,11 +12,12 @@ import {
   Textarea,
 } from '@mantine/core';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
+import { carasDePieza, nombreCara } from '../../../domain/odontograma/superficies';
 import {
   COLOR_ETAPA,
   CONDICIONES_DENTALES,
   condicionPorId,
-  NOMBRE_CARA,
+  LONGITUD_MAXIMA_OBSERVACIONES,
   type CaraDental,
   type CodigoCondicion,
   type EtapaPieza,
@@ -32,6 +33,8 @@ export interface PanelCondicionPiezaProps {
   onSeleccionarCara: (cara: CaraDental | null) => void;
   onAgregarMarca: (nueva: MarcaOdontograma) => void;
   onQuitarMarca?: (marca: MarcaOdontograma) => void;
+  /** Indica qué marcas se pueden quitar (por defecto, todas). */
+  puedeQuitarMarca?: (marca: MarcaOdontograma) => boolean;
 }
 
 export function PanelCondicionPieza({
@@ -41,6 +44,7 @@ export function PanelCondicionPieza({
   onSeleccionarCara,
   onAgregarMarca,
   onQuitarMarca,
+  puedeQuitarMarca = () => true,
 }: PanelCondicionPiezaProps) {
   const [condicionId, setCondicionId] = useState<CodigoCondicion>('caries');
   const [etapa, setEtapa] = useState<EtapaPieza>('Existente');
@@ -52,10 +56,18 @@ export function PanelCondicionPieza({
     e.preventDefault();
     if (!piezaSeleccionada) return;
 
+    // La cara elegida debe existir en la pieza (si se cambió de pieza, se descarta).
+    const cara =
+      definicion.porCara &&
+      caraSeleccionada &&
+      carasDePieza(piezaSeleccionada).includes(caraSeleccionada)
+        ? caraSeleccionada
+        : null;
+
     onAgregarMarca({
       id: `marca-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       pieza: piezaSeleccionada,
-      cara: definicion.porCara ? caraSeleccionada : null,
+      cara,
       condicion: condicionId,
       etapa,
       observaciones: observaciones.trim() || undefined,
@@ -74,7 +86,7 @@ export function PanelCondicionPieza({
           {piezaSeleccionada ? (
             <Badge variant="filled" color="blue">
               Pieza FDI #{piezaSeleccionada}
-              {caraSeleccionada ? ` · Cara ${caraSeleccionada}` : ''}
+              {caraSeleccionada ? ` · ${nombreCara(piezaSeleccionada, caraSeleccionada)}` : ''}
             </Badge>
           ) : (
             <Badge variant="light" color="gray">
@@ -112,9 +124,9 @@ export function PanelCondicionPieza({
                   label="Cara / superficie"
                   placeholder="Pieza completa (sin cara específica)"
                   clearable
-                  data={(Object.keys(NOMBRE_CARA) as CaraDental[]).map((cara) => ({
+                  data={carasDePieza(piezaSeleccionada).map((cara) => ({
                     value: cara,
-                    label: `${cara} — ${NOMBRE_CARA[cara]}`,
+                    label: nombreCara(piezaSeleccionada, cara),
                   }))}
                   value={caraSeleccionada}
                   onChange={(val) => onSeleccionarCara((val as CaraDental | null) ?? null)}
@@ -135,6 +147,8 @@ export function PanelCondicionPieza({
                 placeholder="Ej. Caries oclusal profunda, sensibilidad al frío..."
                 minRows={2}
                 maxRows={4}
+                maxLength={LONGITUD_MAXIMA_OBSERVACIONES}
+                description={`${observaciones.length}/${LONGITUD_MAXIMA_OBSERVACIONES}`}
                 value={observaciones}
                 onChange={(e) => setObservaciones(e.currentTarget.value)}
               />
@@ -169,7 +183,7 @@ export function PanelCondicionPieza({
                       <Group gap={6}>
                         <Text size="xs" fw={600}>
                           {def.nombre}
-                          {marca.cara ? ` (${marca.cara} · ${NOMBRE_CARA[marca.cara]})` : ''}
+                          {marca.cara ? ` (${nombreCara(marca.pieza, marca.cara)})` : ''}
                         </Text>
                         <Badge
                           size="xs"
@@ -186,7 +200,7 @@ export function PanelCondicionPieza({
                       )}
                     </Stack>
                   </Group>
-                  {onQuitarMarca && (
+                  {onQuitarMarca && puedeQuitarMarca(marca) && (
                     <ActionIcon
                       variant="subtle"
                       color="red"

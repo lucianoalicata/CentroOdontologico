@@ -42,3 +42,14 @@ export function fechaLocalIso(diasDesdeHoy = 0, hoy: Date = new Date()): string 
   const dia = String(fecha.getDate()).padStart(2, '0')
   return `${fecha.getFullYear()}-${mes}-${dia}`
 }
+
+// Edad en años cumplidos para una fecha de nacimiento YYYY-MM-DD (null si no es una fecha).
+export function edadEnAnios(fechaNacimiento: string | null | undefined, hoy: Date = new Date()): number | null {
+  const coincidencia = fechaNacimiento?.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!coincidencia) return null
+  const [anio, mes, dia] = coincidencia.slice(1).map(Number)
+  const cumplioEsteAnio =
+    hoy.getMonth() + 1 > mes || (hoy.getMonth() + 1 === mes && hoy.getDate() >= dia)
+  const edad = hoy.getFullYear() - anio - (cumplioEsteAnio ? 0 : 1)
+  return edad >= 0 ? edad : null
+}

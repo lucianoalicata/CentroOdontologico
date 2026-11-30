@@ -1,18 +1,34 @@
-import { ActionIcon, Center, Group, Loader, Paper, Stack, Table, Tooltip } from '@mantine/core'
-import { IconDental, IconFileText, IconReceipt2 } from '@tabler/icons-react'
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Center,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Table,
+  Tooltip,
+} from '@mantine/core'
+import { IconDental, IconFileText, IconReceipt2, IconRestore } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { rutaCuentaPaciente, rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
-import { formatearFechaCalendario } from '../../../shared/utils/fechas'
+import { formatearFecha, formatearFechaCalendario } from '../../../shared/utils/fechas'
+import { mensajeListaVacia } from '../../../domain/pacientes/reglas'
 import { AccionesTabla } from '../../molecules/AccionesTabla/AccionesTabla'
 import { BuscadorTexto } from '../../molecules/BuscadorTexto/BuscadorTexto'
 import { PaginadorTabla } from '../../molecules/PaginadorTabla/PaginadorTabla'
 import { EstadoPortalBadge } from '../../atoms/EstadoPortalBadge/EstadoPortalBadge'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
-import type { PacienteDto } from '../../../domain/pacientes/types'
+import type { PacienteDto, VistaPadron } from '../../../domain/pacientes/types'
 
 interface Props {
   pacientes: PacienteDto[]
   cargando: boolean
+  /** Error al cargar la lista; se muestra con la opción de reintentar. */
+  error?: string | null
+  onReintentar?: () => void
+  vista?: VistaPadron
   filtro: string
   pagina: number
   totalPaginas: number
@@ -20,6 +36,9 @@ interface Props {
   onCambiarPagina: (pagina: number) => void
   onEditar: (paciente: PacienteDto) => void
   onDarDeBaja: (paciente: PacienteDto) => void
+  onReactivar?: (paciente: PacienteDto) => void
+  /** Paciente sobre el que hay una acción en curso (deshabilita sus botones). */
+  accionandoId?: number | null
   /** Muestra el acceso a la historia clínica y al odontograma (odontólogo y administrador). */
   mostrarHistoriaClinica?: boolean
 }
@@ -31,6 +50,9 @@ interface Props {
 export function TablaPacientes({
   pacientes,
   cargando,
+  error = null,
+  onReintentar,
+  vista = 'activos',
   filtro,
   pagina,
   totalPaginas,
@@ -38,8 +60,12 @@ export function TablaPacientes({
   onCambiarPagina,
   onEditar,
   onDarDeBaja,
+  onReactivar,
+  accionandoId = null,
   mostrarHistoriaClinica = false,
 }: Props) {
+  const esVistaInactivos = vista === 'inactivos'
+
   return (
     <Paper withBorder p="md" radius="md">
       <Stack>
@@ -53,8 +79,19 @@ export function TablaPacientes({
           <Center py="xl">
             <Loader />
           </Center>
+        ) : error ? (
+          <Alert color="red" variant="light" title="No se pudo cargar el padrón">
+            <Stack gap="xs" align="flex-start">
+              {error}
+              {onReintentar && (
+                <Button size="xs" variant="light" color="red" onClick={onReintentar}>
+                  Reintentar
+                </Button>
+              )}
+            </Stack>
+          </Alert>
         ) : pacientes.length === 0 ? (
-          <EstadoVacio mensaje="No se encontraron pacientes que coincidan con la búsqueda." />
+          <EstadoVacio mensaje={mensajeListaVacia(vista, filtro)} />
         ) : (
           <Table.ScrollContainer minWidth={700}>
             <Table striped highlightOnHover verticalSpacing="sm">
@@ -65,7 +102,7 @@ export function TablaPacientes({
                   <Table.Th>Teléfono</Table.Th>
                   <Table.Th>Nacimiento</Table.Th>
                   <Table.Th>Domicilio</Table.Th>
-                  <Table.Th>Portal</Table.Th>
+                  <Table.Th>{esVistaInactivos ? 'Baja' : 'Portal'}</Table.Th>
                   <Table.Th ta="right">Acciones</Table.Th>
                 </Table.Tr>
               </Table.Thead>
@@ -80,54 +117,74 @@ export function TablaPacientes({
                     <Table.Td>{formatearFechaCalendario(p.fechaNacimiento)}</Table.Td>
                     <Table.Td>{p.domicilio ?? '—'}</Table.Td>
                     <Table.Td>
-                      <EstadoPortalBadge activo={p.tieneCuentaWeb} />
+                      {esVistaInactivos ? (
+                        formatearFecha(p.fechaBaja)
+                      ) : (
+                        <EstadoPortalBadge activo={p.tieneCuentaWeb} />
+                      )}
                     </Table.Td>
                     <Table.Td>
-                      <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        {mostrarHistoriaClinica && (
-                          <Tooltip label="Historia clínica">
-                            <ActionIcon
-                              component={Link}
-                              to={rutaHistoriaClinica(p.id)}
-                              variant="subtle"
-                              color="teal"
-                              aria-label="Historia clínica"
-                            >
-                              <IconFileText size={16} />
-                            </ActionIcon>
-                          </Tooltip>
-                        )}
-                        {mostrarHistoriaClinica && (
-                          <Tooltip label="Odontograma">
-                            <ActionIcon
-                              component={Link}
-                              to={rutaOdontograma(p.id)}
-                              variant="subtle"
-                              color="grape"
-                              aria-label="Odontograma"
-                            >
-                              <IconDental size={16} />
-                            </ActionIcon>
-                          </Tooltip>
-                        )}
-                        <Tooltip label="Cuenta y cobertura">
-                          <ActionIcon
-                            component={Link}
-                            to={rutaCuentaPaciente(p.id)}
-                            variant="subtle"
-                            color="orange"
-                            aria-label="Cuenta y cobertura"
+                      {esVistaInactivos ? (
+                        <Group justify="flex-end">
+                          <Button
+                            size="xs"
+                            variant="light"
+                            leftSection={<IconRestore size={14} />}
+                            loading={accionandoId === p.id}
+                            disabled={!onReactivar}
+                            onClick={() => onReactivar?.(p)}
                           >
-                            <IconReceipt2 size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                        <AccionesTabla
-                          onEditar={() => onEditar(p)}
-                          onEliminar={() => onDarDeBaja(p)}
-                          etiquetaEditar="Editar paciente"
-                          etiquetaEliminar="Dar de baja"
-                        />
-                      </Group>
+                            Reactivar
+                          </Button>
+                        </Group>
+                      ) : (
+                        <Group gap="xs" justify="flex-end" wrap="nowrap">
+                          {mostrarHistoriaClinica && (
+                            <Tooltip label="Historia clínica">
+                              <ActionIcon
+                                component={Link}
+                                to={rutaHistoriaClinica(p.id)}
+                                variant="subtle"
+                                color="teal"
+                                aria-label="Historia clínica"
+                              >
+                                <IconFileText size={16} />
+                              </ActionIcon>
+                            </Tooltip>
+                          )}
+                          {mostrarHistoriaClinica && (
+                            <Tooltip label="Odontograma">
+                              <ActionIcon
+                                component={Link}
+                                to={rutaOdontograma(p.id)}
+                                variant="subtle"
+                                color="grape"
+                                aria-label="Odontograma"
+                              >
+                                <IconDental size={16} />
+                              </ActionIcon>
+                            </Tooltip>
+                          )}
+                          <Tooltip label="Cuenta y cobertura">
+                            <ActionIcon
+                              component={Link}
+                              to={rutaCuentaPaciente(p.id)}
+                              variant="subtle"
+                              color="orange"
+                              aria-label="Cuenta y cobertura"
+                            >
+                              <IconReceipt2 size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                          <AccionesTabla
+                            onEditar={() => onEditar(p)}
+                            onEliminar={() => onDarDeBaja(p)}
+                            etiquetaEditar="Editar paciente"
+                            etiquetaEliminar="Dar de baja"
+                            deshabilitado={accionandoId === p.id}
+                          />
+                        </Group>
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))}
@@ -136,11 +193,7 @@ export function TablaPacientes({
           </Table.ScrollContainer>
         )}
 
-        <PaginadorTabla
-          pagina={pagina}
-          totalPaginas={totalPaginas}
-          onChange={onCambiarPagina}
-        />
+        <PaginadorTabla pagina={pagina} totalPaginas={totalPaginas} onChange={onCambiarPagina} />
       </Stack>
     </Paper>
   )

@@ -9,12 +9,11 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { MARCAS_ODONTOGRAMA_PRUEBA } from '../../../domain/odontograma/datosPrueba';
+import { nombreCara } from '../../../domain/odontograma/superficies';
 import {
   COLOR_ETAPA,
   condicionPorId,
   denticionSugerida,
-  NOMBRE_CARA,
   type CaraDental,
   type Denticion,
   type MarcaOdontograma,
@@ -36,11 +35,19 @@ export interface OdontogramaVisorProps {
   onSeleccionarPiezaChange?: (pieza: number | null) => void;
   onCaraClick?: (pieza: number, cara: CaraDental) => void;
   onPiezaClick?: (pieza: number) => void;
+  /** Si se indica, quitar una marca lo resuelve quien usa el visor (por ejemplo, contra la API). */
+  onQuitarMarca?: (marca: MarcaOdontograma) => void;
+  puedeQuitarMarca?: (marca: MarcaOdontograma) => boolean;
+}
+
+/** Piezas temporales: cuadrantes 5 a 8 en notación FDI. */
+function esTemporal(pieza: number): boolean {
+  return Math.floor(pieza / 10) >= 5;
 }
 
 export function OdontogramaVisor({
   marcas: marcasControladas,
-  marcasIniciales = MARCAS_ODONTOGRAMA_PRUEBA,
+  marcasIniciales = [],
   onChangeMarcas,
   denticion: denticionControlada,
   onDenticionChange,
@@ -51,6 +58,8 @@ export function OdontogramaVisor({
   onSeleccionarPiezaChange,
   onCaraClick,
   onPiezaClick,
+  onQuitarMarca,
+  puedeQuitarMarca,
 }: OdontogramaVisorProps) {
   const sugerida = denticionSugerida(edadPaciente);
   const [denticionInterna, setDenticionInterna] = useState<Denticion>(
@@ -104,12 +113,21 @@ export function OdontogramaVisor({
 
   const handleQuitarMarca = (objetivo: MarcaOdontograma) => {
     if (soloLectura) return;
+    if (onQuitarMarca) {
+      onQuitarMarca(objetivo);
+      return;
+    }
     const filtradas = marcasActuales.filter((item) => {
       if (objetivo.id && item.id) return item.id !== objetivo.id;
       return item !== objetivo;
     });
     actualizarMarcas(filtradas);
   };
+
+  const registrosTemporales = marcasActuales.filter((m) => esTemporal(m.pieza)).length;
+  const registrosPermanentes = marcasActuales.length - registrosTemporales;
+  const conConteo = (texto: string, cantidad: number) =>
+    cantidad > 0 ? `${texto} · ${cantidad}` : texto;
 
   const marcasPiezaSeleccionada =
     piezaActual !== null ? marcasActuales.filter((m) => m.pieza === piezaActual) : [];
@@ -133,8 +151,8 @@ export function OdontogramaVisor({
           value={denticionActual}
           onChange={(val) => cambiarDenticion(val as Denticion)}
           data={[
-            { label: 'Permanente (11–48)', value: 'permanente' },
-            { label: 'Temporal (51–85)', value: 'temporal' },
+            { label: conConteo('Permanente (11–48)', registrosPermanentes), value: 'permanente' },
+            { label: conConteo('Temporal (51–85)', registrosTemporales), value: 'temporal' },
           ]}
         />
       </Group>
@@ -163,6 +181,7 @@ export function OdontogramaVisor({
             onSeleccionarCara={setCaraSeleccionada}
             onAgregarMarca={handleAgregarMarca}
             onQuitarMarca={handleQuitarMarca}
+            puedeQuitarMarca={puedeQuitarMarca}
           />
         )}
       </SimpleGrid>
@@ -200,7 +219,7 @@ export function OdontogramaVisor({
                     }
                   >
                     {def.nombre}
-                    {m.cara ? ` (${NOMBRE_CARA[m.cara]})` : ''} · {m.etapa}
+                    {m.cara ? ` (${nombreCara(m.pieza, m.cara)})` : ''} · {m.etapa}
                   </Badge>
                 );
               })}

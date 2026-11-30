@@ -21,14 +21,17 @@ public class OdontogramaController : ControllerBase
     private readonly CerrarOdontogramaInicialUseCase _cerrarOdontogramaInicial;
     private readonly ObtenerHistorialPiezaUseCase _obtenerHistorialPieza;
     private readonly ListarCondicionesDentalesUseCase _listarCondiciones;
+    private readonly QuitarEstadoPiezaUseCase _quitarEstadoPieza;
 
     public OdontogramaController(
         ObtenerOdontogramaUseCase obtenerOdontograma,
         RegistrarEstadoPiezaUseCase registrarEstadoPieza,
         CerrarOdontogramaInicialUseCase cerrarOdontogramaInicial,
         ObtenerHistorialPiezaUseCase obtenerHistorialPieza,
-        ListarCondicionesDentalesUseCase listarCondiciones)
+        ListarCondicionesDentalesUseCase listarCondiciones,
+        QuitarEstadoPiezaUseCase quitarEstadoPieza)
     {
+        _quitarEstadoPieza = quitarEstadoPieza;
         _obtenerOdontograma = obtenerOdontograma;
         _registrarEstadoPieza = registrarEstadoPieza;
         _cerrarOdontogramaInicial = cerrarOdontogramaInicial;
@@ -56,7 +59,11 @@ public class OdontogramaController : ControllerBase
         return Ok(resultado);
     }
 
-    /// <summary>Registra el estado de una pieza dental (y superficie opcional) en el odontograma.</summary>
+    /// <summary>
+    /// Registra el estado de una pieza dental (y superficie opcional) en el odontograma.
+    /// La superficie viaja por nombre (Vestibular, Palatina, Lingual, Mesial, Distal, Oclusal, Incisal)
+    /// y debe existir en la pieza.
+    /// </summary>
     [HttpPost("pacientes/{pacienteId:int}/piezas/estados")]
     [Authorize(Policy = Politicas.SoloOdontologo)]
     [ProducesResponseType<OdontogramaDto>(StatusCodes.Status200OK)]
@@ -78,6 +85,17 @@ public class OdontogramaController : ControllerBase
         var resultado = await _registrarEstadoPieza.EjecutarAsync(dto, ct);
         return Ok(resultado);
     }
+
+    /// <summary>Quita un registro cargado por error en el odontograma inicial abierto.</summary>
+    [HttpDelete("pacientes/{pacienteId:int}/inicial/piezas/{codigoFdi:int}/estados/{estadoPiezaId:int}")]
+    [Authorize(Policy = Politicas.SoloOdontologo)]
+    [ProducesResponseType<OdontogramaDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<OdontogramaDto>> QuitarEstadoPieza(
+        int pacienteId,
+        int codigoFdi,
+        int estadoPiezaId,
+        CancellationToken ct = default) =>
+        Ok(await _quitarEstadoPieza.EjecutarAsync(new QuitarEstadoPiezaDto(pacienteId, codigoFdi, estadoPiezaId), ct));
 
     /// <summary>Cierra el odontograma inicial de un paciente y lo vuelve inmutable.</summary>
     [HttpPost("pacientes/{pacienteId:int}/inicial/cerrar")]

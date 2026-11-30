@@ -10,7 +10,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 |---|---|---|
 | `SoloPersonal` | S, O, A | Pacientes, odontólogos y horarios, catálogo de prestaciones y obras sociales (lectura), afiliaciones |
 | `ConsultaHistoriaClinica` | O, A | Lectura de historia clínica, adjuntos y odontograma |
-| `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar y cerrar el odontograma |
+| `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar, corregir y cerrar el odontograma |
 | `SoloAdministrador` | A | Alta, edición, baja y reactivación de prestaciones y obras sociales; listados completos |
 | `GestionCobros` | S, A | Pagos, cuotas, cargos manuales y anulaciones; presentaciones a obras sociales |
 | Autenticado | S, O, A, P | Turnos: la regla por rol y pertenencia está en cada caso de uso |
@@ -20,7 +20,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | Endpoint | S | O | A | P |
 |---|---|---|---|---|
 | `GET /api/auth/me` | Sí | Sí | Sí | Sí |
-| `GET, POST /api/pacientes` | Sí | Sí | Sí | No |
+| `GET, POST /api/pacientes` (con `?inactivos=true`, los dados de baja) | Sí | Sí | Sí | No |
 | `GET, PUT, DELETE /api/pacientes/{id}`, `PATCH .../reactivar` | Sí | Sí | Sí | No |
 | `GET /api/odontologos`, `GET, POST .../{id}/horarios` | Sí | Sí | Sí | No |
 | `GET /api/prestaciones`, `GET /api/prestaciones/{id}` | Sí | Sí | Sí | No |
@@ -30,7 +30,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/historia-clinica/entradas/{id}/adjuntos`, `GET .../adjuntos/{id}/contenido` | No | Sí | Sí | No |
 | `POST /api/historia-clinica/entradas/{id}/adjuntos` | No | Sí | No | No |
 | `GET /api/odontograma/condiciones`, `GET .../pacientes/{id}`, `GET .../piezas/{fdi}/historial` | No | Sí | Sí | No |
-| `POST /api/odontograma/pacientes/{id}/piezas/estados`, `POST .../inicial/cerrar` | No | Sí | No | No |
+| `POST /api/odontograma/pacientes/{id}/piezas/estados`, `POST .../inicial/cerrar`, `DELETE .../inicial/piezas/{fdi}/estados/{id}` | No | Sí | No | No |
 | `GET /api/obras-sociales`, `GET /api/obras-sociales/{id}` | Sí | Sí | Sí | No |
 | `GET /api/obras-sociales/todas`, `POST`, `PUT`, `DELETE`, `PATCH .../reactivar` | No | No | Sí | No |
 | `GET, POST /api/pacientes/{id}/afiliaciones` | Sí | Sí | Sí | No |

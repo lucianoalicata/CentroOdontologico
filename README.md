@@ -82,6 +82,7 @@ Un entre-turno permite incorporar a un paciente sin ocupar una franja horaria de
 | **Sprint 1 — Turnos, historia clínica y odontograma** | Agendas de recepción y del odontólogo, turnos y entre-turnos, historia clínica con prestaciones y adjuntos, odontograma inicial y evolutivo con dentición temporal. | Completado |
 | **Atención integrada (S1-45 a S1-47)** | Iniciar el turno, registrar la atención vinculada al turno, odontograma vinculado a la entrada y finalizar; pruebas de integración, matriz de autorización y CI. | Completado |
 | **Cobertura y cuenta corriente (S1-48 a S1-50)** | Obras sociales con los tres circuitos (planilla para el Círculo, portal y particular), afiliaciones con verificación simulada, presupuestos, cargos, cuotas, pagos y presentaciones mensuales. | Completado |
+| **Odontograma y pacientes (S1-51)** | Superficies según la pieza, inicial corregible hasta su cierre, evolutivo con historial completo; padrón con dados de baja, reactivación y baja bloqueada con turnos pendientes. | Completado |
 | **Posterior** | Portal del paciente, pasarela de pago, liquidación a profesionales y notificaciones. | Planificado |
 
 ---

@@ -18,26 +18,34 @@ internal static class OdontogramaMapeo
             estado.EntradaHistoriaClinicaId,
             estado.FechaCreacion);
 
-    public static PiezaOdontogramaDto PiezaADto(PiezaOdontograma pieza) =>
-        new(
-            pieza.Id,
-            pieza.CodigoFdi,
-            pieza.Estados
-                .OrderBy(e => e.FechaCreacion)
-                .ThenBy(e => e.Id)
-                .Select(EstadoADto)
-                .ToList());
+    /// <param name="inicial">
+    /// Odontograma inicial del paciente. Para un evolutivo define si admite registros y aporta
+    /// el punto de partida del estado actual; para un inicial se ignora.
+    /// </param>
+    public static OdontogramaDto OdontogramaADto(OdontogramaEntidad odontograma, OdontogramaEntidad? inicial)
+    {
+        var inicialCerrado = odontograma.Tipo == TipoOdontograma.Inicial
+            ? odontograma.EstaCerrado
+            : inicial?.EstaCerrado == true;
+        var motivo = odontograma.MotivoDeSoloLectura(inicialCerrado);
 
-    public static OdontogramaDto OdontogramaADto(OdontogramaEntidad odontograma) =>
-        new(
+        return new(
             odontograma.Id,
             odontograma.PacienteId,
             odontograma.Tipo,
             odontograma.EstaCerrado,
             odontograma.FechaCierre,
             odontograma.CerradoPor,
-            odontograma.Piezas
-                .OrderBy(p => p.CodigoFdi)
-                .Select(PiezaADto)
+            AdmiteRegistros: motivo is null,
+            MotivoSoloLectura: motivo,
+            odontograma.EstadoActual(inicial)
+                .Select(p => new PiezaOdontogramaDto(
+                    p.CodigoFdi,
+                    p.Estados
+                        .OrderBy(e => e.FechaCreacion)
+                        .ThenBy(e => e.Id)
+                        .Select(EstadoADto)
+                        .ToList()))
                 .ToList());
+    }
 }

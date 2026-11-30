@@ -21,7 +21,7 @@ internal class FakeOdontogramas : IOdontogramaRepository
             : OdontogramaEntidad.CrearEvolutivo(pacienteId);
 
         if (cerrado)
-            odo.Cerrar(1);
+            odo.Cerrar(1, new DateTime(2026, 11, 30, 15, 0, 0, DateTimeKind.Utc));
 
         Lista.Add(AsignadorId.ConId(odo, _siguienteId++));
         return odo;

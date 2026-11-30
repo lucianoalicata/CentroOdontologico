@@ -33,6 +33,7 @@ import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { AlertasMedicasPanel } from '../../ui/organisms/AlertasMedicasPanel/AlertasMedicasPanel'
 import { EvolucionHistoriaClinica } from '../../ui/organisms/EvolucionHistoriaClinica/EvolucionHistoriaClinica'
 import { RegistrarEntradaModal } from '../../ui/organisms/RegistrarEntradaModal/RegistrarEntradaModal'
+import { edadEnAnios } from '../../shared/utils/fechas'
 import { OdontogramaPanel } from '../odontograma/OdontogramaPanel'
 
 /**
@@ -264,6 +265,7 @@ function AtencionDelPaciente({
             )}
             <OdontogramaPanel
               pacienteId={pacienteId}
+              edadPaciente={edadEnAnios(paciente?.fechaNacimiento)}
               entradaHistoriaClinicaId={ultimaEntradaDelTurno?.id ?? null}
               titulo={<Title order={4}>Odontograma</Title>}
             />

@@ -43,6 +43,7 @@ public class PacienteRepository : IPacienteRepository
 
     public async Task<ResultadoPaginado<PacientePerfil>> BuscarPaginadoAsync(
         string? filtro,
+        bool inactivos,
         int pageIndex,
         int pageSize,
         CancellationToken ct = default)
@@ -50,9 +51,10 @@ public class PacienteRepository : IPacienteRepository
         (pageIndex, pageSize) = Paginacion.Normalizar(pageIndex, pageSize);
         var criterio = CriterioBusquedaPaciente.Crear(filtro);
 
-        var query = _context.Pacientes
-            .AsNoTracking()
-            .AsQueryable();
+        // El filtro global deja solo a los activos; los dados de baja se buscan aparte.
+        var query = inactivos
+            ? _context.Pacientes.IgnoreQueryFilters().AsNoTracking().Where(p => !p.Activo)
+            : _context.Pacientes.AsNoTracking();
 
         // Cada palabra debe estar en el nombre o en el apellido (en cualquier orden).
         // La intercalación de las columnas (utf8mb4_0900_ai_ci) ya ignora mayúsculas y acentos.

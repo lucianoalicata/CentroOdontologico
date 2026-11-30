@@ -1,3 +1,5 @@
+import type { SuperficieApi } from './superficies'
+
 export type CaraDental = 'V' | 'P' | 'L' | 'M' | 'D' | 'O'
 export type TipoPieza = 'incisivo' | 'canino' | 'premolar' | 'molar'
 export type Denticion = 'permanente' | 'temporal'
@@ -47,14 +49,8 @@ export const CUADRANTES_TEMPORAL = {
   inferiorIzquierdo: [71, 72, 73, 74, 75],
 } as const
 
-export const NOMBRE_CARA: Record<CaraDental, string> = {
-  V: 'Vestibular',
-  P: 'Palatina',
-  L: 'Lingual',
-  M: 'Mesial',
-  D: 'Distal',
-  O: 'Oclusal / Incisal',
-}
+/** Debe coincidir con EstadoPieza.LongitudMaximaObservaciones en el dominio del backend. */
+export const LONGITUD_MAXIMA_OBSERVACIONES = 500
 
 export type SugerenciaDenticion = 'permanente' | 'temporal' | 'mixta'
 
@@ -167,25 +163,39 @@ export function tipoPieza(pieza: number): TipoPieza {
 
 export type TipoOdontogramaApi = 'Inicial' | 'Evolutivo'
 
+/** Registro del historial de una pieza, con la cara ya traducida al dibujo del odontograma. */
 export interface HistorialPiezaItem {
   estadoPiezaId: number
   tipoOdontograma: TipoOdontogramaApi
   condicionDentalId: number
   condicionCodigo: string
   condicionNombre: string
-  superficie: CaraDental | null
+  cara: CaraDental | null
   etapa: EtapaPieza
   observaciones: string | null
   entradaHistoriaClinicaId: number | null
   fechaRegistro: string
 }
 
+/** Estado a registrar en una pieza, expresado con la cara del dibujo del odontograma. */
+export interface NuevoEstadoPieza {
+  tipoOdontograma: TipoOdontogramaApi
+  codigoFdi: number
+  condicionDentalId: number
+  etapa: EtapaPieza
+  cara: CaraDental | null
+  observaciones?: string | null
+  entradaHistoriaClinicaId?: number | null
+}
+
+/** Cuerpo de POST /api/odontograma/pacientes/{id}/piezas/estados. */
 export interface RegistrarEstadoPiezaPayload {
   tipoOdontograma: TipoOdontogramaApi
   codigoFdi: number
   condicionDentalId: number
   etapa: EtapaPieza
-  superficie?: CaraDental | null
+  /** Nombre de la superficie tal como lo espera la API (enum SuperficieDental). */
+  superficie?: SuperficieApi | null
   observaciones?: string | null
   entradaHistoriaClinicaId?: number | null
 }
@@ -197,19 +207,26 @@ export interface OdontogramaEstadoApi {
   estaCerrado: boolean
   fechaCierre: string | null
   cerradoPor: number | null
+  /** Lo decide el dominio: el inicial hasta que se cierra, el evolutivo después de cerrar el inicial. */
+  admiteRegistros: boolean
+  motivoSoloLectura: string | null
   piezas: {
-    id: number
     codigoFdi: number
     estados: {
       id: number
       condicionDentalId: number
       condicionCodigo: string
       condicionNombre: string
-      superficie: CaraDental | null
+      superficie: SuperficieApi | null
       etapa: EtapaPieza
       observaciones: string | null
       entradaHistoriaClinicaId: number | null
       fechaCreacion: string
     }[]
   }[]
+}
+
+/** Registro del historial de una pieza tal como lo devuelve la API. */
+export interface HistorialPiezaApi extends Omit<HistorialPiezaItem, 'cara'> {
+  superficie: SuperficieApi | null
 }

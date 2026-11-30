@@ -27,6 +27,7 @@ using Clinica.Infraestructura.HistoriaClinica.Almacenamiento;
 using Clinica.Infraestructura.HistoriaClinica.Consultas;
 using Clinica.Infraestructura.HistoriaClinica.Datos;
 using Clinica.Infraestructura.HistoriaClinica.Repositorios;
+using Clinica.Infraestructura.Identidad.Consultas;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.ObrasSociales.Consultas;
@@ -60,8 +61,10 @@ builder.Services.AddDbContext<ClinicaDbContext>(options =>
 
 // 2. Controladores y OpenAPI
 // Los enums viajan como texto ("Operatoria") en lugar de números
+// Un cuerpo ilegible (JSON mal formado, un enum inexistente) responde 400 con mensajes en español.
 builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = RespuestaValidacion.Crear);
 builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<BearerSecurityTransformer>());
 
 // 3. Errores -> respuestas HTTP
@@ -124,6 +127,7 @@ builder.Services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ClinicaDbCon
 builder.Services.AddScoped<IPacienteService, PacienteService>();
 builder.Services.AddScoped<ListarOdontologosActivosUseCase>();
 builder.Services.AddScoped<RegistrarPacienteUseCase>();
+builder.Services.AddScoped<IConsultaTurnosPaciente, ConsultaTurnosPaciente>();
 builder.Services.AddScoped<IOdontologoConsulta, OdontologoConsulta>();
 
 // 7b. Inyección de dependencias de Historia clínica
@@ -160,6 +164,7 @@ builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdont
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
+builder.Services.AddScoped<QuitarEstadoPiezaUseCase>();
 builder.Services.AddScoped<ListarCondicionesDentalesUseCase>();
 
 // 7e. Inyección de dependencias de Obras sociales
