@@ -109,7 +109,9 @@ public class Odontograma : Entidad
     /// Estado actual de la boca por pieza. En el evolutivo parte del inicial cerrado y le aplica
     /// los registros posteriores: para cada condición y superficie vale el último registro.
     /// </summary>
-    public IReadOnlyList<(int CodigoFdi, IReadOnlyList<EstadoPieza> Estados)> EstadoActual(Odontograma? inicial = null)
+    /// <param name="antesDeUtc">Si se indica, el estado con los registros anteriores a ese instante (vista histórica).</param>
+    public IReadOnlyList<(int CodigoFdi, IReadOnlyList<EstadoPieza> Estados)> EstadoActual(
+        Odontograma? inicial = null, DateTime? antesDeUtc = null)
     {
         var baseInicial = Tipo == TipoOdontograma.Evolutivo && inicial is { Tipo: TipoOdontograma.Inicial }
             ? inicial.Piezas
@@ -121,7 +123,7 @@ public class Odontograma : Entidad
             .Select(g => (
                 CodigoFdi: g.Key,
                 Estados: (IReadOnlyList<EstadoPieza>)g
-                    .SelectMany(p => p.EstadosVigentes)
+                    .SelectMany(p => p.EstadosVigentesAl(antesDeUtc))
                     .GroupBy(e => (e.CondicionDentalId, e.Superficie))
                     .Select(e => e.Last())
                     .ToList()))

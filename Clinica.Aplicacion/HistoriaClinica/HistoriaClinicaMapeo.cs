@@ -15,22 +15,47 @@ public static class HistoriaClinicaMapeo
     public static PrestacionRealizadaDto PrestacionADto(PrestacionRealizada p) => new(
         p.Id, p.Codigo, p.Titulo, p.PrecioUnitario, p.Cantidad, p.Subtotal, p.PiezaDental, p.MesesGarantia);
 
-    public static EntradaHistoriaClinicaDto EntradaADto(EntradaHistoriaClinica e, bool fueCorregida = false) => new(
+    /// <param name="corregidaPor">Id de la entrada que corrige a esta, si la hay.</param>
+    /// <param name="odontologo">Nombre del profesional para mostrar.</param>
+    public static EntradaHistoriaClinicaDto EntradaADto(
+        EntradaHistoriaClinica e, int? corregidaPor = null, string? odontologo = null) => new(
         e.Id,
         e.HistoriaClinicaId,
         e.OdontologoId,
         e.Comentario,
         e.CorrigeEntradaId,
-        fueCorregida,
+        corregidaPor.HasValue,
         e.FechaCreacion,
         e.Prestaciones.Select(PrestacionADto).ToList(),
-        e.TurnoId);
+        e.TurnoId,
+        odontologo,
+        corregidaPor);
 
-    public static IReadOnlyList<EntradaHistoriaClinicaDto> EntradasADto(IReadOnlyList<EntradaHistoriaClinica> entradas)
+    /// <param name="odontologoActualId">Odontólogo de la sesión, para indicar qué entradas puede corregir.</param>
+    public static IReadOnlyList<EntradaHistoriaClinicaDto> EntradasADto(
+        IReadOnlyList<EntradaHistoriaClinica> entradas,
+        IReadOnlyDictionary<int, string>? odontologos = null,
+        int? odontologoActualId = null)
     {
-        var corregidas = IdsCorregidos(entradas);
-        return entradas.Select(e => EntradaADto(e, corregidas.Contains(e.Id))).ToList();
+        var correcciones = Correcciones(entradas);
+        return entradas
+            .Select(e =>
+            {
+                int? corrector = correcciones.TryGetValue(e.Id, out var id) ? id : null;
+                var dto = EntradaADto(e, corrector, odontologos?.GetValueOrDefault(e.OdontologoId));
+                var puede = odontologoActualId is { } actual
+                    && HistoriaClinicaPaciente.AdmiteCorreccion(e, actual, corrector.HasValue);
+                return dto with { PuedeCorregir = puede };
+            })
+            .ToList();
     }
+
+    /// <summary>Para cada entrada corregida, la entrada que la corrige (la más reciente si hubiera varias).</summary>
+    private static Dictionary<int, int> Correcciones(IEnumerable<EntradaHistoriaClinica> entradas) =>
+        entradas
+            .Where(e => e.CorrigeEntradaId.HasValue)
+            .GroupBy(e => e.CorrigeEntradaId!.Value)
+            .ToDictionary(g => g.Key, g => g.Max(e => e.Id));
 
     public static IReadOnlyList<PrestacionHistorialDto> HistorialADto(IReadOnlyList<EntradaHistoriaClinica> entradas)
     {

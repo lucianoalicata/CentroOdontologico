@@ -46,16 +46,20 @@ public class OdontogramaController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<CondicionDentalDto>>> ListarCondiciones(CancellationToken ct = default) =>
         Ok(await _listarCondiciones.EjecutarAsync(ct));
 
-    /// <summary>Obtiene el odontograma inicial o evolutivo de un paciente.</summary>
+    /// <summary>
+    /// Obtiene el odontograma inicial o evolutivo de un paciente. Con <c>hasta</c> (AAAA-MM-DD)
+    /// devuelve cómo estaba al final de ese día, en modo lectura.
+    /// </summary>
     [HttpGet("pacientes/{pacienteId:int}")]
     [Authorize(Policy = Politicas.ConsultaHistoriaClinica)]
     [ProducesResponseType<OdontogramaDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<OdontogramaDto>> Obtener(
         int pacienteId,
         [FromQuery] TipoOdontograma tipo = TipoOdontograma.Inicial,
+        [FromQuery] DateOnly? hasta = null,
         CancellationToken ct = default)
     {
-        var resultado = await _obtenerOdontograma.EjecutarAsync(pacienteId, tipo, ct);
+        var resultado = await _obtenerOdontograma.EjecutarAsync(pacienteId, tipo, ct, hasta);
         return Ok(resultado);
     }
 

@@ -25,7 +25,10 @@ public record EntradaHistoriaClinicaDto(
     bool FueCorregida,
     DateTime FechaCreacion,
     IReadOnlyList<PrestacionRealizadaDto> Prestaciones,
-    int? TurnoId = null);
+    int? TurnoId = null,
+    string? Odontologo = null,
+    int? CorregidaPorEntradaId = null,
+    bool PuedeCorregir = false);
 
 /// <summary>Una prestación realizada, con los datos de su entrada (para el historial de prestaciones).</summary>
 public record PrestacionHistorialDto(

@@ -22,6 +22,7 @@ public class MatrizAutorizacionTests
     private static readonly Rol[] SoloOdontologo = [Rol.Odontologo];
     private static readonly Rol[] SoloAdministrador = [Rol.Administrador];
     private static readonly Rol[] Cobros = [Rol.Secretaria, Rol.Administrador];
+    private static readonly Rol[] SoloPaciente = [Rol.Paciente];
     private static readonly Rol[] Autenticados = [Rol.Secretaria, Rol.Odontologo, Rol.Administrador, Rol.Paciente];
 
     /// <summary>Marca los endpoints que reciben un archivo (multipart/form-data) en lugar de JSON.</summary>
@@ -103,6 +104,21 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/presentaciones/{Inexistente}/items/1/cargado-en-portal", Cobros, new { codigoAutorizacion = "X" }),
         ("POST", $"/api/presentaciones/{Inexistente}/presentar", Cobros, null),
         ("POST", $"/api/presentaciones/{Inexistente}/items/1/resultado", Cobros, new { aceptado = true }),
+
+        // Notificaciones
+        ("POST", "/api/notificaciones/recordatorios", SoloAdministrador, null),
+
+        // Portal del paciente
+        ("GET", "/api/portal/odontologos", SoloPaciente, null),
+        ("GET", $"/api/portal/odontologos/{Inexistente}/disponibilidad", SoloPaciente, null),
+        ("GET", "/api/portal/turnos", SoloPaciente, null),
+        ("POST", "/api/portal/turnos", SoloPaciente, new { odontologoId = 999999, fecha = "2099-01-05", horaInicio = "09:00" }),
+        ("POST", $"/api/portal/turnos/{Inexistente}/cancelar", SoloPaciente, new { motivo = "Matriz" }),
+        ("GET", "/api/portal/atenciones", SoloPaciente, null),
+        ("GET", "/api/portal/odontograma", SoloPaciente, null),
+        ("GET", "/api/portal/cuenta", SoloPaciente, null),
+        ("POST", $"/api/portal/cargos/{Inexistente}/pago-en-linea", SoloPaciente, null),
+        ("GET", "/api/portal/cobertura", SoloPaciente, null),
 
         // Turnos: el endpoint exige sesión y el caso de uso decide por rol y pertenencia.
         ("GET", "/api/turnos/agenda?odontologoId={od}&fecha=2099-01-05", Personal, null),

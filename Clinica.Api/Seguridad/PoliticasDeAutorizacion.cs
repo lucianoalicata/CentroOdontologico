@@ -24,6 +24,9 @@ public static class PoliticasDeAutorizacion
                 nameof(RolUsuario.Secretaria),
                 nameof(RolUsuario.Administrador)));
 
+        opciones.AddPolicy(Politicas.SoloPaciente, politica =>
+            politica.RequireAuthenticatedUser().RequireRole(nameof(RolUsuario.Paciente)));
+
         opciones.AddPolicy(Politicas.ConsultaHistoriaClinica, politica =>
             politica.RequireAuthenticatedUser().RequireRole(
                 nameof(RolUsuario.Odontologo),

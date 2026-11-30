@@ -205,12 +205,14 @@ En el entorno de desarrollo, la API aplica las migraciones pendientes y carga lo
 - La configuración JWT (`JwtSettings`) se valida al iniciar: la aplicación no arranca si falta un dato o si la clave tiene menos de 32 caracteres.
 - Un token no puede revocarse antes de expirar; por ello su duración es corta y configurable.
 - Un único mensaje de error para credenciales inválidas, usuario inexistente o dado de baja, para no revelar qué cuentas existen.
+- **Registro del paciente** (`POST /api/auth/registro`): crea un usuario con el rol `Paciente` vinculado a su ficha. Si la clínica ya tiene una ficha con ese DNI, se vincula solo si la fecha de nacimiento coincide (prueba de titularidad) y sin modificar sus datos; el mensaje de rechazo no revela qué dato falló. Email único (incluidas las cuentas de baja), un DNI por cuenta y contraseña de al menos 8 caracteres con letras y números (`PoliticaContrasena`). Usuario y ficha se guardan en una transacción (`IEjecutorTransacciones`).
 
 ### Autorización
 
 - Los casos de uso reciben `IUsuarioActual` por inyección. **Nunca** leen claims ni `HttpContext` directamente.
 - La autorización por rol se declara con `[Authorize(Roles = "...")]`. Las políticas compartidas (`SoloPersonal`, `SoloAdministrador`) se definen en un único lugar.
 - Las reglas de pertenencia ("un paciente solo ve sus propios turnos", "un odontólogo solo ve su agenda") se aplican en los casos de uso usando `IUsuarioActual`.
+- Portal del paciente (`/api/portal`, política `SoloPaciente`): el perfil sale siempre de la sesión (`PermisosPaciente.ExigirPacienteActual`) y nunca de la solicitud. Cada módulo expone su propio caso de uso de lectura para el paciente; las consultas del portal no crean datos (por ejemplo, no crean el odontograma).
 
 ---
 
@@ -281,7 +283,8 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 - Los componentes no invocan `fetch` ni `axios` directamente: usan el cliente HTTP único, que agrega el token y traduce los errores.
 - La sesión se administra en un único contexto de autenticación. Las rutas protegidas declaran los roles que las pueden visitar.
 - Las fechas se reciben en UTC y se convierten a hora local únicamente en la interfaz.
-- Una sola biblioteca de componentes de interfaz para todo el equipo.
+- Una sola biblioteca de componentes de interfaz para todo el equipo (Mantine). La identidad visual se define en `theme.ts` (color `clinica`); los estados vacíos y de carga usan `EstadoVacio` y `EstadoCargando`.
+- Las pantallas no repiten reglas de negocio: muestran lo que decide la API (por ejemplo, `puedeCancelar`, `puedeCorregir` o `admiteRegistros`) y su mensaje de error.
 
 ---
 
@@ -295,6 +298,8 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 - **Paciente provisorio:** cuando aún no hay ficha, el turno guarda `PacienteWalkInNombre`, `PacienteWalkInTelefono` y, de forma opcional, `PacienteWalkInDni`. Por teléfono se solicita el DNI, pero puede quedar pendiente. Si el DNI informado ya existe, el sistema sugiere vincular la ficha existente.
 - **Inicio de la atención:** requiere paciente vinculado. Si falta, el sistema ofrece "Vincular paciente existente" o "Crear ficha", esta última con los datos provisorios precargados. Solo después se habilita la pantalla de atención.
 - Trazabilidad: `OrigenCreacion` (Web, TelefonoSecretaria, PresencialSecretaria, Odontologo), `CreadoPor`, y en las cancelaciones `MotivoCancelacion` y `CanceladoPor`.
+- Un paciente no puede tener dos turnos programados activos que se superpongan, aunque sean con distintos odontólogos.
+- **Reserva en línea** (`ReglasReservaPaciente`, origen `Web`): al menos 2 horas de anticipación, hasta 3 turnos pendientes por paciente y cancelación con al menos 24 horas. El personal no tiene esos topes. La disponibilidad que ve el paciente ya excluye las franjas sin la anticipación mínima.
 
 ### Historia clínica y odontograma
 
@@ -304,6 +309,14 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 - Las superficies se nombran por su anatomía (`SuperficieDental`) y deben existir en la pieza: palatina en el maxilar superior y lingual en el inferior; incisal en incisivos y caninos, oclusal en premolares y molares. Las condiciones de pieza completa (endodoncia, corona, ausente, prótesis, extracción) no llevan superficie.
 - La API informa en `AdmiteRegistros` y `MotivoSoloLectura` si el odontograma admite registros, para que la interfaz no repita la regla.
 - Cada `EstadoPieza` referencia opcionalmente la `EntradaHistoriaClinica` que originó el cambio, para conservar la trazabilidad.
+- El odontograma se puede consultar tal como quedó al final de un día pasado (`?hasta=AAAA-MM-DD`), en modo lectura, para revisar una atención anterior.
+- **Correcciones de la historia clínica:** la entrada original no cambia; la corrección es una entrada nueva que la referencia. La corrige el mismo profesional que la escribió, con un comentario que explique el cambio, sobre la última versión (una entrada ya corregida no se vuelve a corregir) y sin vincularla a un turno. La API informa en cada entrada el profesional, la entrada que la corrige y si el usuario de la sesión puede corregirla.
+- El paciente ve sus atenciones con observaciones y prestaciones (Ley 26.529: es titular de su historia clínica).
+
+### Notificaciones e integraciones
+
+- Recordatorios de turno: `EnviarRecordatoriosUseCase` arma el mensaje de los turnos pendientes del día siguiente (`PlantillaRecordatorio`) y lo entrega a `INotificador`. Hoy lo dispara el administrador y el mensaje queda en el registro (`NotificadorRegistro`); un proveedor de email o WhatsApp, o una tarea programada, se agregan como adaptadores.
+- Pago en línea: `IPasarelaPago` crea una intención de pago por el saldo de un cargo propio. Mientras no haya convenio, `PasarelaPagoDeshabilitada` informa que no está disponible. La confirmación del pago registrará el `Pago` del cargo cuando se integre la pasarela.
 
 ### Pagos
 

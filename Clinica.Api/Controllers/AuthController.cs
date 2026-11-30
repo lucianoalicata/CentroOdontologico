@@ -13,11 +13,16 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _auth;
     private readonly IUsuarioActual _usuarioActual;
+    private readonly RegistrarCuentaPacienteUseCase _registrarCuentaPaciente;
 
-    public AuthController(IAuthService auth, IUsuarioActual usuarioActual)
+    public AuthController(
+        IAuthService auth,
+        IUsuarioActual usuarioActual,
+        RegistrarCuentaPacienteUseCase registrarCuentaPaciente)
     {
         _auth = auth;
         _usuarioActual = usuarioActual;
+        _registrarCuentaPaciente = registrarCuentaPaciente;
     }
 
     [HttpPost("login")]
@@ -26,6 +31,20 @@ public class AuthController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto, CancellationToken ct) =>
         Ok(await _auth.LoginAsync(dto, ct));
+
+    /// <summary>
+    /// Crea la cuenta web de un paciente. Si la clínica ya tiene su ficha (mismo DNI y fecha de
+    /// nacimiento), la vincula; si no, la crea. Devuelve la sesión iniciada.
+    /// </summary>
+    [HttpPost("registro")]
+    [AllowAnonymous]
+    [ProducesResponseType<AuthResponseDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<AuthResponseDto>> Registrar(RegistroPacienteDto dto, CancellationToken ct)
+    {
+        var sesion = await _registrarCuentaPaciente.EjecutarAsync(dto, ct);
+        return CreatedAtAction(nameof(Me), sesion);
+    }
 
     [HttpGet("me")]
     [Authorize]

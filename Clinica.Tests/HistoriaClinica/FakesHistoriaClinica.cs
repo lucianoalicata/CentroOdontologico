@@ -65,6 +65,16 @@ internal class FakeHistorias : IHistoriaClinicaRepository
     }
 }
 
+internal class FakeConsultaProfesionales : IConsultaProfesionales
+{
+    public Dictionary<int, string> Nombres { get; } = new();
+
+    public Task<IReadOnlyDictionary<int, string>> ObtenerNombresOdontologosAsync(
+        IEnumerable<int> odontologoIds, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyDictionary<int, string>>(
+            odontologoIds.Distinct().Where(Nombres.ContainsKey).ToDictionary(id => id, id => Nombres[id]));
+}
+
 internal class FakeConsultaPacientes : IConsultaPacientes
 {
     public HashSet<int> Activos { get; } = new();

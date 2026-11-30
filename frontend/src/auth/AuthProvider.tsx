@@ -5,7 +5,7 @@ import { authRepository } from '../infrastructure/auth/authRepository'
 import { borrarSesion, leerSesion } from '../infrastructure/auth/tokenStorage'
 import { AuthContext } from './AuthContext'
 import type { AuthContextValor } from './AuthContext'
-import type { Credenciales, Rol, UsuarioSesion } from '../domain/auth/types'
+import type { Credenciales, RegistroPaciente, Rol, UsuarioSesion } from '../domain/auth/types'
 
 /**
  * Proveedor del contexto de autenticación.
@@ -46,6 +46,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.usuario
   }, [])
 
+  const registrarPaciente = useCallback(async (registro: RegistroPaciente) => {
+    const data = await authRepository.registrarPaciente(registro)
+    setUsuario(data.usuario)
+    return data.usuario
+  }, [])
+
   const logout = useCallback(() => {
     borrarSesion()
     setUsuario(null)
@@ -68,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const valor = useMemo<AuthContextValor>(
-    () => ({ usuario, cargando, login, logout, tieneRol }),
-    [usuario, cargando, login, logout, tieneRol],
+    () => ({ usuario, cargando, login, registrarPaciente, logout, tieneRol }),
+    [usuario, cargando, login, registrarPaciente, logout, tieneRol],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

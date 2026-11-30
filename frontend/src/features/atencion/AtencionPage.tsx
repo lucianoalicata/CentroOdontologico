@@ -20,6 +20,7 @@ import {
   IconCheck,
   IconDental,
   IconFileText,
+  IconHistory,
   IconNotes,
   IconPlus,
 } from '@tabler/icons-react'
@@ -33,7 +34,9 @@ import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { AlertasMedicasPanel } from '../../ui/organisms/AlertasMedicasPanel/AlertasMedicasPanel'
 import { EvolucionHistoriaClinica } from '../../ui/organisms/EvolucionHistoriaClinica/EvolucionHistoriaClinica'
 import { RegistrarEntradaModal } from '../../ui/organisms/RegistrarEntradaModal/RegistrarEntradaModal'
-import { edadEnAnios } from '../../shared/utils/fechas'
+import { OdontogramaEnFechaModal } from '../../ui/organisms/Odontograma/OdontogramaEnFechaModal'
+import type { EntradaHistoriaClinicaDto } from '../../domain/historiaClinica/types'
+import { edadEnAnios, fechaLocalDeUtc } from '../../shared/utils/fechas'
 import { OdontogramaPanel } from '../odontograma/OdontogramaPanel'
 
 /**
@@ -139,11 +142,15 @@ function AtencionDelPaciente({
   } = useHistoriaClinica(pacienteId)
   const [registrarAbierto, setRegistrarAbierto] = useState(false)
   const [confirmarAbierto, setConfirmarAbierto] = useState(false)
+  const [corrigeEntrada, setCorrigeEntrada] = useState<EntradaHistoriaClinicaDto | null>(null)
+  const [fechaOdontograma, setFechaOdontograma] = useState<string | null>(null)
 
   const enCurso = estado === 'EnCurso'
   // Entradas de esta atención: las vinculadas al turno (la evolución viene de la más reciente a la más antigua).
   const entradasDelTurno = entradas.filter((e) => e.turnoId === turnoId)
   const ultimaEntradaDelTurno = entradasDelTurno[0] ?? null
+  // Atenciones anteriores: todo lo registrado fuera de este turno (incluidas las correcciones).
+  const anteriores = entradas.filter((e) => e.turnoId !== turnoId)
 
   function solicitarFinalizar() {
     if (entradasDelTurno.length === 0) setConfirmarAbierto(true)
@@ -219,7 +226,12 @@ function AtencionDelPaciente({
             Odontograma
           </Tabs.Tab>
           <Tabs.Tab value="historia" leftSection={<IconFileText size={16} />}>
-            Historia clínica
+            Atenciones anteriores
+            {anteriores.length > 0 && (
+              <Badge size="xs" ml={6} variant="light">
+                {anteriores.length}
+              </Badge>
+            )}
           </Tabs.Tab>
         </Tabs.List>
 
@@ -273,16 +285,29 @@ function AtencionDelPaciente({
         </Tabs.Panel>
 
         <Tabs.Panel value="historia" pt="md">
-          {entradas.length === 0 ? (
-            <EstadoVacio mensaje="El paciente no tiene entradas en su historia clínica." />
-          ) : (
+          <Stack gap="sm">
+            <Text size="sm" c="dimmed">
+              Lo registrado en consultas anteriores. Las entradas no se modifican: si hay un error en una
+              tuya, registrá una corrección que la referencie.
+            </Text>
             <EvolucionHistoriaClinica
-              entradas={entradas}
+              entradas={anteriores}
               nombreOdontologo={nombreOdontologo}
-              puedeCorregir={false}
-              onCorregir={() => undefined}
+              puedeCorregir
+              onCorregir={setCorrigeEntrada}
+              mensajeVacio="Es la primera atención registrada del paciente."
+              renderAcciones={(entrada) => (
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  leftSection={<IconHistory size={14} />}
+                  onClick={() => setFechaOdontograma(fechaLocalDeUtc(entrada.fechaCreacion))}
+                >
+                  Odontograma de ese día
+                </Button>
+              )}
             />
-          )}
+          </Stack>
         </Tabs.Panel>
       </Tabs>
 
@@ -295,6 +320,22 @@ function AtencionDelPaciente({
           onRegistrada={forzarRecarga}
         />
       )}
+
+      {corrigeEntrada && (
+        <RegistrarEntradaModal
+          abierto
+          pacienteId={pacienteId}
+          corrigeEntrada={corrigeEntrada}
+          onCerrar={() => setCorrigeEntrada(null)}
+          onRegistrada={forzarRecarga}
+        />
+      )}
+
+      <OdontogramaEnFechaModal
+        pacienteId={pacienteId}
+        fecha={fechaOdontograma}
+        onCerrar={() => setFechaOdontograma(null)}
+      />
 
       <Modal
         opened={confirmarAbierto}

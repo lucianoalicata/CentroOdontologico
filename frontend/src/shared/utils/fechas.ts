@@ -53,3 +53,25 @@ export function edadEnAnios(fechaNacimiento: string | null | undefined, hoy: Dat
   const edad = hoy.getFullYear() - anio - (cumplioEsteAnio ? 0 : 1)
   return edad >= 0 ? edad : null
 }
+
+const DIA_LARGO = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
+const DIA_CORTO = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
+
+// Nombre del día de una fecha de calendario YYYY-MM-DD ("martes, 1 de diciembre" o "mar, 1 dic").
+// Arma la fecha en hora local para que no se corra el día por la zona horaria.
+export function formatearDiaCalendario(
+  fecha: string | null | undefined,
+  estilo: 'largo' | 'corto' = 'largo',
+): string {
+  const coincidencia = fecha?.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!coincidencia) return '-'
+  const [anio, mes, dia] = coincidencia.slice(1).map(Number)
+  const local = new Date(anio, mes - 1, dia)
+  const texto = (estilo === 'largo' ? DIA_LARGO : DIA_CORTO).format(local).replace(/\./g, '')
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+// Día local (YYYY-MM-DD) de una marca temporal UTC, por ejemplo para consultar el estado de ese día.
+export function fechaLocalDeUtc(fechaUtc: FechaEntrada): string | null {
+  return parsearUtc(fechaUtc)?.format('YYYY-MM-DD') ?? null
+}

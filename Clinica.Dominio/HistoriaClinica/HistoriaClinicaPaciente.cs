@@ -41,8 +41,12 @@ public class HistoriaClinicaPaciente : Entidad
     }
 
     /// <summary>
-    /// Agrega una entrada nueva. Si corrige otra, esa entrada debe pertenecer a esta historia
-    /// (el caso de uso tiene que cargar la historia con sus entradas).
+    /// Agrega una entrada nueva. Las entradas no se modifican: un error se corrige con una entrada
+    /// nueva que referencia a la anterior (el caso de uso tiene que cargar la historia con sus entradas).
+    /// Reglas de la corrección, para que quede una auditoría clara:
+    /// - la entrada corregida pertenece a esta historia y la corrige el mismo profesional que la escribió;
+    /// - se corrige la última versión (una entrada ya corregida no se vuelve a corregir);
+    /// - el comentario explica el cambio y la corrección no se vincula a un turno.
     /// </summary>
     public EntradaHistoriaClinica AgregarEntrada(
         int odontologoId,
@@ -51,11 +55,44 @@ public class HistoriaClinicaPaciente : Entidad
         int? corrigeEntradaId = null,
         int? turnoId = null)
     {
-        if (corrigeEntradaId.HasValue && _entradas.All(e => e.Id != corrigeEntradaId.Value))
-            throw new DomainException("La entrada que se quiere corregir no pertenece a esta historia clínica.");
+        if (corrigeEntradaId.HasValue)
+            ValidarCorreccion(corrigeEntradaId.Value, odontologoId, comentario, turnoId);
 
         var entrada = new EntradaHistoriaClinica(odontologoId, comentario, prestaciones, corrigeEntradaId, turnoId);
         _entradas.Add(entrada);
         return entrada;
+    }
+
+    /// <summary>
+    /// True si el odontólogo puede corregir la entrada: es su autor y la entrada no fue corregida
+    /// todavía. Es la misma regla que aplica <see cref="AgregarEntrada"/>; se expone para que la
+    /// interfaz ofrezca la acción solo cuando corresponde.
+    /// </summary>
+    public static bool AdmiteCorreccion(EntradaHistoriaClinica entrada, int odontologoId, bool yaCorregida) =>
+        EsAutor(entrada, odontologoId) && !yaCorregida;
+
+    private static bool EsAutor(EntradaHistoriaClinica entrada, int odontologoId) => entrada.OdontologoId == odontologoId;
+
+    /// <summary>Id de la entrada que corrige a la indicada, o null si no fue corregida.</summary>
+    public int? CorreccionDe(int entradaId) =>
+        _entradas.Where(e => e.CorrigeEntradaId == entradaId).Select(e => (int?)e.Id).Max();
+
+    private void ValidarCorreccion(int corrigeEntradaId, int odontologoId, string? comentario, int? turnoId)
+    {
+        var original = _entradas.FirstOrDefault(e => e.Id == corrigeEntradaId)
+            ?? throw new DomainException("La entrada que se quiere corregir no pertenece a esta historia clínica.");
+
+        if (!EsAutor(original, odontologoId))
+            throw new DomainException("Solo el profesional que registró la entrada puede corregirla.");
+
+        if (CorreccionDe(corrigeEntradaId) is { } corrector)
+            throw new DomainException(
+                $"La entrada ya fue corregida por la entrada #{corrector}. Si hace falta, corregí esa versión.");
+
+        if (string.IsNullOrWhiteSpace(comentario))
+            throw new DomainException("La corrección debe explicar el cambio en el comentario.");
+
+        if (turnoId.HasValue)
+            throw new DomainException("Una corrección no se vincula a un turno: se registra fuera de la atención.");
     }
 }

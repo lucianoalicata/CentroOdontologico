@@ -77,3 +77,6 @@ public record PresupuestoDto(
     string? Observaciones,
     decimal Total,
     IReadOnlyList<LineaPrestacionDto> Items);
+
+/// <summary>Cuenta vista por el paciente: sin cargos anulados y con la disponibilidad del pago en línea.</summary>
+public record CuentaPacienteDto(CuentaCorrienteDto Cuenta, bool PagoEnLineaDisponible);

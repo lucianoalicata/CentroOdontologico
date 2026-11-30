@@ -91,7 +91,8 @@ internal class FakeUsuarioActualOdontograma : IUsuarioActual
     public bool EstaAutenticado => true;
     public int UsuarioId { get; init; } = 10;
     public IReadOnlyList<string> Roles { get; init; } = new[] { "Odontologo" };
-    public int? PacienteId => null;
+    public int? PacienteIdAsignado { get; init; }
+    public int? PacienteId => PacienteIdAsignado;
     public int? OdontologoId { get; init; } = 5;
     public int? SecretariaId => null;
 

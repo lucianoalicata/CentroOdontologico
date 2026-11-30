@@ -1,11 +1,32 @@
 import { Suspense } from 'react'
-import { AppShell, Badge, Burger, Button, Group, NavLink, Text, Title } from '@mantine/core'
+import {
+  AppShell,
+  Avatar,
+  Badge,
+  Box,
+  Burger,
+  Button,
+  Divider,
+  Group,
+  NavLink,
+  ScrollArea,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLogout } from '@tabler/icons-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { Spinner } from '../ui/atoms/Spinner/Spinner'
-import { menuParaRoles } from './menu'
+import { EstadoCargando } from '../ui/atoms/EstadoCargando/EstadoCargando'
+import { LogoSigo } from '../ui/atoms/LogoSigo/LogoSigo'
+import { itemActivo, menuParaRoles } from './menu'
+
+const ETIQUETA_ROL: Record<string, string> = {
+  Odontologo: 'Odontólogo',
+  Secretaria: 'Secretaría',
+  Administrador: 'Administración',
+  Paciente: 'Paciente',
+}
 
 /**
  * Template: estructura visual de la zona autenticada.
@@ -19,21 +40,18 @@ export function LayoutPrincipal() {
   if (!usuario) return null
 
   const items = menuParaRoles(usuario.roles)
-
-  // Marca la opción cuya ruta coincide más específicamente
-  const activo = items
-    .filter((item) => pathname === item.ruta || pathname.startsWith(`${item.ruta}/`))
-    .sort((a, b) => b.ruta.length - a.ruta.length)[0]
+  const activo = itemActivo(items, pathname)
+  const iniciales = `${usuario.nombre[0] ?? ''}${usuario.apellido[0] ?? ''}`.toUpperCase()
 
   return (
     <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !menuAbierto } }}
-      padding="md"
+      header={{ height: 64 }}
+      navbar={{ width: 256, breakpoint: 'sm', collapsed: { mobile: !menuAbierto } }}
+      padding={0}
     >
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Group wrap="nowrap">
+      <AppShell.Header withBorder>
+        <Group h="100%" px="lg" justify="space-between" wrap="nowrap">
+          <Group wrap="nowrap" gap="md">
             <Burger
               opened={menuAbierto}
               onClick={toggle}
@@ -41,53 +59,85 @@ export function LayoutPrincipal() {
               size="sm"
               aria-label="Abrir o cerrar el menú"
             />
-            <Title order={3} c="teal">
-              SIGO
-            </Title>
-            <Text size="sm" c="dimmed" visibleFrom="md">
-              Sistema Integral de Gestión Odontológica
-            </Text>
+            <LogoSigo conNombre />
           </Group>
 
           <Group gap="sm" wrap="nowrap">
-            <Text size="sm" fw={500} visibleFrom="sm">
-              {usuario.nombre} {usuario.apellido}
-            </Text>
-            {usuario.roles.map((rol) => (
-              <Badge key={rol} variant="light" visibleFrom="sm">
-                {rol}
-              </Badge>
-            ))}
-            <Button
-              variant="subtle"
-              color="gray"
-              leftSection={<IconLogout size={16} />}
-              onClick={logout}
-            >
-              Salir
-            </Button>
+            <Group gap="xs" visibleFrom="sm" wrap="nowrap">
+              {usuario.roles.map((rol) => (
+                <Badge key={rol} color="clinica" variant="light">
+                  {ETIQUETA_ROL[rol] ?? rol}
+                </Badge>
+              ))}
+            </Group>
+            <Avatar color="clinica" radius="xl" size={34} visibleFrom="xs">
+              {iniciales}
+            </Avatar>
           </Group>
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="md">
-        {items.map((item) => (
-          <NavLink
-            key={item.ruta}
-            component={Link}
-            to={item.ruta}
-            label={item.etiqueta}
-            active={item.ruta === activo?.ruta}
-            onClick={close}
-          />
-        ))}
+      <AppShell.Navbar p="sm">
+        <AppShell.Section grow component={ScrollArea}>
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase" px="sm" pt="xs" pb={6}>
+            Menú
+          </Text>
+          <Stack gap={2}>
+            {items.map((item) => {
+              const Icono = item.icono
+              return (
+                <NavLink
+                  key={item.ruta}
+                  component={Link}
+                  to={item.ruta}
+                  label={item.etiqueta}
+                  leftSection={<Icono size={18} stroke={1.7} />}
+                  active={item.ruta === activo?.ruta}
+                  variant="light"
+                  style={{ borderRadius: 'var(--mantine-radius-md)' }}
+                  onClick={close}
+                />
+              )
+            })}
+          </Stack>
+        </AppShell.Section>
+
+        <AppShell.Section>
+          <Divider my="sm" />
+          <Group gap="sm" px="xs" wrap="nowrap">
+            <Avatar color="clinica" radius="xl" size={36}>
+              {iniciales}
+            </Avatar>
+            <Box style={{ minWidth: 0, flex: 1 }}>
+              <Text size="sm" fw={600} truncate>
+                {usuario.nombre} {usuario.apellido}
+              </Text>
+              <Text size="xs" c="dimmed" truncate>
+                {usuario.email}
+              </Text>
+            </Box>
+          </Group>
+          <Button
+            variant="subtle"
+            color="gray"
+            fullWidth
+            justify="flex-start"
+            mt="xs"
+            leftSection={<IconLogout size={16} />}
+            onClick={logout}
+          >
+            Cerrar sesión
+          </Button>
+        </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>
-        {/* Las pantallas se cargan bajo demanda: el menú queda visible mientras llega cada una. */}
-        <Suspense fallback={<Spinner altura={300} />}>
-          <Outlet />
-        </Suspense>
+      <AppShell.Main className="fondo-trabajo">
+        <Box p={{ base: 'md', md: 'xl' }} maw={1320} mx="auto">
+          {/* Las pantallas se cargan bajo demanda: el menú queda visible mientras llega cada una. */}
+          <Suspense fallback={<EstadoCargando filas={6} alto={22} />}>
+            <Outlet />
+          </Suspense>
+        </Box>
       </AppShell.Main>
     </AppShell>
   )

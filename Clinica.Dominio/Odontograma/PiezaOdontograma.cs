@@ -20,8 +20,15 @@ public class PiezaOdontograma : Entidad
     /// En el odontograma inicial coincide con <see cref="Estados"/>; en el evolutivo descarta
     /// los registros que fueron reemplazados por uno posterior.
     /// </summary>
-    public IReadOnlyList<EstadoPieza> EstadosVigentes =>
+    public IReadOnlyList<EstadoPieza> EstadosVigentes => EstadosVigentesAl(null);
+
+    /// <summary>
+    /// Estado de la pieza con los registros anteriores al instante indicado (UTC): cómo estaba en una
+    /// atención pasada. Sin límite, es el estado actual.
+    /// </summary>
+    public IReadOnlyList<EstadoPieza> EstadosVigentesAl(DateTime? antesDeUtc) =>
         EnOrdenDeRegistro()
+            .Where(e => antesDeUtc is null || e.FechaCreacion < antesDeUtc.Value)
             .GroupBy(e => (e.CondicionDentalId, e.Superficie))
             .Select(g => g.Last())
             .ToList();

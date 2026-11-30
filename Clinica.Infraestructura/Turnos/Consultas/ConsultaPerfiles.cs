@@ -41,4 +41,19 @@ public class ConsultaPerfiles : IConsultaPerfiles
             .Where(p => ids.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id, p => p.Apellido + ", " + p.Nombre, ct);
     }
+
+    public async Task<IReadOnlyDictionary<int, OdontologoResumenDto>> ObtenerOdontologosAsync(
+        IEnumerable<int> odontologoIds, CancellationToken ct = default)
+    {
+        var ids = odontologoIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<int, OdontologoResumenDto>();
+
+        return await (
+            from odontologo in _db.Odontologos.IgnoreQueryFilters().AsNoTracking()
+            join usuario in _db.Usuarios.IgnoreQueryFilters().AsNoTracking() on odontologo.UsuarioId equals usuario.Id
+            where ids.Contains(odontologo.Id)
+            select new OdontologoResumenDto(odontologo.Id, usuario.Apellido + ", " + usuario.Nombre, odontologo.Especialidad)
+        ).ToDictionaryAsync(o => o.Id, ct);
+    }
 }

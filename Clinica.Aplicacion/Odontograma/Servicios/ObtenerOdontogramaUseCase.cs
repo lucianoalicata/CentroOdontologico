@@ -1,4 +1,5 @@
 using Clinica.Aplicacion.Comun.Excepciones;
+using Clinica.Aplicacion.Comun.Puertos;
 using Clinica.Aplicacion.Identidad;
 using Clinica.Aplicacion.Odontograma.Dtos;
 using Clinica.Aplicacion.Odontograma.Puertos;
@@ -17,23 +18,31 @@ public class ObtenerOdontogramaUseCase
     private readonly IConsultaPacientesOdontograma _pacientes;
     private readonly IUsuarioActual _usuario;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IReloj _reloj;
 
     public ObtenerOdontogramaUseCase(
         IOdontogramaRepository odontogramas,
         IConsultaPacientesOdontograma pacientes,
         IUsuarioActual usuario,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IReloj reloj)
     {
         _odontogramas = odontogramas;
         _pacientes = pacientes;
         _usuario = usuario;
         _unitOfWork = unitOfWork;
+        _reloj = reloj;
     }
 
+    /// <param name="hasta">
+    /// Fecha (en la clínica) para ver el odontograma como quedó al final de ese día, por ejemplo
+    /// después de una atención anterior. Sin fecha, el estado actual.
+    /// </param>
     public async Task<OdontogramaDto> EjecutarAsync(
         int pacienteId,
         TipoOdontograma tipo,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        DateOnly? hasta = null)
     {
         PermisosOdontograma.ExigirConsulta(_usuario);
         Guard.IdValido(pacienteId, "Paciente");
@@ -59,6 +68,9 @@ public class ObtenerOdontogramaUseCase
             ? odontograma
             : await _odontogramas.ObtenerPorPacienteYTipoAsync(pacienteId, TipoOdontograma.Inicial, ct);
 
-        return OdontogramaMapeo.OdontogramaADto(odontograma, inicial);
+        var vista = hasta is { } fecha
+            ? (fecha, _reloj.AUtc(fecha.AddDays(1).ToDateTime(TimeOnly.MinValue)))
+            : ((DateOnly, DateTime)?)null;
+        return OdontogramaMapeo.OdontogramaADto(odontograma, inicial, vista);
     }
 }

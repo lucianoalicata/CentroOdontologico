@@ -24,6 +24,12 @@ export interface EntradaHistoriaClinicaDto {
   prestaciones: PrestacionRealizadaDto[]
   /** Turno en el que se registró la atención, si se cargó desde un turno. */
   turnoId: number | null
+  /** Nombre del profesional ("Apellido, Nombre"). */
+  odontologo: string | null
+  /** Entrada que corrige a esta, si fue corregida. */
+  corregidaPorEntradaId: number | null
+  /** Lo decide la API: el autor puede corregir la última versión de su entrada. */
+  puedeCorregir: boolean
 }
 
 export interface HistoriaClinicaDto {

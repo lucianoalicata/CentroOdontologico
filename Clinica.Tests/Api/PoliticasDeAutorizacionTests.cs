@@ -69,6 +69,11 @@ public class PoliticasDeAutorizacionTests
     [InlineData(RolUsuario.Odontologo, Politicas.GestionCobros, false)]
     [InlineData(RolUsuario.Administrador, Politicas.GestionCobros, true)]
     [InlineData(RolUsuario.Paciente, Politicas.GestionCobros, false)]
+
+    [InlineData(RolUsuario.Secretaria, Politicas.SoloPaciente, false)]
+    [InlineData(RolUsuario.Odontologo, Politicas.SoloPaciente, false)]
+    [InlineData(RolUsuario.Administrador, Politicas.SoloPaciente, false)]
+    [InlineData(RolUsuario.Paciente, Politicas.SoloPaciente, true)]
     public async Task EvaluarPolitica_ParaCadaRol_DevuelveResultadoEsperado(
         RolUsuario rol, string politica, bool esperado)
     {

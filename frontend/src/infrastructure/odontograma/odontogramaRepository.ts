@@ -26,7 +26,12 @@ export interface OdontogramaCargado {
 }
 
 export interface IOdontogramaRepository {
-  obtenerOdontograma(pacienteId: number, tipo: TipoOdontogramaApi): Promise<OdontogramaCargado>
+  /** Con `hasta` (YYYY-MM-DD), el estado al final de ese día, en modo lectura. */
+  obtenerOdontograma(
+    pacienteId: number,
+    tipo: TipoOdontogramaApi,
+    hasta?: string,
+  ): Promise<OdontogramaCargado>
   registrarEstadoPieza(pacienteId: number, estado: NuevoEstadoPieza): Promise<OdontogramaCargado>
   /** Quita un registro cargado por error (solo en el inicial abierto). */
   quitarEstadoPieza(
@@ -91,11 +96,12 @@ export const odontogramaRepository: IOdontogramaRepository = {
   async obtenerOdontograma(
     pacienteId: number,
     tipo: TipoOdontogramaApi,
+    hasta?: string,
   ): Promise<OdontogramaCargado> {
     try {
       const { data } = await apiClient.get<OdontogramaEstadoApi>(
         `/api/odontograma/pacientes/${pacienteId}`,
-        { params: { tipo } },
+        { params: { tipo, hasta } },
       )
       return mapearRespuestaAEstado(data)
     } catch (error) {

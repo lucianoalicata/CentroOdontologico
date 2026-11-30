@@ -15,3 +15,14 @@ public record UsuarioSesionDto(
     int? SecretariaId);
 
 public record AuthResponseDto(string Token, DateTime ExpiraEn, UsuarioSesionDto Usuario);
+
+/// <summary>Alta de una cuenta de paciente desde el portal (con los datos de su ficha).</summary>
+public record RegistroPacienteDto(
+    string Email,
+    string Password,
+    string Nombre,
+    string Apellido,
+    string Dni,
+    string Telefono,
+    DateOnly FechaNacimiento,
+    string? Domicilio = null);

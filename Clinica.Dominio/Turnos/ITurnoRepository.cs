@@ -17,4 +17,7 @@ public interface ITurnoRepository
     /// Devuelve 0 si todavía no hay entre-turnos ese día.
     /// </summary>
     Task<int> ObtenerUltimoOrdenEntreTurnoAsync(int odontologoId, DateOnly fecha, CancellationToken ct = default);
+
+    /// <summary>Turnos del paciente en cualquier estado, del más reciente al más antiguo.</summary>
+    Task<IReadOnlyList<Turno>> ListarPorPacienteAsync(int pacienteId, CancellationToken ct = default);
 }

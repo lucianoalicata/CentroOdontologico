@@ -13,12 +13,14 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar, corregir y cerrar el odontograma |
 | `SoloAdministrador` | A | Alta, edición, baja y reactivación de prestaciones y obras sociales; listados completos |
 | `GestionCobros` | S, A | Pagos, cuotas, cargos manuales y anulaciones; presentaciones a obras sociales |
+| `SoloPaciente` | P | Portal del paciente (`/api/portal`), siempre sobre su propio perfil |
 | Autenticado | S, O, A, P | Turnos: la regla por rol y pertenencia está en cada caso de uso |
 
 ## Endpoints
 
 | Endpoint | S | O | A | P |
 |---|---|---|---|---|
+| `POST /api/auth/login`, `POST /api/auth/registro` | Anónimo | Anónimo | Anónimo | Anónimo |
 | `GET /api/auth/me` | Sí | Sí | Sí | Sí |
 | `GET, POST /api/pacientes` (con `?inactivos=true`, los dados de baja) | Sí | Sí | Sí | No |
 | `GET, PUT, DELETE /api/pacientes/{id}`, `PATCH .../reactivar` | Sí | Sí | Sí | No |
@@ -48,6 +50,11 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `POST /api/turnos/entre-turnos` | Sí | Solo en su agenda | Sí | No |
 | `GET /api/turnos/{id}` | Sí | Turnos propios | Sí | Turnos propios |
 | `POST /api/turnos/{id}/iniciar`, `/finalizar`, `/ausente`, `/vincular-paciente` | Sí | Turnos propios | Sí | No |
-| `POST /api/turnos/{id}/cancelar` | Sí | Turnos propios | Sí | Turnos propios |
+| `POST /api/turnos/{id}/cancelar` | Sí | Turnos propios | Sí | Turnos propios (24 h antes) |
+| `POST /api/notificaciones/recordatorios` | No | No | Sí | No |
+| `GET /api/portal/odontologos`, `GET .../odontologos/{id}/disponibilidad` | No | No | No | Sí |
+| `GET, POST /api/portal/turnos`, `POST .../turnos/{id}/cancelar` | No | No | No | Sí (propios) |
+| `GET /api/portal/atenciones`, `/odontograma`, `/cuenta`, `/cobertura` | No | No | No | Sí (propios) |
+| `POST /api/portal/cargos/{id}/pago-en-linea` | No | No | No | Sí (cargos propios) |
 
 Las restricciones "propios" las aplican los casos de uso (`AccionesTurnoService`, `ObtenerTurnoUseCase`, `ConsultarAgendaUseCase`, `CrearEntreTurnoUseCase`) y están cubiertas por sus pruebas unitarias.
