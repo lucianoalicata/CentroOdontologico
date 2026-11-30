@@ -3,8 +3,9 @@
 import type { ValoresInicialesPaciente } from '../pacientes/types'
 import type { EstadoTurno, TurnoAgendaItemDto, TurnoItemDto } from './types'
 
+/** Etiqueta y color de cada estado. El color es el mismo en todas las pantallas (personal y portal). */
 export const ETIQUETA_ESTADO: Record<EstadoTurno, { etiqueta: string; color: string }> = {
-  Pendiente: { etiqueta: 'Pendiente', color: 'blue' },
+  Pendiente: { etiqueta: 'Pendiente', color: 'clinica' },
   EnCurso: { etiqueta: 'En atención', color: 'orange' },
   Finalizado: { etiqueta: 'Finalizado', color: 'green' },
   Ausente: { etiqueta: 'Ausente', color: 'gray' },
