@@ -109,6 +109,8 @@ public class HistoriaClinicaCasosDeUsoTests
         Assert.True(lista[0].FueCorregida);
         Assert.Equal(correccion.Id, lista[0].CorregidaPorEntradaId);
         Assert.Equal("Díaz, Carolina", lista[0].Odontologo);
+        Assert.False(lista[0].PuedeCorregir); // ya fue corregida
+        Assert.True(lista[1].PuedeCorregir);  // la última versión, del mismo profesional
         Assert.Equal(correccion.Id, lista[1].Id);
         Assert.False(lista[1].FueCorregida);
         Assert.Equal(original.Id, lista[1].CorrigeEntradaId);
@@ -206,6 +208,17 @@ public class HistoriaClinicaCasosDeUsoTests
     {
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
             Alertas(FakeUsuarioActual.Administrador()).EjecutarAsync(Paciente, new ActualizarAlertasDto("x")));
+    }
+
+    [Fact]
+    public async Task ListarEvolucion_CuandoLaEntradaEsDeOtroProfesional_EntoncesNoLaOfreceParaCorregir()
+    {
+        var historia = _historias.Sembrar(Paciente);
+        _historias.SembrarEntrada(historia, odontologoId: 99, "Control");
+
+        var lista = await Evolucion(Odonto()).EjecutarAsync(Paciente);
+
+        Assert.False(Assert.Single(lista).PuedeCorregir);
     }
 
     // ---------- Atenciones del paciente (portal) ----------

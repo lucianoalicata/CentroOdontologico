@@ -47,6 +47,6 @@ public class ListarEvolucionUseCase
 
         var entradas = await _historias.ListarEntradasAsync(historia.Id, ct);
         var nombres = await _profesionales.ObtenerNombresOdontologosAsync(entradas.Select(e => e.OdontologoId), ct);
-        return HistoriaClinicaMapeo.EntradasADto(entradas, nombres);
+        return HistoriaClinicaMapeo.EntradasADto(entradas, nombres, _usuario.OdontologoId);
     }
 }

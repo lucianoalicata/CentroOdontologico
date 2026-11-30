@@ -63,6 +63,16 @@ public class HistoriaClinicaPaciente : Entidad
         return entrada;
     }
 
+    /// <summary>
+    /// True si el odontólogo puede corregir la entrada: es su autor y la entrada no fue corregida
+    /// todavía. Es la misma regla que aplica <see cref="AgregarEntrada"/>; se expone para que la
+    /// interfaz ofrezca la acción solo cuando corresponde.
+    /// </summary>
+    public static bool AdmiteCorreccion(EntradaHistoriaClinica entrada, int odontologoId, bool yaCorregida) =>
+        EsAutor(entrada, odontologoId) && !yaCorregida;
+
+    private static bool EsAutor(EntradaHistoriaClinica entrada, int odontologoId) => entrada.OdontologoId == odontologoId;
+
     /// <summary>Id de la entrada que corrige a la indicada, o null si no fue corregida.</summary>
     public int? CorreccionDe(int entradaId) =>
         _entradas.Where(e => e.CorrigeEntradaId == entradaId).Select(e => (int?)e.Id).Max();
@@ -72,7 +82,7 @@ public class HistoriaClinicaPaciente : Entidad
         var original = _entradas.FirstOrDefault(e => e.Id == corrigeEntradaId)
             ?? throw new DomainException("La entrada que se quiere corregir no pertenece a esta historia clínica.");
 
-        if (original.OdontologoId != odontologoId)
+        if (!EsAutor(original, odontologoId))
             throw new DomainException("Solo el profesional que registró la entrada puede corregirla.");
 
         if (CorreccionDe(corrigeEntradaId) is { } corrector)

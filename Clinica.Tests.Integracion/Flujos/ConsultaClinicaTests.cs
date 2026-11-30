@@ -59,6 +59,9 @@ public class ConsultaClinicaTests
         var primera = evolucion.EnumerateArray().Single(e => e.GetProperty("id").GetInt32() == originalId);
         Assert.Equal(correccionId, primera.GetProperty("corregidaPorEntradaId").GetInt32());
         Assert.False(string.IsNullOrEmpty(primera.GetProperty("odontologo").GetString()));
+        Assert.False(primera.GetProperty("puedeCorregir").GetBoolean());
+        var ultima = evolucion.EnumerateArray().Single(e => e.GetProperty("id").GetInt32() == correccionId);
+        Assert.True(ultima.GetProperty("puedeCorregir").GetBoolean());
     }
 
     [Fact]

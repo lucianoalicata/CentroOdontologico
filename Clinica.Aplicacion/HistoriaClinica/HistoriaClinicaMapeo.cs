@@ -31,15 +31,22 @@ public static class HistoriaClinicaMapeo
         odontologo,
         corregidaPor);
 
+    /// <param name="odontologoActualId">Odontólogo de la sesión, para indicar qué entradas puede corregir.</param>
     public static IReadOnlyList<EntradaHistoriaClinicaDto> EntradasADto(
-        IReadOnlyList<EntradaHistoriaClinica> entradas, IReadOnlyDictionary<int, string>? odontologos = null)
+        IReadOnlyList<EntradaHistoriaClinica> entradas,
+        IReadOnlyDictionary<int, string>? odontologos = null,
+        int? odontologoActualId = null)
     {
         var correcciones = Correcciones(entradas);
         return entradas
-            .Select(e => EntradaADto(
-                e,
-                correcciones.TryGetValue(e.Id, out var corrector) ? corrector : null,
-                odontologos?.GetValueOrDefault(e.OdontologoId)))
+            .Select(e =>
+            {
+                int? corrector = correcciones.TryGetValue(e.Id, out var id) ? id : null;
+                var dto = EntradaADto(e, corrector, odontologos?.GetValueOrDefault(e.OdontologoId));
+                var puede = odontologoActualId is { } actual
+                    && HistoriaClinicaPaciente.AdmiteCorreccion(e, actual, corrector.HasValue);
+                return dto with { PuedeCorregir = puede };
+            })
             .ToList();
     }
 
