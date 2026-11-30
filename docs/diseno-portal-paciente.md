@@ -29,6 +29,7 @@ Bloque S1-52 a S1-54. Sigue `CONVENCIONES-DOMINIO.md`: los módulos se referenci
 | Odontograma | Inicial y evolutivo en modo lectura, también a la fecha de cada atención, con el detalle y el historial de cada pieza (ver `diseno-odontograma-portal.md`); si no existe no se crea | Odontograma |
 | Cuenta | Cargos saldados y pendientes, cuotas, pagos y saldo total | Pagos |
 | Cobertura | Obras sociales, número de afiliado y estado de verificación | Obras sociales |
+| Mis datos | Datos de la ficha en lectura; cambio de teléfono, email (con contraseña) y contraseña (ver `diseno-ficha-paneles.md`) | Identidad |
 
 La Ley 26.529 reconoce al paciente como titular de su historia clínica, por eso el portal muestra las observaciones de cada atención. Los adjuntos quedan fuera de este bloque.
 

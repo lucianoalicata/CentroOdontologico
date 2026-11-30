@@ -86,6 +86,7 @@ Un entre-turno permite incorporar a un paciente sin ocupar una franja horaria de
 | **Portal del paciente y consulta clínica (S1-52 a S1-54)** | Registro e inicio de sesión del paciente, reserva y cancelación de turnos en línea, atenciones, odontograma, cuenta y cobertura en el portal; atenciones anteriores y odontograma por fecha en la atención, correcciones auditables; contratos para pago en línea y recordatorios; identidad visual clínica. | Completado |
 | **Historial de turnos (S1-56)** | Búsqueda de turnos atendidos por fecha, profesional, paciente, estado y cobertura (incluida la bandeja de atenciones sin facturar), detalle administrativo sin datos clínicos y acceso a la atención o a la cuenta según el rol. | Completado |
 | **Odontogramas pasados en el portal (S1-57)** | El paciente ve su odontograma como estaba el día de cada atención, los cambios registrados en cada consulta (pieza, cara, condición, etapa y observaciones) y el detalle de cada pieza con su historial; el mismo panel de pieza se usa en la vista de lectura del odontólogo. | Completado |
+| **Ficha del paciente y paneles por rol (S1-58)** | Ficha unificada con pestañas (datos, turnos, historia clínica y odontograma para el personal clínico, cuenta y cobertura, presupuestos), paneles de inicio de la recepción (turnos por profesional, llegadas, pendientes de facturar y cobros) y del odontólogo (agenda, pacientes recientes y alertas médicas), y "Mis datos" en el portal (teléfono, email y contraseña). | Completado |
 | **Posterior** | Pasarela de pago real, envío real de recordatorios (email o WhatsApp), recuperación de contraseña y liquidación a profesionales. | Planificado |
 
 ---
@@ -218,6 +219,7 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 | [`docs/diseno-cobertura-cuenta-corriente.md`](docs/diseno-cobertura-cuenta-corriente.md) | Modelo de obras sociales, presentaciones, presupuestos, cargos, cuotas y pagos. |
 | [`docs/diseno-historial-turnos.md`](docs/diseno-historial-turnos.md) | Búsqueda de turnos atendidos, filtros, permisos por rol y detalle administrativo. |
 | [`docs/diseno-odontograma-portal.md`](docs/diseno-odontograma-portal.md) | Odontograma a una fecha, historial de pieza y cambios por atención en el portal del paciente. |
+| [`docs/diseno-ficha-paneles.md`](docs/diseno-ficha-paneles.md) | Ficha unificada del paciente, paneles de inicio por rol y "Mis datos" del portal. |
 | [`docs/diseno-portal-paciente.md`](docs/diseno-portal-paciente.md) | Registro y portal del paciente, reglas de reserva en línea, correcciones de la historia clínica e integraciones futuras. |
 | [`docs/matriz-autorizacion.md`](docs/matriz-autorizacion.md) | Qué rol puede usar cada endpoint (verificada por pruebas de integración). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo de ramas, commits y pull requests. |
