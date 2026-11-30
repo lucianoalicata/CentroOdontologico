@@ -105,6 +105,9 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/presentaciones/{Inexistente}/presentar", Cobros, null),
         ("POST", $"/api/presentaciones/{Inexistente}/items/1/resultado", Cobros, new { aceptado = true }),
 
+        // Notificaciones
+        ("POST", "/api/notificaciones/recordatorios", SoloAdministrador, null),
+
         // Portal del paciente
         ("GET", "/api/portal/odontologos", SoloPaciente, null),
         ("GET", $"/api/portal/odontologos/{Inexistente}/disponibilidad", SoloPaciente, null),

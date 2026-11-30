@@ -7,6 +7,8 @@ using Clinica.Aplicacion.HistoriaClinica.Servicios;
 using Clinica.Aplicacion.Identidad.Puertos;
 using Clinica.Aplicacion.Identidad.Servicios;
 using Clinica.Aplicacion.Identidad;
+using Clinica.Aplicacion.Notificaciones.Puertos;
+using Clinica.Aplicacion.Notificaciones.Servicios;
 using Clinica.Aplicacion.ObrasSociales.Puertos;
 using Clinica.Aplicacion.ObrasSociales.Servicios;
 using Clinica.Aplicacion.Odontograma.Puertos;
@@ -30,6 +32,7 @@ using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Consultas;
 using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
+using Clinica.Infraestructura.Notificaciones;
 using Clinica.Infraestructura.ObrasSociales.Consultas;
 using Clinica.Infraestructura.ObrasSociales.Datos;
 using Clinica.Infraestructura.ObrasSociales.Repositorios;
@@ -197,6 +200,11 @@ builder.Services.AddScoped<IConsultaPresentaciones, ConsultaPresentaciones>();
 builder.Services.AddScoped<CuentaCorrienteService>();
 builder.Services.AddScoped<CuentaPacienteService>();
 builder.Services.AddScoped<IPasarelaPago, PasarelaPagoDeshabilitada>();
+
+// Notificaciones: recordatorios de turno (hoy quedan en el registro de la aplicación)
+builder.Services.AddScoped<IConsultaTurnosARecordar, ConsultaTurnosARecordar>();
+builder.Services.AddScoped<INotificador, NotificadorRegistro>();
+builder.Services.AddScoped<EnviarRecordatoriosUseCase>();
 builder.Services.AddScoped<PresupuestoService>();
 builder.Services.AddScoped<ObtenerHistorialPiezaUseCase>();
 
