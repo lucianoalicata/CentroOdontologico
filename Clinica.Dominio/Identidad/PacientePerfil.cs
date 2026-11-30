@@ -62,6 +62,12 @@ public class PacientePerfil : EntidadConBorradoLogico
         Domicilio = domicilioValido;
     }
 
+    /// <summary>
+    /// Confirma que quien crea una cuenta es el titular de la ficha: además del DNI, la fecha de
+    /// nacimiento debe coincidir con la registrada por la clínica.
+    /// </summary>
+    public bool CoincideIdentidad(DateOnly fechaNacimiento) => FechaNacimiento == fechaNacimiento;
+
     public void VincularUsuario(int usuarioId)
     {
         if (UsuarioId.HasValue)

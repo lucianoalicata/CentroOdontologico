@@ -21,4 +21,10 @@ public class UsuarioRepository : IUsuarioRepository
         _db.Set<Usuario>()
             .Include(u => u.Roles)
             .FirstOrDefaultAsync(u => u.Id == id, ct);
+
+    public Task<bool> ExisteEmailAsync(string email, CancellationToken ct = default) =>
+        _db.Set<Usuario>().IgnoreQueryFilters().AnyAsync(u => u.Email == email, ct);
+
+    public async Task AgregarAsync(Usuario usuario, CancellationToken ct = default) =>
+        await _db.Set<Usuario>().AddAsync(usuario, ct);
 }

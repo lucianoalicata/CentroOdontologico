@@ -137,6 +137,15 @@ public class AuthServiceTests
 
         public Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
             Task.FromResult(_lista.FirstOrDefault(u => u.Id == id));
+
+        public Task<bool> ExisteEmailAsync(string email, CancellationToken ct = default) =>
+            Task.FromResult(_lista.Any(u => u.Email == email));
+
+        public Task AgregarAsync(Usuario usuario, CancellationToken ct = default)
+        {
+            _lista.Add(usuario);
+            return Task.CompletedTask;
+        }
     }
 
     private class FakePerfiles : IPerfilRepository

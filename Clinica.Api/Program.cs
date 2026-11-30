@@ -122,6 +122,8 @@ builder.Services.AddScoped<IPerfilRepository, PerfilRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtProvider, JwtProvider>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<RegistrarCuentaPacienteUseCase>();
+builder.Services.AddScoped<IEjecutorTransacciones, EjecutorTransacciones>();
 builder.Services.AddScoped<IPacienteRepository, PacienteRepository>();
 builder.Services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ClinicaDbContext>());
 builder.Services.AddScoped<IPacienteService, PacienteService>();
