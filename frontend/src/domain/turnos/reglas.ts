@@ -21,6 +21,11 @@ export function puedeContinuarAtencion(item: TurnoAgendaItemDto): boolean {
   return item.turno.estado === 'EnCurso'
 }
 
+/** Un turno finalizado con ficha vinculada se puede revisar (la atención queda en modo lectura). */
+export function puedeVerAtencion(item: TurnoAgendaItemDto): boolean {
+  return item.turno.estado === 'Finalizado' && item.tieneFicha
+}
+
 /** Cancelar y marcar ausente solo se permiten sobre turnos pendientes. */
 export function puedeGestionarEnRecepcion(estado: EstadoTurno): boolean {
   return estado === 'Pendiente'
