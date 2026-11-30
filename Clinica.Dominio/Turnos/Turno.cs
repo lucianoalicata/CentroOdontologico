@@ -174,19 +174,29 @@ public class Turno : Entidad
     }
 
     /// <summary>
-    /// Deja constancia de que el turno se pasó a otro: queda cancelado con el motivo
-    /// "Reprogramado" y referencia al turno nuevo.
+    /// Deja el turno cancelado con el motivo "Reprogramado" para liberar su horario. Después se
+    /// informa el turno nuevo con <see cref="AsignarTurnoReprogramado"/>.
     /// </summary>
-    public void MarcarReprogramado(int nuevoTurnoId, int usuarioId)
+    public void MarcarReprogramado(int usuarioId)
     {
         if (Tipo != TipoTurno.Programado)
             throw new DomainException("Solo se reprograma un turno programado.");
         if (Estado != EstadoTurno.Pendiente)
             throw new DomainException("Solo se puede reprogramar un turno pendiente.");
+
+        Cancelar(MotivoReprogramacion, usuarioId);
+    }
+
+    /// <summary>Referencia al turno que reemplaza a este (solo en un turno reprogramado).</summary>
+    public void AsignarTurnoReprogramado(int nuevoTurnoId)
+    {
+        if (Estado != EstadoTurno.Cancelado || MotivoCancelacion != MotivoReprogramacion)
+            throw new DomainException("El turno no fue reprogramado.");
+        if (ReprogramadoATurnoId.HasValue)
+            throw new DomainException("El turno ya tiene asignado el turno que lo reemplaza.");
         if (Guard.IdValido(nuevoTurnoId, "Turno nuevo") == Id)
             throw new DomainException("El turno nuevo debe ser distinto del original.");
 
-        Cancelar(MotivoReprogramacion, usuarioId);
         ReprogramadoATurnoId = nuevoTurnoId;
     }
 

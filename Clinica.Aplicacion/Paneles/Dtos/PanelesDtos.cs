@@ -13,7 +13,8 @@ public record TurnoPanelDto(
     string Paciente,
     int OdontologoId,
     string Odontologo,
-    string? Motivo);
+    string? Motivo,
+    string? HoraLlegada = null);
 
 /// <summary>Turnos del día de un profesional, en total y por estado.</summary>
 public record ResumenProfesionalDto(
@@ -37,7 +38,8 @@ public record PanelRecepcionDto(
     IReadOnlyList<TurnoPanelDto> ProximasLlegadas,
     int PendientesFacturar,
     int DiasPendientesFacturar,
-    CobrosDelDiaDto Cobros);
+    CobrosDelDiaDto Cobros,
+    int EnEspera = 0);
 
 public record PacienteRecienteDto(int PacienteId, string Paciente, DateOnly UltimaAtencion);
 

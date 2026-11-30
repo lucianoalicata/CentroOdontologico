@@ -74,6 +74,18 @@ public class AccionesTurnoService : IAccionesTurnoService
         return await GuardarAsync(turno, ct);
     }
 
+    public async Task<TurnoDto> RegistrarLlegadaAsync(int turnoId, CancellationToken ct = default)
+    {
+        var turno = await ObtenerAsync(turnoId, ct);
+        VerificarPermiso(turno);
+
+        if (turno.Fecha != Hoy())
+            throw new DomainException("Solo se registra la llegada de un turno del día.");
+
+        turno.RegistrarLlegada(TimeOnly.FromDateTime(_reloj.AhoraEnClinica));
+        return await GuardarAsync(turno, ct);
+    }
+
     public async Task<TurnoDto> MarcarAusenteAsync(int turnoId, CancellationToken ct = default)
     {
         var turno = await ObtenerAsync(turnoId, ct);

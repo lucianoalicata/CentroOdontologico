@@ -137,6 +137,8 @@ public class MatrizAutorizacionTests
         ("POST", "/api/turnos/entre-turnos", Personal,
             new { odontologoId = "{od}", fecha = "2099-01-05", nombre = "Matriz", telefono = "1100000000" }),
         ("GET", $"/api/turnos/{Inexistente}", Autenticados, null),
+        ("POST", $"/api/turnos/{Inexistente}/llegada", Personal, null),
+        ("POST", $"/api/turnos/{Inexistente}/reprogramar", Personal, new { fecha = "2030-01-07", horaInicio = "09:00" }),
         ("POST", $"/api/turnos/{Inexistente}/iniciar", Autenticados, null),
         ("POST", $"/api/turnos/{Inexistente}/finalizar", Autenticados, null),
         ("POST", $"/api/turnos/{Inexistente}/ausente", Autenticados, null),

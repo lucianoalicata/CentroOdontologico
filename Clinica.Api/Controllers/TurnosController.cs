@@ -25,6 +25,7 @@ public class TurnosController : ControllerBase
     private readonly IDisponibilidadService _disponibilidad;
     private readonly HistorialTurnosService _historial;
     private readonly ListarTurnosDePacienteUseCase _turnosDePaciente;
+    private readonly ReprogramarTurnoUseCase _reprogramar;
 
     public TurnosController(
         ConsultarAgendaUseCase consultarAgenda,
@@ -34,8 +35,10 @@ public class TurnosController : ControllerBase
         ProgramarTurnoUseCase programarTurno,
         IDisponibilidadService disponibilidad,
         HistorialTurnosService historial,
-        ListarTurnosDePacienteUseCase turnosDePaciente)
+        ListarTurnosDePacienteUseCase turnosDePaciente,
+        ReprogramarTurnoUseCase reprogramar)
     {
+        _reprogramar = reprogramar;
         _historial = historial;
         _turnosDePaciente = turnosDePaciente;
         _consultarAgenda = consultarAgenda;
@@ -154,6 +157,27 @@ public class TurnosController : ControllerBase
         [FromBody] VincularPacienteRequest request,
         CancellationToken ct = default) =>
         Ok(await _accionesTurno.VincularPacienteAsync(turnoId, request.PacienteId, ct));
+
+    /// <summary>Registra la llegada del paciente a la clínica (turno pendiente del día).</summary>
+    [HttpPost("{turnoId:int}/llegada")]
+    [Authorize(Policy = Politicas.SoloPersonal)]
+    [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<TurnoDto>> RegistrarLlegada(int turnoId, CancellationToken ct = default) =>
+        Ok(await _accionesTurno.RegistrarLlegadaAsync(turnoId, ct));
+
+    /// <summary>
+    /// Reprograma un turno pendiente a otra franja libre. Devuelve el turno nuevo; el original queda
+    /// cancelado como "Reprogramado" y ambos quedan vinculados.
+    /// </summary>
+    [HttpPost("{turnoId:int}/reprogramar")]
+    [Authorize(Policy = Politicas.SoloPersonal)]
+    [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TurnoDto>> Reprogramar(
+        int turnoId, ReprogramarTurnoDto dto, CancellationToken ct = default) =>
+        Ok(await _reprogramar.EjecutarAsync(turnoId, dto, ct));
 
     [HttpPost("{turnoId:int}/cancelar")]
     [ProducesResponseType<TurnoDto>(StatusCodes.Status200OK)]
