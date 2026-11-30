@@ -4,6 +4,7 @@ export const RUTAS = {
   login: '/login',
   registro: '/registro',
   odontologo: '/odontologo',
+  inicioOdontologo: '/odontologo/inicio',
   atencion: '/atencion/:turnoId',
   secretaria: '/secretaria',
   agendaRecepcion: '/recepcion/agenda',
@@ -41,8 +42,8 @@ export const rutaOdontograma = (pacienteId: number) => `/pacientes/${pacienteId}
 
 // Si un usuario tiene varios roles, se usa el primero de esta lista
 const PRIORIDAD: { rol: Rol; ruta: string }[] = [
-  { rol: 'Odontologo', ruta: RUTAS.odontologo },
-  { rol: 'Secretaria', ruta: RUTAS.agendaRecepcion },
+  { rol: 'Odontologo', ruta: RUTAS.inicioOdontologo },
+  { rol: 'Secretaria', ruta: RUTAS.secretaria },
   { rol: 'Administrador', ruta: RUTAS.administrador },
   { rol: 'Paciente', ruta: RUTAS.paciente },
 ]

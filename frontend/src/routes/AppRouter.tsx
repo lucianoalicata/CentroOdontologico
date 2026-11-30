@@ -78,6 +78,12 @@ const CuentaCoberturaPage = lazy(() =>
 const HistorialTurnosPage = lazy(() =>
   import('../features/turnos/HistorialTurnosPage').then((m) => ({ default: m.HistorialTurnosPage })),
 )
+const InicioRecepcionPage = lazy(() =>
+  import('../features/inicio/InicioRecepcionPage').then((m) => ({ default: m.InicioRecepcionPage })),
+)
+const InicioOdontologoPage = lazy(() =>
+  import('../features/inicio/InicioOdontologoPage').then((m) => ({ default: m.InicioOdontologoPage })),
+)
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
@@ -111,16 +117,12 @@ export function AppRouter() {
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria']} />}>
-            {/* La recepción trabaja sobre la agenda del día; se conserva la ruta anterior. */}
-            <Route
-              path={RUTAS.secretaria}
-              element={<Navigate to={RUTAS.agendaRecepcion} replace />}
-            />
             <Route path={RUTAS.agendaRecepcion} element={<AgendaRecepcionPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Odontologo']} />}>
             <Route path={RUTAS.odontologo} element={<AgendaOdontologoPage />} />
+            <Route path={RUTAS.inicioOdontologo} element={<InicioOdontologoPage />} />
             <Route path={RUTAS.atencion} element={<AtencionPage />} />
           </Route>
           <Route element={<RutaProtegida roles={['Paciente']} />}>
@@ -133,6 +135,7 @@ export function AppRouter() {
 
           {/* Cobros y presentaciones a obras sociales: secretaría y administrador */}
           <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
+            <Route path={RUTAS.secretaria} element={<InicioRecepcionPage />} />
             <Route path={RUTAS.presentaciones} element={<PresentacionesPage />} />
           </Route>
 

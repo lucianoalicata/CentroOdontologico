@@ -4,6 +4,7 @@ import {
   IconCalendarPlus,
   IconCalendarTime,
   IconClock,
+  IconDoorEnter,
   IconFileInvoice,
   IconHeartbeat,
   IconHistory,
@@ -26,12 +27,14 @@ export interface ItemMenu {
 // Cada módulo agrega acá sus pantallas, en la sección del rol que corresponda.
 const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   Odontologo: [
+    { etiqueta: 'Inicio', ruta: RUTAS.inicioOdontologo, icono: IconHome },
     { etiqueta: 'Mi agenda', ruta: RUTAS.odontologo, icono: IconCalendarTime },
     { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
     { etiqueta: 'Horarios', ruta: RUTAS.disponibilidad, icono: IconClock },
   ],
   Secretaria: [
+    { etiqueta: 'Inicio', ruta: RUTAS.secretaria, icono: IconHome },
     { etiqueta: 'Agenda del día', ruta: RUTAS.agendaRecepcion, icono: IconCalendarEvent },
     { etiqueta: 'Turnos atendidos', ruta: RUTAS.historialTurnos, icono: IconHistory },
     { etiqueta: 'Pacientes', ruta: RUTAS.pacientes, icono: IconUsers },
@@ -40,6 +43,7 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
   ],
   Administrador: [
     { etiqueta: 'Administración', ruta: RUTAS.administrador, icono: IconLayoutDashboard },
+    { etiqueta: 'Recepción', ruta: RUTAS.secretaria, icono: IconDoorEnter },
     { etiqueta: 'Prestaciones', ruta: RUTAS.prestaciones, icono: IconList },
     { etiqueta: 'Obras sociales', ruta: RUTAS.obrasSociales, icono: IconBuildingHospital },
     { etiqueta: 'Presentaciones', ruta: RUTAS.presentaciones, icono: IconFileInvoice },
