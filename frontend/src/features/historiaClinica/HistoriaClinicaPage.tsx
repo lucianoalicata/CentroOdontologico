@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { Link, useParams } from 'react-router-dom'
-import { Anchor, Button, Center, Group, Loader, Stack, Text } from '@mantine/core'
+import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
 import { IconArrowLeft, IconDental, IconHistory, IconPlus } from '@tabler/icons-react'
 import { useAuth } from '../../auth/useAuth'
 import { useHistoriaClinica } from '../../application/historiaClinica/useHistoriaClinica'
@@ -60,11 +61,7 @@ export function HistoriaClinicaPage() {
   )
 
   if (cargando) {
-    return (
-      <Center py="xl">
-        <Loader />
-      </Center>
-    )
+    return <EstadoCargando filas={5} alto={24} />
   }
 
   if (!paciente || !historia) {

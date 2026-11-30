@@ -1,7 +1,7 @@
 import { Alert, Group, Paper, Stack, Text, TextInput } from '@mantine/core'
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
 import { EstadoVacio } from '../../atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../atoms/Spinner/Spinner'
 import { FilaTurnoOdontologo } from '../../molecules/FilaTurnoOdontologo/FilaTurnoOdontologo'
 
 interface AgendaDiaOdontologoProps {
@@ -49,7 +49,7 @@ export function AgendaDiaOdontologo({
       )}
 
       {cargando ? (
-        <Spinner altura={200} />
+        <EstadoCargando filas={4} alto={28} />
       ) : turnos.length === 0 ? (
         <Paper withBorder radius="md">
           <EstadoVacio mensaje="No hay turnos para la fecha seleccionada." />

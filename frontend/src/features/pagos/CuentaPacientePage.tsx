@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { Link, useParams } from 'react-router-dom'
 import { Anchor, Badge, Button, Group, Stack, Tabs, Text } from '@mantine/core'
 import {
@@ -17,7 +18,6 @@ import type { AtencionPendienteDto, CargoDto } from '../../domain/pagos/types'
 import type { AfiliacionDto } from '../../domain/obrasSociales/types'
 import { RUTAS } from '../../routes/rutas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
-import { Spinner } from '../../ui/atoms/Spinner/Spinner'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
 import { AtencionesPendientes } from '../../ui/organisms/CuentaCorriente/AtencionesPendientes'
@@ -95,7 +95,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
 
         <Tabs.Panel value="cuenta" pt="md">
           {cuenta.cargando && !cuenta.cuenta ? (
-            <Spinner altura={200} />
+            <EstadoCargando filas={4} alto={28} />
           ) : cuenta.cuenta ? (
             <Stack>
               <ResumenCuenta cuenta={cuenta.cuenta} />
@@ -133,7 +133,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
 
         <Tabs.Panel value="cobertura" pt="md">
           {coberturas.cargando ? (
-            <Spinner altura={200} />
+            <EstadoCargando filas={4} alto={28} />
           ) : (
             <PanelAfiliaciones
               afiliaciones={coberturas.afiliaciones}
@@ -148,7 +148,7 @@ function CuentaPaciente({ pacienteId }: { pacienteId: number }) {
 
         <Tabs.Panel value="presupuestos" pt="md">
           {presupuestos.cargando ? (
-            <Spinner altura={200} />
+            <EstadoCargando filas={4} alto={28} />
           ) : (
             <PanelPresupuestos
               presupuestos={presupuestos.presupuestos}
