@@ -46,6 +46,8 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/presentaciones`, `GET .../{id}`, `POST .../armar`, `.../presentar`, `.../items/{id}/cargado-en-portal`, `.../items/{id}/resultado` | Sí | No | Sí | No |
 | `GET /api/turnos/agenda` | Sí | Solo la propia | Sí | No |
 | `GET /api/turnos/franjas-libres` | Sí | Sí | Sí | Sí |
+| `GET /api/turnos/historial` | Sí | Solo los propios | Sí | No |
+| `GET /api/turnos/{id}/detalle-administrativo` (sin datos clínicos) | Sí | Turnos propios | Sí | No |
 | `POST /api/turnos/programados` | Sí | Solo en su agenda | Sí | Solo para sí mismo |
 | `POST /api/turnos/entre-turnos` | Sí | Solo en su agenda | Sí | No |
 | `GET /api/turnos/{id}` | Sí | Turnos propios | Sí | Turnos propios |
