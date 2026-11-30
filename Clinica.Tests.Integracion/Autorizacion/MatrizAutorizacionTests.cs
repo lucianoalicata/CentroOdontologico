@@ -35,6 +35,7 @@ public class MatrizAutorizacionTests
         ("GET", "/api/auth/me", Autenticados, null),
         ("GET", "/api/pacientes?pageIndex=1&pageSize=5", Personal, null),
         ("GET", $"/api/pacientes/{Inexistente}", Personal, null),
+        ("GET", $"/api/pacientes/{Inexistente}/turnos", Personal, null),
         ("POST", "/api/pacientes", Personal, new { }),
         ("PUT", $"/api/pacientes/{Inexistente}", Personal, new { }),
         ("DELETE", $"/api/pacientes/{Inexistente}", Personal, null),

@@ -165,6 +165,7 @@ builder.Services.AddScoped<TurnosPacienteService>();
 builder.Services.AddScoped<ProgramarTurnoUseCase>();
 builder.Services.AddScoped<TurnosPacienteService>();
 builder.Services.AddScoped<HistorialTurnosService>();
+builder.Services.AddScoped<ListarTurnosDePacienteUseCase>();
 builder.Services.AddScoped<IConsultaHistorialTurnos, ConsultaHistorialTurnos>();
 builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<CrearEntreTurnoUseCase>();

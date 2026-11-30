@@ -24,6 +24,7 @@ public class TurnosController : ControllerBase
     private readonly ProgramarTurnoUseCase _programarTurno;
     private readonly IDisponibilidadService _disponibilidad;
     private readonly HistorialTurnosService _historial;
+    private readonly ListarTurnosDePacienteUseCase _turnosDePaciente;
 
     public TurnosController(
         ConsultarAgendaUseCase consultarAgenda,
@@ -32,9 +33,11 @@ public class TurnosController : ControllerBase
         CrearEntreTurnoUseCase crearEntreTurno,
         ProgramarTurnoUseCase programarTurno,
         IDisponibilidadService disponibilidad,
-        HistorialTurnosService historial)
+        HistorialTurnosService historial,
+        ListarTurnosDePacienteUseCase turnosDePaciente)
     {
         _historial = historial;
+        _turnosDePaciente = turnosDePaciente;
         _consultarAgenda = consultarAgenda;
         _obtenerTurno = obtenerTurno;
         _accionesTurno = accionesTurno;
@@ -115,6 +118,15 @@ public class TurnosController : ControllerBase
     public async Task<ActionResult<TurnoDetalleAdministrativoDto>> ObtenerDetalleAdministrativo(
         int turnoId, CancellationToken ct = default) =>
         Ok(await _historial.ObtenerDetalleAsync(turnoId, ct));
+
+    /// <summary>Turnos de un paciente para su ficha (próximos y anteriores), sin datos clínicos.</summary>
+    [HttpGet("/api/pacientes/{pacienteId:int}/turnos")]
+    [Authorize(Policy = Politicas.SoloPersonal)]
+    [ProducesResponseType<IReadOnlyList<TurnoFichaDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<TurnoFichaDto>>> ListarDePaciente(
+        int pacienteId, CancellationToken ct = default) =>
+        Ok(await _turnosDePaciente.EjecutarAsync(pacienteId, ct));
 
     /// <summary>Detalle de un turno con el nombre del paciente (pantalla de atención).</summary>
     [HttpGet("{turnoId:int}")]
