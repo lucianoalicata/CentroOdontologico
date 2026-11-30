@@ -168,7 +168,6 @@ builder.Services.AddScoped<HistorialTurnosService>();
 builder.Services.AddScoped<IConsultaHistorialTurnos, ConsultaHistorialTurnos>();
 builder.Services.AddScoped<HorariosService>();
 builder.Services.AddScoped<CrearEntreTurnoUseCase>();
-builder.Services.AddScoped<IAccionesTurnoService, ...
 builder.Services.AddScoped<IAccionesTurnoService, AccionesTurnoService>();
 builder.Services.AddSingleton<IReloj, RelojClinica>();
 builder.Services.AddScoped<ConsultarAgendaUseCase>();
