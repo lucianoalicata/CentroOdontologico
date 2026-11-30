@@ -70,3 +70,22 @@ public record HistorialPiezaItemDto(
 );
 /// <summary>Condición del catálogo que se puede registrar en una pieza o superficie.</summary>
 public record CondicionDentalDto(int Id, string Codigo, string Nombre, bool AplicaPorSuperficie);
+
+/// <summary>Un registro del odontograma hecho en una atención: pieza, cara, condición, etapa y observaciones.</summary>
+public record CambioOdontogramaDto(
+    int EstadoPiezaId,
+    TipoOdontograma TipoOdontograma,
+    int CodigoFdi,
+    string CondicionCodigo,
+    string CondicionNombre,
+    SuperficieDental? Superficie,
+    EtapaPieza Etapa,
+    string? Observaciones,
+    DateTime FechaRegistro
+);
+
+/// <summary>Registros del odontograma asociados a una entrada de historia clínica (una atención).</summary>
+public record CambiosOdontogramaAtencionDto(
+    int EntradaHistoriaClinicaId,
+    IReadOnlyList<CambioOdontogramaDto> Cambios
+);

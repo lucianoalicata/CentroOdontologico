@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Badge,
   Box,
@@ -38,6 +38,11 @@ export interface OdontogramaVisorProps {
   /** Si se indica, quitar una marca lo resuelve quien usa el visor (por ejemplo, contra la API). */
   onQuitarMarca?: (marca: MarcaOdontograma) => void;
   puedeQuitarMarca?: (marca: MarcaOdontograma) => boolean;
+  /**
+   * En modo lectura, panel que reemplaza al resumen de la pieza seleccionada y se muestra al lado
+   * del dibujo (por ejemplo, DetallePiezaPanel con observaciones e historial).
+   */
+  panelPieza?: ReactNode;
 }
 
 /** Piezas temporales: cuadrantes 5 a 8 en notación FDI. */
@@ -60,6 +65,7 @@ export function OdontogramaVisor({
   onPiezaClick,
   onQuitarMarca,
   puedeQuitarMarca,
+  panelPieza,
 }: OdontogramaVisorProps) {
   const sugerida = denticionSugerida(edadPaciente);
   const [denticionInterna, setDenticionInterna] = useState<Denticion>(
@@ -157,7 +163,7 @@ export function OdontogramaVisor({
         />
       </Group>
 
-      <SimpleGrid cols={{ base: 1, md: soloLectura ? 1 : 2 }} spacing="md">
+      <SimpleGrid cols={{ base: 1, md: soloLectura && !panelPieza ? 1 : 2 }} spacing="md">
         <Paper withBorder p="md" radius="md" bg="gray.0">
           <Box maw={540} mx="auto">
             <BocaOdontogramaSvg
@@ -173,6 +179,8 @@ export function OdontogramaVisor({
           </Box>
         </Paper>
 
+        {soloLectura && panelPieza}
+
         {!soloLectura && (
           <PanelCondicionPieza
             piezaSeleccionada={piezaActual}
@@ -186,7 +194,7 @@ export function OdontogramaVisor({
         )}
       </SimpleGrid>
 
-      {soloLectura && piezaActual !== null && (
+      {soloLectura && !panelPieza && piezaActual !== null && (
         <Paper withBorder p="sm" radius="md">
           <Group justify="space-between" mb={marcasPiezaSeleccionada.length > 0 ? 'xs' : 0}>
             <Text size="sm" fw={700}>

@@ -26,7 +26,7 @@ Bloque S1-52 a S1-54. Sigue `CONVENCIONES-DOMINIO.md`: los módulos se referenci
 |---|---|---|
 | Turnos | Próximos y anteriores, con odontólogo, estado y cancelación | Turnos |
 | Atenciones | Consultas anteriores: fecha, profesional, prestaciones y observaciones; las corregidas se señalan | Historia clínica |
-| Odontograma | Inicial y evolutivo en modo lectura; si no existe no se crea | Odontograma |
+| Odontograma | Inicial y evolutivo en modo lectura, también a la fecha de cada atención, con el detalle y el historial de cada pieza (ver `diseno-odontograma-portal.md`); si no existe no se crea | Odontograma |
 | Cuenta | Cargos saldados y pendientes, cuotas, pagos y saldo total | Pagos |
 | Cobertura | Obras sociales, número de afiliado y estado de verificación | Obras sociales |
 

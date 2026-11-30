@@ -20,3 +20,15 @@ export function useOdontogramaEnFecha(
   )
   return { ...consulta, odontograma: consulta.datos }
 }
+
+/** Historial de una pieza del paciente (vista del profesional); sin pieza seleccionada no consulta. */
+export function useHistorialPieza(pacienteId: number, pieza: number | null) {
+  const consulta = useConsulta(
+    () =>
+      pieza === null
+        ? Promise.resolve([])
+        : odontogramaRepository.obtenerHistorialPieza(pacienteId, pieza),
+    [pacienteId, pieza],
+  )
+  return { ...consulta, historial: consulta.datos ?? [] }
+}

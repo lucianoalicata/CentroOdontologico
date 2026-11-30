@@ -153,4 +153,55 @@ public class PortalPacienteTests
         Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/atenciones")).EnumerateArray());
         Assert.Equal(HttpStatusCode.NotFound, (await otro.PostAsync($"/api/portal/cargos/{cargoId}/pago-en-linea", null)).StatusCode);
     }
+    [Fact]
+    public async Task Portal_CuandoElPacienteRevisaSuOdontogramaPasado_EntoncesVeLosCambiosDeCadaAtencion()
+    {
+        var odontologo = await _api.ClienteComoAsync(Rol.Odontologo);
+        var (paciente, pacienteId) = await NuevoPacienteConIdAsync("44000203");
+
+        // Sin odontograma: el historial y los cambios están vacíos y no se crea nada.
+        Assert.Empty((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/piezas/26/historial")).EnumerateArray());
+        Assert.Empty((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/cambios-por-atencion")).EnumerateArray());
+
+        // Una atención con un registro en la cara oclusal de la 26 y su observación.
+        var entrada = await odontologo.PostAsJsonAsync($"/api/pacientes/{pacienteId}/historia-clinica/entradas",
+            new { pacienteId, comentario = "Diagnóstico" });
+        entrada.EnsureSuccessStatusCode();
+        var entradaId = (await entrada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        (await odontologo.GetAsync($"/api/odontograma/pacientes/{pacienteId}")).EnsureSuccessStatusCode();
+        var condiciones = await odontologo.GetFromJsonAsync<JsonElement>("/api/odontograma/condiciones");
+        var caries = condiciones.EnumerateArray().Single(c => c.GetProperty("codigo").GetString() == "CAR").GetProperty("id").GetInt32();
+        (await odontologo.PostAsJsonAsync($"/api/odontograma/pacientes/{pacienteId}/piezas/estados", new
+        {
+            tipoOdontograma = "Inicial", codigoFdi = 26, condicionDentalId = caries, etapa = "Existente",
+            superficie = "Oclusal", observaciones = "Caries profunda", entradaHistoriaClinicaId = entradaId,
+        })).EnsureSuccessStatusCode();
+
+        var grupo = Assert.Single((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/cambios-por-atencion")).EnumerateArray());
+        Assert.Equal(entradaId, grupo.GetProperty("entradaHistoriaClinicaId").GetInt32());
+        var cambio = Assert.Single(grupo.GetProperty("cambios").EnumerateArray());
+        Assert.Equal(26, cambio.GetProperty("codigoFdi").GetInt32());
+        Assert.Equal("Oclusal", cambio.GetProperty("superficie").GetString());
+        Assert.Equal("Existente", cambio.GetProperty("etapa").GetString());
+        Assert.Equal("Caries profunda", cambio.GetProperty("observaciones").GetString());
+
+        var historial = Assert.Single((await paciente.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/piezas/26/historial")).EnumerateArray());
+        Assert.Equal("Caries profunda", historial.GetProperty("observaciones").GetString());
+
+        // Vista a una fecha: ayer todavía no había registros; hoy sí. Una fecha futura se rechaza.
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
+        var ayer = await paciente.GetFromJsonAsync<JsonElement>($"/api/portal/odontograma?tipo=Inicial&hasta={hoy.AddDays(-1):yyyy-MM-dd}");
+        Assert.Empty(ayer.GetProperty("piezas").EnumerateArray());
+        Assert.False(ayer.GetProperty("admiteRegistros").GetBoolean());
+        var alDia = await paciente.GetFromJsonAsync<JsonElement>($"/api/portal/odontograma?tipo=Inicial&hasta={hoy:yyyy-MM-dd}");
+        Assert.Single(alDia.GetProperty("piezas").EnumerateArray());
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await paciente.GetAsync($"/api/portal/odontograma?tipo=Inicial&hasta={hoy.AddDays(2):yyyy-MM-dd}")).StatusCode);
+
+        // Una pieza que no existe en la notación FDI se rechaza; otro paciente no ve estos registros.
+        Assert.Equal(HttpStatusCode.BadRequest, (await paciente.GetAsync("/api/portal/odontograma/piezas/19/historial")).StatusCode);
+        var otro = await NuevoPacienteAsync("44000204");
+        Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/piezas/26/historial")).EnumerateArray());
+        Assert.Empty((await otro.GetFromJsonAsync<JsonElement>("/api/portal/odontograma/cambios-por-atencion")).EnumerateArray());
+    }
 }

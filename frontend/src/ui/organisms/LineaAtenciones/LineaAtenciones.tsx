@@ -8,6 +8,8 @@ interface Props {
   atenciones: EntradaHistoriaClinicaDto[]
   /** Acción por atención (por ejemplo, ver el odontograma de esa fecha). */
   accion?: (atencion: EntradaHistoriaClinicaDto) => ReactNode
+  /** Contenido adicional por atención (por ejemplo, los cambios del odontograma). */
+  detalle?: (atencion: EntradaHistoriaClinicaDto) => ReactNode
   /** Oculta las observaciones (vista resumida). */
   sinComentario?: boolean
 }
@@ -16,7 +18,7 @@ interface Props {
  * Organism: atenciones en una línea de tiempo, de la más reciente a la más antigua. Las entradas
  * son inmutables: una corrección aparece como una atención nueva que señala a la que corrige.
  */
-export function LineaAtenciones({ atenciones, accion, sinComentario = false }: Props) {
+export function LineaAtenciones({ atenciones, accion, detalle, sinComentario = false }: Props) {
   const porId = new Map(atenciones.map((a) => [a.id, a]))
 
   return (
@@ -71,6 +73,7 @@ export function LineaAtenciones({ atenciones, accion, sinComentario = false }: P
                   ))}
                 </List>
               )}
+              {detalle?.(a)}
             </Stack>
           </Timeline.Item>
         )

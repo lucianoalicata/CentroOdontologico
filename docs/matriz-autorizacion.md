@@ -57,6 +57,7 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/portal/odontologos`, `GET .../odontologos/{id}/disponibilidad` | No | No | No | Sí |
 | `GET, POST /api/portal/turnos`, `POST .../turnos/{id}/cancelar` | No | No | No | Sí (propios) |
 | `GET /api/portal/atenciones`, `/odontograma`, `/cuenta`, `/cobertura` | No | No | No | Sí (propios) |
+| `GET /api/portal/odontograma/piezas/{fdi}/historial`, `/odontograma/cambios-por-atencion` | No | No | No | Sí (propios) |
 | `POST /api/portal/cargos/{id}/pago-en-linea` | No | No | No | Sí (cargos propios) |
 
-Las restricciones "propios" las aplican los casos de uso (`AccionesTurnoService`, `ObtenerTurnoUseCase`, `ConsultarAgendaUseCase`, `CrearEntreTurnoUseCase`) y están cubiertas por sus pruebas unitarias.
+Las restricciones "propios" las aplican los casos de uso (`AccionesTurnoService`, `ObtenerTurnoUseCase`, `ConsultarAgendaUseCase`, `CrearEntreTurnoUseCase`, `OdontogramaPacienteService`) y están cubiertas por sus pruebas unitarias.

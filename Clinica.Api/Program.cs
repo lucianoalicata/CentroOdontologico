@@ -177,7 +177,7 @@ builder.Services.AddScoped<ObtenerTurnoUseCase>();
 builder.Services.AddScoped<IOdontogramaRepository, OdontogramaRepository>();
 builder.Services.AddScoped<IConsultaPacientesOdontograma, ConsultaPacientesOdontograma>();
 builder.Services.AddScoped<ObtenerOdontogramaUseCase>();
-builder.Services.AddScoped<ConsultarOdontogramaPacienteUseCase>();
+builder.Services.AddScoped<OdontogramaPacienteService>();
 builder.Services.AddScoped<RegistrarEstadoPiezaUseCase>();
 builder.Services.AddScoped<CerrarOdontogramaInicialUseCase>();
 builder.Services.AddScoped<QuitarEstadoPiezaUseCase>();
