@@ -11,6 +11,7 @@ import {
   IconHome,
   IconLayoutDashboard,
   IconList,
+  IconUserCircle,
   IconUsers,
   IconWallet,
   type TablerIcon,
@@ -57,6 +58,7 @@ const MENU_POR_ROL: Record<Rol, ItemMenu[]> = {
     { etiqueta: 'Reservar turno', ruta: RUTAS.portalReservar, icono: IconCalendarPlus },
     { etiqueta: 'Mi salud bucal', ruta: RUTAS.portalSalud, icono: IconHeartbeat },
     { etiqueta: 'Cuenta y cobertura', ruta: RUTAS.portalCuenta, icono: IconWallet },
+    { etiqueta: 'Mis datos', ruta: RUTAS.portalMisDatos, icono: IconUserCircle },
   ],
 }
 

@@ -1,5 +1,10 @@
 import { apiClient } from '../http/apiClient'
 import type { EntradaHistoriaClinicaDto } from '../../domain/historiaClinica/types'
+import type {
+  ActualizarContactoDto,
+  CambiarContrasenaDto,
+  MisDatosDto,
+} from '../../domain/portal/misDatos'
 import type { AfiliacionDto } from '../../domain/obrasSociales/types'
 import type { CambiosAtencion } from '../../domain/odontograma/detallePieza'
 import { caraDesdeApi, type SuperficieApi } from '../../domain/odontograma/superficies'
@@ -136,5 +141,19 @@ export const portalRepository = {
   async listarCobertura(): Promise<AfiliacionDto[]> {
     const { data } = await apiClient.get<AfiliacionDto[]>('/api/portal/cobertura')
     return data
+  },
+
+  async obtenerMisDatos(): Promise<MisDatosDto> {
+    const { data } = await apiClient.get<MisDatosDto>('/api/portal/mis-datos')
+    return data
+  },
+
+  async actualizarContacto(dto: ActualizarContactoDto): Promise<MisDatosDto> {
+    const { data } = await apiClient.put<MisDatosDto>('/api/portal/mis-datos/contacto', dto)
+    return data
+  },
+
+  async cambiarContrasena(dto: CambiarContrasenaDto): Promise<void> {
+    await apiClient.post('/api/portal/mis-datos/contrasena', dto)
   },
 }

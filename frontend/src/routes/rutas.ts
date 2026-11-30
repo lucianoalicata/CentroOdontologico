@@ -15,6 +15,7 @@ export const RUTAS = {
   portalReservar: '/paciente/turnos/nuevo',
   portalSalud: '/paciente/salud',
   portalCuenta: '/paciente/cuenta',
+  portalMisDatos: '/paciente/mis-datos',
   pacientes: '/pacientes',
   disponibilidad: '/disponibilidad',
   prestaciones: '/prestaciones',

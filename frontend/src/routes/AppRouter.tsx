@@ -75,6 +75,9 @@ const SaludBucalPage = lazy(() =>
 const CuentaCoberturaPage = lazy(() =>
   import('../features/portal/CuentaCoberturaPage').then((m) => ({ default: m.CuentaCoberturaPage })),
 )
+const MisDatosPage = lazy(() =>
+  import('../features/portal/MisDatosPage').then((m) => ({ default: m.MisDatosPage })),
+)
 const HistorialTurnosPage = lazy(() =>
   import('../features/turnos/HistorialTurnosPage').then((m) => ({ default: m.HistorialTurnosPage })),
 )
@@ -131,6 +134,7 @@ export function AppRouter() {
             <Route path={RUTAS.portalReservar} element={<ReservarTurnoPage />} />
             <Route path={RUTAS.portalSalud} element={<SaludBucalPage />} />
             <Route path={RUTAS.portalCuenta} element={<CuentaCoberturaPage />} />
+            <Route path={RUTAS.portalMisDatos} element={<MisDatosPage />} />
           </Route>
 
           {/* Cobros y presentaciones a obras sociales: secretaría y administrador */}
