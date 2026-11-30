@@ -4,6 +4,7 @@ import {
   puedeContinuarAtencion,
   puedeGestionarEnRecepcion,
   puedeIniciarAtencion,
+  puedeVerAtencion,
   valoresInicialesDesdeTurno,
 } from './reglas'
 import type { TurnoAgendaItemDto, TurnoItemDto } from './types'
@@ -101,5 +102,14 @@ describe('valoresInicialesDesdeTurno', () => {
     const valores = valoresInicialesDesdeTurno(turno({ pacienteWalkInNombre: 'Juan' }))
 
     expect(valores).toEqual({ nombre: 'Juan', apellido: '', telefono: '', dni: '' })
+  })
+})
+
+describe('puedeVerAtencion', () => {
+  it('puedeVerAtencion_CuandoElTurnoFinalizoConFicha_EntoncesSePuedeRevisar', () => {
+    const base = { turno: { estado: 'Finalizado' }, tieneFicha: true, nombrePaciente: 'X' }
+    expect(puedeVerAtencion(base as never)).toBe(true)
+    expect(puedeVerAtencion({ ...base, tieneFicha: false } as never)).toBe(false)
+    expect(puedeVerAtencion({ ...base, turno: { estado: 'Ausente' } } as never)).toBe(false)
   })
 })

@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
   Anchor,
   Badge,
   Button,
-  Center,
   Group,
-  Loader,
   Modal,
   Paper,
   Stack,
@@ -60,11 +59,7 @@ export function AtencionPage() {
   )
 
   if (cargando) {
-    return (
-      <Center py="xl">
-        <Loader />
-      </Center>
-    )
+    return <EstadoCargando filas={5} alto={24} />
   }
 
   if (error || !item) {
@@ -159,11 +154,7 @@ function AtencionDelPaciente({
 
   // Solo la primera carga reemplaza la pantalla: las recargas (al registrar una entrada) conservan la pestaña.
   if (cargando && !historia) {
-    return (
-      <Center py="xl">
-        <Loader />
-      </Center>
-    )
+    return <EstadoCargando filas={5} alto={24} />
   }
 
   return (
@@ -287,8 +278,8 @@ function AtencionDelPaciente({
         <Tabs.Panel value="historia" pt="md">
           <Stack gap="sm">
             <Text size="sm" c="dimmed">
-              Lo registrado en consultas anteriores. Las entradas no se modifican: si hay un error en una
-              tuya, registrá una corrección que la referencie.
+              Lo registrado en consultas anteriores. Las entradas no se modifican: si hay un error
+              en una tuya, registrá una corrección que la referencie.
             </Text>
             <EvolucionHistoriaClinica
               entradas={anteriores}

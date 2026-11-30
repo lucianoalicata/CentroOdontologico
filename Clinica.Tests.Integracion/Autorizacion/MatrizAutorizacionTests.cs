@@ -42,6 +42,8 @@ public class MatrizAutorizacionTests
         ("GET", "/api/odontologos", Personal, null),
         ("GET", $"/api/odontologos/{Inexistente}/horarios", Personal, null),
         ("POST", $"/api/odontologos/{Inexistente}/horarios", Personal, new { }),
+        ("PUT", $"/api/odontologos/{{od}}/horarios/{Inexistente}", Personal, new { diaSemana = 1, horaInicio = "09:00", horaFin = "10:00", duracionTurnoMinutos = 30 }),
+        ("DELETE", $"/api/odontologos/{{od}}/horarios/{Inexistente}", Personal, null),
 
         // Prestaciones
         ("GET", "/api/prestaciones", Personal, null),

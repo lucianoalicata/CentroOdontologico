@@ -1,15 +1,5 @@
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Center,
-  Group,
-  Loader,
-  Paper,
-  Stack,
-  Table,
-  Tooltip,
-} from '@mantine/core'
+import { EstadoCargando } from '../../atoms/EstadoCargando/EstadoCargando'
+import { ActionIcon, Alert, Button, Group, Paper, Stack, Table, Tooltip } from '@mantine/core'
 import { IconDental, IconFileText, IconReceipt2, IconRestore } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { rutaCuentaPaciente, rutaHistoriaClinica, rutaOdontograma } from '../../../routes/rutas'
@@ -76,9 +66,7 @@ export function TablaPacientes({
         />
 
         {cargando ? (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <EstadoCargando filas={5} alto={24} />
         ) : error ? (
           <Alert color="red" variant="light" title="No se pudo cargar el padrón">
             <Stack gap="xs" align="flex-start">

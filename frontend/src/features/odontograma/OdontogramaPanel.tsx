@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
+import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import {
   Alert,
   Badge,
   Button,
-  Center,
   Group,
   Loader,
   Modal,
@@ -106,11 +106,7 @@ export function OdontogramaPanel({
   }
 
   if (cargando) {
-    return (
-      <Center py="xl">
-        <Loader />
-      </Center>
-    )
+    return <EstadoCargando filas={5} alto={24} />
   }
 
   return (

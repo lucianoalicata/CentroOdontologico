@@ -3,8 +3,9 @@
 import type { ValoresInicialesPaciente } from '../pacientes/types'
 import type { EstadoTurno, TurnoAgendaItemDto, TurnoItemDto } from './types'
 
+/** Etiqueta y color de cada estado. El color es el mismo en todas las pantallas (personal y portal). */
 export const ETIQUETA_ESTADO: Record<EstadoTurno, { etiqueta: string; color: string }> = {
-  Pendiente: { etiqueta: 'Pendiente', color: 'blue' },
+  Pendiente: { etiqueta: 'Pendiente', color: 'clinica' },
   EnCurso: { etiqueta: 'En atención', color: 'orange' },
   Finalizado: { etiqueta: 'Finalizado', color: 'green' },
   Ausente: { etiqueta: 'Ausente', color: 'gray' },
@@ -19,6 +20,11 @@ export function puedeIniciarAtencion(item: TurnoAgendaItemDto, hoyIso: string): 
 /** Un turno en curso se puede retomar desde la agenda. */
 export function puedeContinuarAtencion(item: TurnoAgendaItemDto): boolean {
   return item.turno.estado === 'EnCurso'
+}
+
+/** Un turno finalizado con ficha vinculada se puede revisar (la atención queda en modo lectura). */
+export function puedeVerAtencion(item: TurnoAgendaItemDto): boolean {
+  return item.turno.estado === 'Finalizado' && item.tieneFicha
 }
 
 /** Cancelar y marcar ausente solo se permiten sobre turnos pendientes. */

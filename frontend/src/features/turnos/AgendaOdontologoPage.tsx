@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Alert, Container, Stack } from '@mantine/core'
+import { Alert, Stack } from '@mantine/core'
 import {
   obtenerFechaHoyIso,
   useAgendaOdontologo,
@@ -38,41 +38,39 @@ export function AgendaOdontologoPage() {
   }
 
   return (
-    <Container size="md" py="md">
-      <Stack gap="lg">
-        <CabeceraPagina
-          titulo="Mi agenda"
-          descripcion="Iniciá la atención de cada turno del día. Los entre-turnos se atienden por orden de llegada."
-        />
+    <Stack gap="lg">
+      <CabeceraPagina
+        titulo="Mi agenda"
+        descripcion="Iniciá la atención de cada turno del día. Los entre-turnos se atienden por orden de llegada."
+      />
 
-        <AgendaDiaOdontologo
-          fechaIso={fechaIso}
-          hoyIso={hoyIso}
-          onCambiarFecha={setFechaIso}
-          turnos={turnos}
-          cargando={cargando}
-          procesandoTurnoId={procesandoTurnoId}
-          error={error}
-          onIniciarAtencion={async (item) => {
-            const turnoId = await iniciarAtencion(item)
-            if (turnoId) irAAtencion(turnoId)
-          }}
-          onContinuarAtencion={(item) => irAAtencion(item.turno.id)}
-        />
+      <AgendaDiaOdontologo
+        fechaIso={fechaIso}
+        hoyIso={hoyIso}
+        onCambiarFecha={setFechaIso}
+        turnos={turnos}
+        cargando={cargando}
+        procesandoTurnoId={procesandoTurnoId}
+        error={error}
+        onIniciarAtencion={async (item) => {
+          const turnoId = await iniciarAtencion(item)
+          if (turnoId) irAAtencion(turnoId)
+        }}
+        onContinuarAtencion={(item) => irAAtencion(item.turno.id)}
+      />
 
-        <ModalVincularOCrearFicha
-          key={turnoPendienteFicha?.turno.id ?? 'cerrado'}
-          item={turnoPendienteFicha}
-          enviando={
-            turnoPendienteFicha !== null && procesandoTurnoId === turnoPendienteFicha.turno.id
-          }
-          onClose={cerrarModalFicha}
-          onVincular={async (turnoId, pacienteId) => {
-            const iniciado = await vincularEIniciar(turnoId, pacienteId)
-            if (iniciado) irAAtencion(iniciado)
-          }}
-        />
-      </Stack>
-    </Container>
+      <ModalVincularOCrearFicha
+        key={turnoPendienteFicha?.turno.id ?? 'cerrado'}
+        item={turnoPendienteFicha}
+        enviando={
+          turnoPendienteFicha !== null && procesandoTurnoId === turnoPendienteFicha.turno.id
+        }
+        onClose={cerrarModalFicha}
+        onVincular={async (turnoId, pacienteId) => {
+          const iniciado = await vincularEIniciar(turnoId, pacienteId)
+          if (iniciado) irAAtencion(iniciado)
+        }}
+      />
+    </Stack>
   )
 }

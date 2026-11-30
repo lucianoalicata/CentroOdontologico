@@ -5,6 +5,8 @@ import { useDisponibilidadOdontologo } from '../../application/horarios/useDispo
 import { useOdontologos } from '../../application/odontologos/useOdontologos'
 import type { FranjaHorariaDto } from '../../domain/horarios/types'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
+import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
+import { DIAS_SEMANA } from '../../domain/horarios/types'
 import { FranjaHorariaModal } from '../../ui/organisms/Disponibilidad/FranjaHorariaModal'
 import { TablaHorariosSemanales } from '../../ui/organisms/Disponibilidad/TablaHorariosSemanales'
 
@@ -19,13 +21,20 @@ export function DisponibilidadPage() {
     ? usuario!.odontologoId!
     : odontologoSeleccionado
       ? Number(odontologoSeleccionado)
-      : odontologos[0]?.id ?? null
+      : (odontologos[0]?.id ?? null)
 
   const { franjas, cargando, guardando, guardarFranja, eliminarFranja } =
     useDisponibilidadOdontologo(odontologoActivoId)
 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [franjaEditar, setFranjaEditar] = useState<FranjaHorariaDto | null>(null)
+  const [franjaABorrar, setFranjaABorrar] = useState<FranjaHorariaDto | null>(null)
+
+  async function confirmarBorrado() {
+    if (!franjaABorrar) return
+    await eliminarFranja(franjaABorrar.id)
+    setFranjaABorrar(null)
+  }
 
   function abrirNueva() {
     setFranjaEditar(null)
@@ -41,7 +50,7 @@ export function DisponibilidadPage() {
     <Stack>
       <CabeceraPagina
         titulo="Disponibilidad horaria"
-        descripcion="Configuración de días y franjas semanales de atención"
+        descripcion="Días y franjas semanales en las que atiende cada profesional"
         etiquetaAccion="Agregar horario"
         onAccion={abrirNueva}
       />
@@ -64,9 +73,24 @@ export function DisponibilidadPage() {
           franjas={franjas}
           cargando={cargando}
           onEditar={abrirEditar}
-          onEliminar={(f) => eliminarFranja(f.id)}
+          onEliminar={setFranjaABorrar}
         />
       </Paper>
+
+      <ModalConfirmacion
+        abierto={franjaABorrar !== null}
+        titulo="Eliminar horario"
+        mensaje={
+          franjaABorrar
+            ? `¿Eliminás la franja del ${DIAS_SEMANA.find((d) => d.valor === franjaABorrar.diaSemana)?.etiqueta.toLowerCase()} de ${franjaABorrar.horaInicio} a ${franjaABorrar.horaFin}?`
+            : ''
+        }
+        detalle="Los turnos ya reservados en esa franja se mantienen; solo deja de ofrecerse para turnos nuevos."
+        etiquetaConfirmar="Eliminar horario"
+        cargando={guardando}
+        onConfirmar={() => void confirmarBorrado()}
+        onCerrar={() => setFranjaABorrar(null)}
+      />
 
       <FranjaHorariaModal
         key={`${modalAbierto}-${franjaEditar?.id ?? 'nueva'}`}

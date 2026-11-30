@@ -4,12 +4,14 @@ import { IconPlus } from '@tabler/icons-react'
 import { useObrasSocialesAdmin } from '../../application/obrasSociales/useObrasSocialesAdmin'
 import type { ObraSocialDto } from '../../domain/obrasSociales/types'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
+import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
 import { ObraSocialFormModal } from '../../ui/organisms/ObraSocialFormModal/ObraSocialFormModal'
 import { TablaObrasSociales } from '../../ui/organisms/TablaObrasSociales/TablaObrasSociales'
 
 /** Page: obras sociales con las que trabaja la clínica (administrador). */
 export function ObrasSocialesPage() {
   const { obrasSociales, cargando, guardar, darDeBaja, reactivar } = useObrasSocialesAdmin()
+  const [aDarDeBaja, setADarDeBaja] = useState<ObraSocialDto | null>(null)
   const [modal, setModal] = useState<{ abierto: boolean; obraSocial: ObraSocialDto | null }>({
     abierto: false,
     obraSocial: null,
@@ -28,15 +30,20 @@ export function ObrasSocialesPage() {
         obrasSociales={obrasSociales}
         cargando={cargando}
         onEditar={(o) => setModal({ abierto: true, obraSocial: o })}
-        onDarDeBaja={(o) => {
-          if (
-            window.confirm(
-              `¿Dar de baja ${o.nombre}? Ya no se podrán registrar afiliaciones nuevas.`,
-            )
-          )
-            void darDeBaja(o)
-        }}
+        onDarDeBaja={setADarDeBaja}
         onReactivar={(o) => void reactivar(o)}
+      />
+      <ModalConfirmacion
+        abierto={aDarDeBaja !== null}
+        titulo="Dar de baja la obra social"
+        mensaje={aDarDeBaja ? `¿Das de baja ${aDarDeBaja.nombre}?` : ''}
+        detalle="Ya no se podrán registrar afiliaciones nuevas. Las afiliaciones, cargos y presentaciones existentes se conservan."
+        etiquetaConfirmar="Dar de baja"
+        onConfirmar={() => {
+          if (aDarDeBaja) void darDeBaja(aDarDeBaja)
+          setADarDeBaja(null)
+        }}
+        onCerrar={() => setADarDeBaja(null)}
       />
       {modal.abierto && (
         <ObraSocialFormModal
