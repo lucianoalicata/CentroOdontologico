@@ -60,8 +60,10 @@ builder.Services.AddDbContext<ClinicaDbContext>(options =>
 
 // 2. Controladores y OpenAPI
 // Los enums viajan como texto ("Operatoria") en lugar de números
+// Un cuerpo ilegible (JSON mal formado, un enum inexistente) responde 400 con mensajes en español.
 builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = RespuestaValidacion.Crear);
 builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<BearerSecurityTransformer>());
 
 // 3. Errores -> respuestas HTTP
