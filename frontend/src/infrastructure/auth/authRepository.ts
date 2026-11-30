@@ -1,6 +1,11 @@
 import { apiClient } from '../http/apiClient'
 import { guardarSesion } from './tokenStorage'
-import type { Credenciales, LoginRespuesta, UsuarioSesion } from '../../domain/auth/types'
+import type {
+  Credenciales,
+  LoginRespuesta,
+  RegistroPaciente,
+  UsuarioSesion,
+} from '../../domain/auth/types'
 
 /**
  * Repositorio de autenticación.
@@ -10,6 +15,13 @@ export const authRepository = {
   /** Autentica al usuario y persiste el token. */
   async login(credenciales: Credenciales): Promise<LoginRespuesta> {
     const { data } = await apiClient.post<LoginRespuesta>('/api/auth/login', credenciales)
+    guardarSesion(data.token, data.expiraEn)
+    return data
+  },
+
+  /** Crea la cuenta del paciente (o la vincula a su ficha) y deja la sesión iniciada. */
+  async registrarPaciente(registro: RegistroPaciente): Promise<LoginRespuesta> {
+    const { data } = await apiClient.post<LoginRespuesta>('/api/auth/registro', registro)
     guardarSesion(data.token, data.expiraEn)
     return data
   },

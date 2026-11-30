@@ -24,3 +24,15 @@ export interface LoginRespuesta {
   expiraEn: string // ISO UTC, e.g. "2026-10-12T21:30:00Z"
   usuario: UsuarioSesion
 }
+
+/** Alta de la cuenta web de un paciente con los datos de su ficha. */
+export interface RegistroPaciente {
+  email: string
+  password: string
+  nombre: string
+  apellido: string
+  dni: string
+  telefono: string
+  fechaNacimiento: string // YYYY-MM-DD
+  domicilio?: string | null
+}

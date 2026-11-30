@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { edadEnAnios, fechaLocalIso, formatearFecha, formatearFechaCalendario } from './fechas';
+import {
+  edadEnAnios,
+  fechaLocalIso,
+  formatearDiaCalendario,
+  formatearFecha,
+  formatearFechaCalendario,
+} from './fechas';
 
 describe('formatearFechaCalendario', () => {
   it('formatearFechaCalendario_CuandoRecibeFechaSinHora_EntoncesNoCorreElDia', () => {
@@ -46,5 +52,16 @@ describe('edadEnAnios', () => {
     expect(edadEnAnios(null, hoy)).toBeNull();
     expect(edadEnAnios('sin-fecha', hoy)).toBeNull();
     expect(edadEnAnios('2027-01-01', hoy)).toBeNull();
+  });
+});
+
+describe('formatearDiaCalendario', () => {
+  it('formatearDiaCalendario_CuandoRecibeUnaFecha_EntoncesNombraElDiaSinCorrerlo', () => {
+    expect(formatearDiaCalendario('2026-12-01')).toBe('Martes, 1 de diciembre');
+    expect(formatearDiaCalendario('2026-12-01', 'corto')).toMatch(/^Mar,? 1 dic$/);
+  });
+
+  it('formatearDiaCalendario_CuandoNoEsUnaFecha_EntoncesDevuelveGuion', () => {
+    expect(formatearDiaCalendario(null)).toBe('-');
   });
 });

@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { LoginPage } from '../features/identidad/LoginPage'
+import { RegistroPacientePage } from '../features/identidad/RegistroPacientePage'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
 import { NoEncontradoPage } from '../shared/pages/NoEncontradoPage'
 import { PanelProvisorioPage } from '../shared/pages/PanelProvisorioPage'
@@ -72,6 +73,7 @@ export function AppRouter() {
     <Routes>
       <Route path="/" element={<RedirigirSegunSesion />} />
       <Route path={RUTAS.login} element={<LoginPage />} />
+      <Route path={RUTAS.registro} element={<RegistroPacientePage />} />
 
       {/* Zona autenticada: exige sesión y muestra el layout principal.
           Cada módulo agrega sus rutas dentro del bloque del rol que corresponda. */}
