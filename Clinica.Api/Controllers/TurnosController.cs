@@ -1,4 +1,7 @@
+using Clinica.Api.Seguridad;
 using Clinica.Aplicacion.Turnos.Dtos;
+using Clinica.Dominio.Comun;
+using Clinica.Dominio.Turnos;
 using Clinica.Aplicacion.Turnos.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +23,7 @@ public class TurnosController : ControllerBase
     private readonly CrearEntreTurnoUseCase _crearEntreTurno;
     private readonly ProgramarTurnoUseCase _programarTurno;
     private readonly IDisponibilidadService _disponibilidad;
+    private readonly HistorialTurnosService _historial;
 
     public TurnosController(
         ConsultarAgendaUseCase consultarAgenda,
@@ -27,8 +31,10 @@ public class TurnosController : ControllerBase
         IAccionesTurnoService accionesTurno,
         CrearEntreTurnoUseCase crearEntreTurno,
         ProgramarTurnoUseCase programarTurno,
-        IDisponibilidadService disponibilidad)
+        IDisponibilidadService disponibilidad,
+        HistorialTurnosService historial)
     {
+        _historial = historial;
         _consultarAgenda = consultarAgenda;
         _obtenerTurno = obtenerTurno;
         _accionesTurno = accionesTurno;
@@ -79,6 +85,36 @@ public class TurnosController : ControllerBase
         var creado = await _crearEntreTurno.EjecutarAsync(dto, ct);
         return CreatedAtAction(nameof(ObtenerAgenda), new { odontologoId = creado.Turno.OdontologoId, fecha = creado.Turno.Fecha }, creado);
     }
+
+    /// <summary>
+    /// Historial de turnos del personal, paginado y filtrado por rango de fechas (hasta 92 días),
+    /// profesional, paciente, estado y cobertura. El odontólogo solo ve los suyos.
+    /// </summary>
+    [HttpGet("historial")]
+    [Authorize(Policy = Politicas.SoloPersonal)]
+    [ProducesResponseType<ResultadoPaginado<TurnoHistorialDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ResultadoPaginado<TurnoHistorialDto>>> BuscarHistorial(
+        [FromQuery] DateOnly desde,
+        [FromQuery] DateOnly hasta,
+        [FromQuery] int? odontologoId,
+        [FromQuery] string? paciente,
+        [FromQuery] EstadoTurno? estado,
+        [FromQuery] FiltroCobertura? cobertura,
+        [FromQuery] int? obraSocialId,
+        [FromQuery] int pageIndex = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default) =>
+        Ok(await _historial.BuscarAsync(new FiltroHistorialTurnosDto(
+            desde, hasta, odontologoId, paciente, estado, cobertura, obraSocialId, pageIndex, pageSize), ct));
+
+    /// <summary>Detalle administrativo de un turno: prestaciones, cargos y pagos, sin datos clínicos.</summary>
+    [HttpGet("{turnoId:int}/detalle-administrativo")]
+    [Authorize(Policy = Politicas.SoloPersonal)]
+    [ProducesResponseType<TurnoDetalleAdministrativoDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TurnoDetalleAdministrativoDto>> ObtenerDetalleAdministrativo(
+        int turnoId, CancellationToken ct = default) =>
+        Ok(await _historial.ObtenerDetalleAsync(turnoId, ct));
 
     /// <summary>Detalle de un turno con el nombre del paciente (pantalla de atención).</summary>
     [HttpGet("{turnoId:int}")]

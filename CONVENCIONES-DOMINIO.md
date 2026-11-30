@@ -299,6 +299,7 @@ Los términos técnicos pueden permanecer en inglés (`Repository`, `Guard`, `Co
 - **Inicio de la atención:** requiere paciente vinculado. Si falta, el sistema ofrece "Vincular paciente existente" o "Crear ficha", esta última con los datos provisorios precargados. Solo después se habilita la pantalla de atención.
 - Trazabilidad: `OrigenCreacion` (Web, TelefonoSecretaria, PresencialSecretaria, Odontologo), `CreadoPor`, y en las cancelaciones `MotivoCancelacion` y `CanceladoPor`.
 - Un paciente no puede tener dos turnos programados activos que se superpongan, aunque sean con distintos odontólogos.
+- **Historial de turnos:** el personal busca turnos por un rango de hasta 92 días. La secretaría y el administrador ven todos; el odontólogo, solo los suyos. El detalle administrativo (prestaciones, cargos y pagos) nunca incluye comentarios clínicos.
 - **Reserva en línea** (`ReglasReservaPaciente`, origen `Web`): al menos 2 horas de anticipación, hasta 3 turnos pendientes por paciente y cancelación con al menos 24 horas. El personal no tiene esos topes. La disponibilidad que ve el paciente ya excluye las franjas sin la anticipación mínima.
 
 ### Historia clínica y odontograma
