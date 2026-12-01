@@ -1,4 +1,5 @@
 import { Table, Text, Title } from '@mantine/core'
+import { lineaContacto, type DatosClinicaDto } from '../../../domain/clinica/types'
 import { nombrePeriodo } from '../../../domain/obrasSociales/reglas'
 import type { PresentacionDto } from '../../../domain/obrasSociales/types'
 import { formatearFechaCalendario } from '../../../shared/utils/fechas'
@@ -8,9 +9,19 @@ import { formatearPrecio } from '../../../shared/utils/moneda'
  * Organism: planilla para presentar en el Círculo Odontológico. Solo se ve al imprimir
  * (clase planilla-imprimible en index.css).
  */
-export function PlanillaCirculo({ presentacion }: { presentacion: PresentacionDto }) {
+export function PlanillaCirculo({
+  presentacion,
+  clinica,
+}: {
+  presentacion: PresentacionDto
+  /** Prestador que presenta la planilla (datos de la clínica). */
+  clinica: DatosClinicaDto
+}) {
+  const contacto = lineaContacto(clinica)
   return (
     <div className="planilla-imprimible">
+      <Text fw={700}>{clinica.nombre}</Text>
+      {contacto && <Text size="xs">{contacto}</Text>}
       <Title order={3}>Planilla de prestaciones · {presentacion.obraSocialNombre}</Title>
       <Text mb="md">
         Período: {nombrePeriodo(presentacion.anio, presentacion.mes)} · Presentación N.º{' '}

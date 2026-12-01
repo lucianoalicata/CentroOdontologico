@@ -2,9 +2,11 @@ import { Badge, Group, List, Stack, Text } from '@mantine/core'
 import { entradasEnOrdenCronologico } from '../../../domain/documentos/documentos'
 import type { EntradaHistoriaClinicaDto } from '../../../domain/historiaClinica/types'
 import { formatearFechaCalendario, formatearFechaHora } from '../../../shared/utils/fechas'
+import type { DatosClinicaDto } from '../../../domain/clinica/types'
 import { DocumentoImprimible } from './DocumentoImprimible'
 
 interface Props {
+  clinica: DatosClinicaDto
   paciente: { nombre: string; apellido: string; dni: string; fechaNacimiento: string }
   entradas: EntradaHistoriaClinicaDto[]
   alertasMedicas?: string | null
@@ -17,6 +19,7 @@ interface Props {
  * atenciones en orden cronológico; las corregidas se señalan junto a la que las corrige.
  */
 export function HistoriaClinicaImprimible({
+  clinica,
   paciente,
   entradas,
   alertasMedicas,
@@ -25,6 +28,7 @@ export function HistoriaClinicaImprimible({
   const ordenadas = entradasEnOrdenCronologico(entradas)
   return (
     <DocumentoImprimible
+      clinica={clinica}
       titulo="Copia de historia clínica"
       destinatario={
         <Stack gap={2}>

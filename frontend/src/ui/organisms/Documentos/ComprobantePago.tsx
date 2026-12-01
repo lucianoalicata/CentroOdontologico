@@ -5,18 +5,21 @@ import type { CargoDto, PagoDto } from '../../../domain/pagos/types'
 import type { PacienteDto } from '../../../domain/pacientes/types'
 import { formatearFechaCalendario, formatearFechaHora } from '../../../shared/utils/fechas'
 import { formatearPrecio } from '../../../shared/utils/moneda'
+import type { DatosClinicaDto } from '../../../domain/clinica/types'
 import { DocumentoImprimible } from './DocumentoImprimible'
 
 interface Props {
+  clinica: DatosClinicaDto
   paciente: PacienteDto
   cargo: CargoDto
   pago: PagoDto
 }
 
 /** Organism: comprobante de un pago registrado (constancia interna, no es factura fiscal). */
-export function ComprobantePago({ paciente, cargo, pago }: Props) {
+export function ComprobantePago({ clinica, paciente, cargo, pago }: Props) {
   return (
     <DocumentoImprimible
+      clinica={clinica}
       titulo="Comprobante de pago"
       numero={numeroComprobante(pago.id)}
       destinatario={

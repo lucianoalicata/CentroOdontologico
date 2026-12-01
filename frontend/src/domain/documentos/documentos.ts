@@ -1,11 +1,8 @@
 import type { EntradaHistoriaClinicaDto } from '../historiaClinica/types'
 import type { CargoDto, CuentaCorrienteDto, PagoDto } from '../pagos/types'
 
-/** Encabezado de los documentos que emite la clínica. */
-export const DATOS_CLINICA = {
-  nombre: 'Centro Odontológico',
-  sistema: 'SIGO - Sistema Integral de Gestión Odontológica',
-} as const
+/** Sistema que emite los documentos (los datos de la clínica se configuran en Administración). */
+export const NOMBRE_SISTEMA = 'SIGO - Sistema Integral de Gestión Odontológica'
 
 /** Número visible de un comprobante a partir del Id del pago ("R-000123"). */
 export function numeroComprobante(pagoId: number): string {

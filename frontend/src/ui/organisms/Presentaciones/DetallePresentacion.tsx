@@ -22,10 +22,13 @@ import {
 import type { ItemPresentacionDto, PresentacionDto } from '../../../domain/obrasSociales/types'
 import { formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { formatearPrecio } from '../../../shared/utils/moneda'
+import type { DatosClinicaDto } from '../../../domain/clinica/types'
 import { PlanillaCirculo } from './PlanillaCirculo'
 
 interface Props {
   presentacion: PresentacionDto
+  /** Datos de la clínica para el encabezado de la planilla impresa. */
+  clinica: DatosClinicaDto
   procesando: boolean
   onMarcarCargado: (itemCargoId: number, codigo: string) => Promise<boolean>
   onPresentar: () => Promise<boolean>
@@ -43,6 +46,7 @@ interface Props {
  */
 export function DetallePresentacion({
   presentacion,
+  clinica,
   procesando,
   onMarcarCargado,
   onPresentar,
@@ -210,7 +214,7 @@ export function DetallePresentacion({
         </Table.ScrollContainer>
       </Stack>
 
-      {!esPortal && <PlanillaCirculo presentacion={presentacion} />}
+      {!esPortal && <PlanillaCirculo presentacion={presentacion} clinica={clinica} />}
 
       <Modal
         opened={rechazando !== null}
