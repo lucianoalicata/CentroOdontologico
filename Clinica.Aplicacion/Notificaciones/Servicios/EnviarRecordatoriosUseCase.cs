@@ -2,6 +2,7 @@ using Clinica.Aplicacion.Comun.Excepciones;
 using Clinica.Aplicacion.Comun.Puertos;
 using Clinica.Aplicacion.Identidad;
 using Clinica.Aplicacion.Notificaciones.Puertos;
+using Clinica.Dominio.Configuracion;
 using Clinica.Dominio.Identidad;
 using Clinica.Dominio.Notificaciones;
 
@@ -19,10 +20,16 @@ public class EnviarRecordatoriosUseCase
     private readonly INotificador _notificador;
     private readonly IUsuarioActual _usuario;
     private readonly IReloj _reloj;
+    private readonly IDatosClinicaRepository _clinica;
 
     public EnviarRecordatoriosUseCase(
-        IConsultaTurnosARecordar turnos, INotificador notificador, IUsuarioActual usuario, IReloj reloj)
+        IConsultaTurnosARecordar turnos,
+        INotificador notificador,
+        IUsuarioActual usuario,
+        IReloj reloj,
+        IDatosClinicaRepository clinica)
     {
+        _clinica = clinica;
         _turnos = turnos;
         _notificador = notificador;
         _usuario = usuario;
@@ -36,6 +43,7 @@ public class EnviarRecordatoriosUseCase
 
         var manana = DateOnly.FromDateTime(_reloj.AhoraEnClinica).AddDays(1);
         var turnos = await _turnos.ListarAsync(manana, ct);
+        var clinica = await _clinica.ObtenerAsync(ct) ?? DatosClinica.Predeterminados();
 
         int enviados = 0, sinContacto = 0, fallidos = 0;
         foreach (var turno in turnos)
@@ -46,7 +54,7 @@ public class EnviarRecordatoriosUseCase
                 continue;
             }
 
-            if (await _notificador.EnviarAsync(PlantillaRecordatorio.Armar(turno), ct))
+            if (await _notificador.EnviarAsync(PlantillaRecordatorio.Armar(turno, clinica.Nombre, clinica.Telefono), ct))
                 enviados++;
             else
                 fallidos++;

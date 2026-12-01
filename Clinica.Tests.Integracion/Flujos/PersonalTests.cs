@@ -80,4 +80,23 @@ public class PersonalTests
         Assert.Equal(HttpStatusCode.BadRequest, baja.StatusCode);
         Assert.Contains("pendiente", await baja.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task DatosClinica_CuandoElAdministradorLosActualiza_EntoncesLosVenTodosLosRoles()
+    {
+        var admin = await _api.ClienteComoAsync(Rol.Administrador);
+        var secretaria = await _api.ClienteComoAsync(Rol.Secretaria);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync("/api/clinica",
+            new { nombre = "Clínica Integración", cuit = "20-12345678-5" })).StatusCode);
+        var guardado = await admin.PutAsJsonAsync("/api/clinica", new
+        {
+            nombre = "Clínica Integración", telefono = "381 444-5555", direccion = "San Martín 100", cuit = "20123456786",
+        });
+        guardado.EnsureSuccessStatusCode();
+
+        var leidos = await secretaria.GetFromJsonAsync<JsonElement>("/api/clinica");
+        Assert.Equal("Clínica Integración", leidos.GetProperty("nombre").GetString());
+        Assert.Equal("20-12345678-6", leidos.GetProperty("cuit").GetString());
+    }
 }
