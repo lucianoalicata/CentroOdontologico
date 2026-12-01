@@ -19,11 +19,11 @@ public class DatosDemoTests
 
     public DatosDemoTests(ApiFixture api) => _api = api;
 
-    private ClinicaDbContext NuevaBase()
+    private ClinicaDbContext NuevaBase(string nombre = "sigo_demo")
     {
         var cadena = new MySqlConnectionStringBuilder(_api.CadenaConexion)
         {
-            Database = "sigo_demo",
+            Database = nombre,
             UserID = "root",
         }.ConnectionString;
         var opciones = new DbContextOptionsBuilder<ClinicaDbContext>()
@@ -55,6 +55,41 @@ public class DatosDemoTests
         Assert.True(await db.Cuotas.AnyAsync());
         Assert.True(await db.Pagos.AnyAsync(p => p.Medio == MedioPago.Credito));
         Assert.Equal(1, await db.Presupuestos.CountAsync());
+
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    [Fact]
+    public async Task AdministradorInicial_CuandoLaBaseNoTieneAdministrador_EntoncesLoCreaUnaSolaVez()
+    {
+        await using var db = NuevaBase("sigo_produccion");
+        await db.Database.EnsureDeletedAsync();
+        await InicializadorBaseDatos.PrepararAsync(db, aplicarMigraciones: true);
+        var datos = new AdministradorInicialSeeder.Datos("Marta", "Zamudio", "Direccion@Clinica.test", "inicial2026");
+
+        Assert.True(await AdministradorInicialSeeder.SeedAsync(db, new PasswordHasher(), datos));
+        Assert.False(await AdministradorInicialSeeder.SeedAsync(db, new PasswordHasher(), datos with { Email = "otro@clinica.test" }));
+
+        var admin = Assert.Single(await db.Usuarios.Include(u => u.Roles).ToListAsync());
+        Assert.Equal("direccion@clinica.test", admin.Email);
+        // Los catálogos se cargan fuera de desarrollo; los datos de prueba no.
+        Assert.True(await db.CondicionesDentales.AnyAsync());
+        Assert.True(await db.ObrasSociales.AnyAsync());
+        Assert.False(await db.Pacientes.AnyAsync());
+
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    [Fact]
+    public async Task AdministradorInicial_CuandoLaContrasenaEsDebil_EntoncesNoLoCrea()
+    {
+        await using var db = NuevaBase("sigo_produccion_debil");
+        await db.Database.EnsureDeletedAsync();
+        await InicializadorBaseDatos.PrepararAsync(db, aplicarMigraciones: true);
+
+        await Assert.ThrowsAsync<Clinica.Dominio.Comun.DomainException>(() => AdministradorInicialSeeder.SeedAsync(
+            db, new PasswordHasher(), new AdministradorInicialSeeder.Datos(null, null, "admin@clinica.test", "corta")));
+        Assert.False(await db.Usuarios.AnyAsync());
 
         await db.Database.EnsureDeletedAsync();
     }

@@ -257,6 +257,12 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ClinicaDbContext>();
     await InicializadorBaseDatos.PrepararAsync(db, app.Configuration.GetValue("BaseDeDatos:MigrarAlIniciar", true));
 
+    // Instalación nueva (cualquier entorno): primer administrador desde la configuración, si se indicó.
+    var adminInicial = app.Configuration.GetSection("AdministradorInicial").Get<AdministradorInicialSeeder.Datos>();
+    if (adminInicial is not null
+        && await AdministradorInicialSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), adminInicial))
+        app.Logger.LogInformation("Se creó el administrador inicial {Email}.", adminInicial.Email);
+
     if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosClinica.Integracion))
     {
         var passwordSeed = app.Configuration["Seed:Password"];
