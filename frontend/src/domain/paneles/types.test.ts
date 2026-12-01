@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { pendientesDeAtender, totalesDelDia, type TurnoPanelDto } from './types'
+import {
+  leerPeriodo,
+  pendientesDeAtender,
+  periodoDe,
+  totalesDelDia,
+  type TurnoPanelDto,
+} from './types'
 
 describe('totalesDelDia', () => {
   it('totalesDelDia_CuandoHayVariosProfesionales_EntoncesSumaSinLosCancelados', () => {
@@ -27,5 +33,13 @@ describe('pendientesDeAtender', () => {
       motivo: null,
     })
     expect(pendientesDeAtender([turno('Pendiente'), turno('EnCurso'), turno('Finalizado')])).toBe(2)
+  })
+})
+
+describe('periodos', () => {
+  it('periodoDe_CuandoRecibeUnaFecha_EntoncesDevuelveAnioYMes', () => {
+    expect(periodoDe(new Date(2026, 10, 30))).toBe('2026-11')
+    expect(leerPeriodo('2026-11')).toEqual({ anio: 2026, mes: 11 })
+    expect(leerPeriodo('noviembre')).toBeNull()
   })
 })

@@ -11,9 +11,12 @@ import {
 } from '@mantine/core'
 import {
   IconBell,
+  IconBuildingStore,
+  IconChartBar,
   IconBuildingHospital,
   IconClock,
   IconFileInvoice,
+  IconId,
   IconList,
   IconUsers,
   type TablerIcon,
@@ -28,6 +31,24 @@ import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina
 import { TarjetaSeccion } from '../../ui/molecules/TarjetaSeccion/TarjetaSeccion'
 
 const ACCESOS: { titulo: string; descripcion: string; ruta: string; icono: TablerIcon }[] = [
+  {
+    titulo: 'Indicadores del mes',
+    descripcion: 'Atendidos, ausentismo, facturado y cobrado',
+    ruta: RUTAS.adminIndicadores,
+    icono: IconChartBar,
+  },
+  {
+    titulo: 'Personal',
+    descripcion: 'Altas, bajas y contraseñas del equipo',
+    ruta: RUTAS.adminPersonal,
+    icono: IconId,
+  },
+  {
+    titulo: 'Datos de la clínica',
+    descripcion: 'Nombre, contacto y CUIT para documentos',
+    ruta: RUTAS.adminClinica,
+    icono: IconBuildingStore,
+  },
   {
     titulo: 'Prestaciones',
     descripcion: 'Catálogo de prácticas y precios',
