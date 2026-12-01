@@ -266,9 +266,14 @@ using (var scope = app.Services.CreateScope())
             await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), passwordSeed);
     }
 
-    // Solo en desarrollo: las pruebas de integración cargan sus propios horarios.
+    // Solo en desarrollo: horarios típicos y datos de demostración (Seed:DatosDemo, activo por defecto).
+    // Las pruebas de integración cargan sus propios datos.
     if (app.Environment.IsDevelopment())
+    {
         await HorariosSeeder.SeedAsync(db);
+        if (app.Configuration.GetValue("Seed:DatosDemo", true))
+            await DatosDemoSeeder.SeedAsync(db);
+    }
 }
 
 // 10. Pipeline HTTP y Middlewares
