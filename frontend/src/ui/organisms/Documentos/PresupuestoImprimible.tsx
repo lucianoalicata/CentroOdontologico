@@ -4,9 +4,11 @@ import type { PresupuestoDto } from '../../../domain/pagos/types'
 import type { PacienteDto } from '../../../domain/pacientes/types'
 import { formatearFechaCalendario } from '../../../shared/utils/fechas'
 import { formatearPrecio } from '../../../shared/utils/moneda'
+import type { DatosClinicaDto } from '../../../domain/clinica/types'
 import { DocumentoImprimible } from './DocumentoImprimible'
 
 interface Props {
+  clinica: DatosClinicaDto
   paciente: PacienteDto
   presupuesto: PresupuestoDto
   /** Nombre del profesional que lo confeccionó. */
@@ -14,9 +16,10 @@ interface Props {
 }
 
 /** Organism: presupuesto para entregar al paciente, con su vigencia. */
-export function PresupuestoImprimible({ paciente, presupuesto, odontologo }: Props) {
+export function PresupuestoImprimible({ clinica, paciente, presupuesto, odontologo }: Props) {
   return (
     <DocumentoImprimible
+      clinica={clinica}
       titulo="Presupuesto"
       numero={numeroPresupuesto(presupuesto.id)}
       destinatario={

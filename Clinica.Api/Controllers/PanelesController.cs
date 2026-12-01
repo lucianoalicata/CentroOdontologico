@@ -33,4 +33,13 @@ public class PanelesController : ControllerBase
     [ProducesResponseType<PanelOdontologoDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PanelOdontologoDto>> ObtenerOdontologo(CancellationToken ct) =>
         Ok(await _paneles.ObtenerOdontologoAsync(ct));
+
+    /// <summary>Indicadores del mes (por defecto, el actual): atendidos, ausentismo, facturado y cobrado.</summary>
+    [HttpGet("indicadores")]
+    [Authorize(Policy = Politicas.SoloAdministrador)]
+    [ProducesResponseType<IndicadoresMesDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IndicadoresMesDto>> ObtenerIndicadores(
+        [FromQuery] int? anio, [FromQuery] int? mes, CancellationToken ct = default) =>
+        Ok(await _paneles.ObtenerIndicadoresAsync(anio, mes, ct));
 }

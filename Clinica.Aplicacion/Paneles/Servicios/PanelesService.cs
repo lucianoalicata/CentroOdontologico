@@ -4,6 +4,8 @@ using Clinica.Aplicacion.Identidad;
 using Clinica.Aplicacion.Paneles.Dtos;
 using Clinica.Aplicacion.Paneles.Puertos;
 using Clinica.Aplicacion.Turnos;
+using Clinica.Dominio.Comun;
+using Clinica.Dominio.Identidad;
 using Clinica.Dominio.Turnos;
 
 namespace Clinica.Aplicacion.Paneles.Servicios;
@@ -72,6 +74,52 @@ public class PanelesService
                 .Select(t => new AlertaPacienteDto(t.PacienteId!.Value, t.Paciente, t.HoraInicio, alertas[t.PacienteId!.Value]))
                 .ToList());
     }
+
+    /// <summary>Indicadores de un mes (por defecto, el actual). Solo el administrador.</summary>
+    public async Task<IndicadoresMesDto> ObtenerIndicadoresAsync(int? anio, int? mes, CancellationToken ct = default)
+    {
+        if (!_usuario.TieneRol(nameof(RolUsuario.Administrador)))
+            throw new AccesoDenegadoException("Los indicadores son para el administrador.");
+
+        var hoy = DateOnly.FromDateTime(_reloj.AhoraEnClinica);
+        var periodoAnio = anio ?? hoy.Year;
+        var periodoMes = mes ?? hoy.Month;
+        if (periodoMes is < 1 or > 12 || periodoAnio < 2000)
+            throw new DomainException("El período indicado no es válido.");
+        var desde = new DateOnly(periodoAnio, periodoMes, 1);
+        if (desde > hoy)
+            throw new DomainException("No hay indicadores de un mes futuro.");
+        var hasta = desde.AddMonths(1).AddDays(-1);
+
+        var porProfesional = await _consulta.TurnosPorProfesionalAsync(desde, hasta, ct);
+        var facturado = await _consulta.FacturadoAsync(desde, hasta, ct);
+        var cobros = await _consulta.CobrosAsync(
+            _reloj.AUtc(desde.ToDateTime(TimeOnly.MinValue)),
+            _reloj.AUtc(hasta.AddDays(1).ToDateTime(TimeOnly.MinValue)),
+            ct);
+
+        var atendidos = porProfesional.Sum(p => p.Atendidos);
+        var ausentes = porProfesional.Sum(p => p.Ausentes);
+        return new IndicadoresMesDto(
+            periodoAnio,
+            periodoMes,
+            atendidos,
+            ausentes,
+            porProfesional.Sum(p => p.Cancelados),
+            Ausentismo(atendidos, ausentes),
+            facturado,
+            cobros.Total,
+            cobros.PorMedio,
+            porProfesional
+                .Select(p => p with { PorcentajeAusentismo = Ausentismo(p.Atendidos, p.Ausentes) })
+                .OrderByDescending(p => p.Atendidos)
+                .ThenBy(p => p.Odontologo, StringComparer.CurrentCulture)
+                .ToList());
+    }
+
+    /// <summary>Porcentaje de ausentes sobre los turnos que debían atenderse (con un decimal).</summary>
+    public static decimal Ausentismo(int atendidos, int ausentes) =>
+        atendidos + ausentes == 0 ? 0m : Math.Round(100m * ausentes / (atendidos + ausentes), 1);
 
     /// <summary>Totales del día por profesional, ordenados por nombre.</summary>
     public static IReadOnlyList<ResumenProfesionalDto> ResumirPorProfesional(IEnumerable<TurnoPanelDto> turnos) =>

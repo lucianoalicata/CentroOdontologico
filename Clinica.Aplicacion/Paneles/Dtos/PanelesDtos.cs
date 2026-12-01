@@ -51,3 +51,30 @@ public record PanelOdontologoDto(
     IReadOnlyList<TurnoPanelDto> Agenda,
     IReadOnlyList<PacienteRecienteDto> PacientesRecientes,
     IReadOnlyList<AlertaPacienteDto> Alertas);
+
+/// <summary>Turnos de un profesional en el período, por resultado.</summary>
+public record TurnosProfesionalMesDto(
+    int OdontologoId,
+    string Odontologo,
+    int Atendidos,
+    int Ausentes,
+    int Cancelados,
+    decimal PorcentajeAusentismo);
+
+public record FacturacionMesDto(decimal Total, decimal ObrasSociales, decimal Pacientes);
+
+/// <summary>
+/// Indicadores de un mes. El ausentismo es ausentes sobre (atendidos + ausentes): los cancelados no
+/// cuentan porque liberaron el turno a tiempo.
+/// </summary>
+public record IndicadoresMesDto(
+    int Anio,
+    int Mes,
+    int Atendidos,
+    int Ausentes,
+    int Cancelados,
+    decimal PorcentajeAusentismo,
+    FacturacionMesDto Facturado,
+    decimal Cobrado,
+    IReadOnlyList<CobroPorMedioDto> CobradoPorMedio,
+    IReadOnlyList<TurnosProfesionalMesDto> PorProfesional);

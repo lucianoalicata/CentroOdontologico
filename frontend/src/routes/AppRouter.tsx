@@ -61,6 +61,15 @@ const CuentaPacientePage = lazy(() =>
 const AdministracionPage = lazy(() =>
   import('../features/administracion/AdministracionPage').then((m) => ({ default: m.AdministracionPage })),
 )
+const PersonalPage = lazy(() =>
+  import('../features/administracion/PersonalPage').then((m) => ({ default: m.PersonalPage })),
+)
+const DatosClinicaPage = lazy(() =>
+  import('../features/administracion/DatosClinicaPage').then((m) => ({ default: m.DatosClinicaPage })),
+)
+const IndicadoresPage = lazy(() =>
+  import('../features/administracion/IndicadoresPage').then((m) => ({ default: m.IndicadoresPage })),
+)
 const PortalInicioPage = lazy(() =>
   import('../features/portal/PortalInicioPage').then((m) => ({ default: m.PortalInicioPage })),
 )
@@ -150,6 +159,9 @@ export function AppRouter() {
 
           <Route element={<RutaProtegida roles={['Administrador']} />}>
             <Route path={RUTAS.administrador} element={<AdministracionPage />} />
+            <Route path={RUTAS.adminPersonal} element={<PersonalPage />} />
+            <Route path={RUTAS.adminClinica} element={<DatosClinicaPage />} />
+            <Route path={RUTAS.adminIndicadores} element={<IndicadoresPage />} />
             <Route path={RUTAS.prestaciones} element={<PrestacionesPage />} />
             <Route path={RUTAS.obrasSociales} element={<ObrasSocialesPage />} />
           </Route>

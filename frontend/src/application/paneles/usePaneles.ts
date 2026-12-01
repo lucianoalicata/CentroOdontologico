@@ -12,3 +12,9 @@ export function usePanelOdontologo() {
   const consulta = useConsulta(() => panelesRepository.obtenerOdontologo(), [])
   return { ...consulta, panel: consulta.datos }
 }
+
+/** Caso de uso: indicadores de un mes (administrador). */
+export function useIndicadores(anio: number, mes: number) {
+  const consulta = useConsulta(() => panelesRepository.obtenerIndicadores(anio, mes), [anio, mes])
+  return { ...consulta, indicadores: consulta.datos }
+}

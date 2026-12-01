@@ -11,10 +11,12 @@ import {
 import { formatearPrecio } from '../../shared/utils/moneda'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
+import { useDatosClinica } from '../../application/clinica/useDatosClinica'
 import { DetallePresentacion } from '../../ui/organisms/Presentaciones/DetallePresentacion'
 
 /** Page: presentaciones mensuales a obras sociales (planilla para el Círculo o carga en portal). */
 export function PresentacionesPage() {
+  const clinica = useDatosClinica()
   const p = usePresentaciones()
   const periodos = periodosRecientes(new Date())
   const [obraSocialId, setObraSocialId] = useState<string | null>(null)
@@ -124,6 +126,7 @@ export function PresentacionesPage() {
       {p.seleccionada && (
         <DetallePresentacion
           presentacion={p.seleccionada}
+          clinica={clinica}
           procesando={p.procesando}
           onMarcarCargado={(item, codigo) => p.marcarCargado(p.seleccionada!.id, item, codigo)}
           onPresentar={() => p.presentar(p.seleccionada!.id)}

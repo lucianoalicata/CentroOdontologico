@@ -1,10 +1,13 @@
 import { Box, Button, Divider, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { IconPrinter } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { DATOS_CLINICA } from '../../../domain/documentos/documentos'
+import { lineaContacto, type DatosClinicaDto } from '../../../domain/clinica/types'
+import { NOMBRE_SISTEMA } from '../../../domain/documentos/documentos'
 import { formatearFechaHora } from '../../../shared/utils/fechas'
 
 interface Props {
+  /** Datos de la clínica que encabezan el documento. */
+  clinica: DatosClinicaDto
   titulo: string
   /** Número del documento (por ejemplo, "R-000123"). */
   numero?: string
@@ -19,7 +22,15 @@ interface Props {
  * Organism: hoja imprimible con el encabezado de la clínica, el número y la fecha de emisión.
  * La barra con el botón "Imprimir" no sale en papel. Solo presentación.
  */
-export function DocumentoImprimible({ titulo, numero, destinatario, pie, children }: Props) {
+export function DocumentoImprimible({
+  clinica,
+  titulo,
+  numero,
+  destinatario,
+  pie,
+  children,
+}: Props) {
+  const contacto = lineaContacto(clinica)
   return (
     <Stack maw={820} mx="auto" p="md" gap="md">
       <Group justify="flex-end" className="no-imprimir">
@@ -32,9 +43,10 @@ export function DocumentoImprimible({ titulo, numero, destinatario, pie, childre
         <Stack gap="md">
           <Group justify="space-between" align="flex-start">
             <div>
-              <Title order={3}>{DATOS_CLINICA.nombre}</Title>
+              <Title order={3}>{clinica.nombre}</Title>
+              {contacto && <Text size="xs">{contacto}</Text>}
               <Text size="xs" c="dimmed">
-                {DATOS_CLINICA.sistema}
+                {NOMBRE_SISTEMA}
               </Text>
             </div>
             <Box ta="right">

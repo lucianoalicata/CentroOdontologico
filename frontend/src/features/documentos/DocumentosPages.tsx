@@ -7,6 +7,7 @@ import {
   useMiHistoriaClinicaImprimible,
   usePresupuestoImprimible,
 } from '../../application/documentos/useDocumentos'
+import { useDatosClinica } from '../../application/clinica/useDatosClinica'
 import { EstadoCargando } from '../../ui/atoms/EstadoCargando/EstadoCargando'
 import { ComprobantePago } from '../../ui/organisms/Documentos/ComprobantePago'
 import { HistoriaClinicaImprimible } from '../../ui/organisms/Documentos/HistoriaClinicaImprimible'
@@ -45,22 +46,27 @@ function Estado<T>({
 }
 
 export function ComprobantePagoPage() {
+  const clinica = useDatosClinica()
   const { pacienteId, pagoId } = useParams()
   const consulta = useComprobantePago(idDeRuta(pacienteId), idDeRuta(pagoId))
   return (
     <Estado consulta={consulta}>
-      {(d) => <ComprobantePago paciente={d.paciente} cargo={d.cargo} pago={d.pago} />}
+      {(d) => (
+        <ComprobantePago clinica={clinica} paciente={d.paciente} cargo={d.cargo} pago={d.pago} />
+      )}
     </Estado>
   )
 }
 
 export function PresupuestoImprimiblePage() {
+  const clinica = useDatosClinica()
   const { pacienteId, presupuestoId } = useParams()
   const consulta = usePresupuestoImprimible(idDeRuta(pacienteId), idDeRuta(presupuestoId))
   return (
     <Estado consulta={consulta}>
       {(d) => (
         <PresupuestoImprimible
+          clinica={clinica}
           paciente={d.paciente}
           presupuesto={d.presupuesto}
           odontologo={d.odontologo}
@@ -71,12 +77,14 @@ export function PresupuestoImprimiblePage() {
 }
 
 export function HistoriaClinicaImprimiblePage() {
+  const clinica = useDatosClinica()
   const { pacienteId } = useParams()
   const consulta = useHistoriaClinicaImprimible(idDeRuta(pacienteId))
   return (
     <Estado consulta={consulta}>
       {(d) => (
         <HistoriaClinicaImprimible
+          clinica={clinica}
           paciente={d.paciente}
           entradas={d.entradas}
           alertasMedicas={d.alertasMedicas}
@@ -87,10 +95,13 @@ export function HistoriaClinicaImprimiblePage() {
 }
 
 export function MiHistoriaClinicaImprimiblePage() {
+  const clinica = useDatosClinica()
   const consulta = useMiHistoriaClinicaImprimible()
   return (
     <Estado consulta={consulta}>
-      {(d) => <HistoriaClinicaImprimible paciente={d.paciente} entradas={d.entradas} />}
+      {(d) => (
+        <HistoriaClinicaImprimible clinica={clinica} paciente={d.paciente} entradas={d.entradas} />
+      )}
     </Estado>
   )
 }

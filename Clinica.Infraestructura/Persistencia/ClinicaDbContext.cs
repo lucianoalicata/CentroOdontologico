@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Clinica.Dominio.Comun;
+using Clinica.Dominio.Configuracion;
 using Clinica.Dominio.HistoriaClinica;
 using Clinica.Dominio.Identidad;
 using Clinica.Dominio.Turnos;
@@ -41,6 +42,7 @@ public class ClinicaDbContext : DbContext, IUnitOfWork
     public DbSet<ItemCargo> ItemsCargo => Set<ItemCargo>();
     public DbSet<Cuota> Cuotas => Set<Cuota>();
     public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<DatosClinica> DatosClinica => Set<DatosClinica>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

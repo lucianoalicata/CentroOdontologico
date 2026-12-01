@@ -23,4 +23,11 @@ public interface IConsultaPaneles
 
     /// <summary>Alertas médicas cargadas de los pacientes indicados (los que no tienen, no aparecen).</summary>
     Task<IReadOnlyDictionary<int, string>> AlertasMedicasAsync(IEnumerable<int> pacienteIds, CancellationToken ct = default);
+
+    /// <summary>Turnos atendidos, ausentes y cancelados por profesional en el rango de fechas (inclusive).</summary>
+    Task<IReadOnlyList<TurnosProfesionalMesDto>> TurnosPorProfesionalAsync(
+        DateOnly desde, DateOnly hasta, CancellationToken ct = default);
+
+    /// <summary>Cargos vigentes (no anulados) con fecha en el rango: total, parte de obras sociales y del paciente.</summary>
+    Task<FacturacionMesDto> FacturadoAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default);
 }

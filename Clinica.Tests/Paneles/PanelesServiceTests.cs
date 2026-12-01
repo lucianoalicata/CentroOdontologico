@@ -2,6 +2,7 @@ using Clinica.Aplicacion.Comun.Excepciones;
 using Clinica.Aplicacion.Paneles.Dtos;
 using Clinica.Aplicacion.Paneles.Puertos;
 using Clinica.Aplicacion.Paneles.Servicios;
+using Clinica.Dominio.Comun;
 using Clinica.Dominio.Pagos;
 using Clinica.Dominio.Turnos;
 using Clinica.Tests.Turnos;
@@ -95,6 +96,41 @@ public class PanelesServiceTests
             Crear(FakeUsuarioActual.Secretaria()).ObtenerOdontologoAsync());
     }
 
+    [Fact]
+    public async Task ObtenerIndicadores_CuandoHayTurnosDelMes_EntoncesCalculaElAusentismoSinLosCancelados()
+    {
+        _consulta.PorProfesional.AddRange([
+            new TurnosProfesionalMesDto(1, "Díaz, Carolina", 18, 2, 5, 0m),
+            new TurnosProfesionalMesDto(2, "Alvarez, Pedro", 6, 4, 0, 0m),
+        ]);
+
+        var indicadores = await Crear(FakeUsuarioActual.Administrador()).ObtenerIndicadoresAsync(2026, 11);
+
+        Assert.Equal((24, 6, 5), (indicadores.Atendidos, indicadores.Ausentes, indicadores.Cancelados));
+        Assert.Equal(20.0m, indicadores.PorcentajeAusentismo);
+        Assert.Equal(40.0m, indicadores.PorProfesional.Single(p => p.OdontologoId == 2).PorcentajeAusentismo);
+        Assert.Equal(10000m, indicadores.Facturado.Total);
+        Assert.Equal(5000m, indicadores.Cobrado);
+        Assert.Equal((new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30)), (_consulta.DesdeMes!.Value, _consulta.HastaMes!.Value));
+        Assert.Equal(new DateTime(2026, 11, 1, 3, 0, 0), _consulta.DesdeCobrosUtc);
+    }
+
+    [Theory]
+    [InlineData(2026, 13)]
+    [InlineData(2027, 1)]
+    public async Task ObtenerIndicadores_CuandoElPeriodoNoEsValidoOEsFuturo_EntoncesLanzaDomainException(int anio, int mes)
+    {
+        await Assert.ThrowsAsync<DomainException>(() =>
+            Crear(FakeUsuarioActual.Administrador()).ObtenerIndicadoresAsync(anio, mes));
+    }
+
+    [Fact]
+    public async Task ObtenerIndicadores_CuandoNoEsAdministrador_EntoncesLanzaAccesoDenegado()
+    {
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
+            Crear(FakeUsuarioActual.Secretaria()).ObtenerIndicadoresAsync(null, null));
+    }
+
     private sealed class FakeConsultaPaneles : IConsultaPaneles
     {
         public List<TurnoPanelDto> Turnos { get; } = new();
@@ -126,6 +162,20 @@ public class PanelesServiceTests
             OdontologoRecientes = odontologoId;
             return Task.FromResult<IReadOnlyList<PacienteRecienteDto>>([]);
         }
+
+        public List<TurnosProfesionalMesDto> PorProfesional { get; } = new();
+        public DateOnly? DesdeMes { get; private set; }
+        public DateOnly? HastaMes { get; private set; }
+
+        public Task<IReadOnlyList<TurnosProfesionalMesDto>> TurnosPorProfesionalAsync(
+            DateOnly desde, DateOnly hasta, CancellationToken ct = default)
+        {
+            (DesdeMes, HastaMes) = (desde, hasta);
+            return Task.FromResult<IReadOnlyList<TurnosProfesionalMesDto>>(PorProfesional);
+        }
+
+        public Task<FacturacionMesDto> FacturadoAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default) =>
+            Task.FromResult(new FacturacionMesDto(10000m, 4000m, 6000m));
 
         public Task<IReadOnlyDictionary<int, string>> AlertasMedicasAsync(IEnumerable<int> pacienteIds, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyDictionary<int, string>>(

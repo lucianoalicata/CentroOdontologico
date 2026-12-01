@@ -71,3 +71,35 @@ export function totalesDelDia(profesionales: ResumenProfesionalDto[]): {
 export function pendientesDeAtender(agenda: TurnoPanelDto[]): number {
   return agenda.filter((t) => t.estado === 'Pendiente' || t.estado === 'EnCurso').length
 }
+
+/** Indicadores de un mes (GET /api/paneles/indicadores). */
+export interface IndicadoresMesDto {
+  anio: number
+  mes: number
+  atendidos: number
+  ausentes: number
+  cancelados: number
+  porcentajeAusentismo: number
+  facturado: { total: number; obrasSociales: number; pacientes: number }
+  cobrado: number
+  cobradoPorMedio: { medio: MedioPago; cantidad: number; total: number }[]
+  porProfesional: {
+    odontologoId: number
+    odontologo: string
+    atendidos: number
+    ausentes: number
+    cancelados: number
+    porcentajeAusentismo: number
+  }[]
+}
+
+/** Período "YYYY-MM" de una fecha (por defecto, hoy). */
+export function periodoDe(fecha: Date = new Date()): string {
+  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** Año y mes de un período "YYYY-MM". */
+export function leerPeriodo(periodo: string): { anio: number; mes: number } | null {
+  const m = periodo.match(/^(\d{4})-(\d{2})$/)
+  return m ? { anio: Number(m[1]), mes: Number(m[2]) } : null
+}

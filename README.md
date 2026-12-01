@@ -88,6 +88,7 @@ Un entre-turno permite incorporar a un paciente sin ocupar una franja horaria de
 | **Odontogramas pasados en el portal (S1-57)** | El paciente ve su odontograma como estaba el día de cada atención, los cambios registrados en cada consulta (pieza, cara, condición, etapa y observaciones) y el detalle de cada pieza con su historial; el mismo panel de pieza se usa en la vista de lectura del odontólogo. | Completado |
 | **Ficha del paciente y paneles por rol (S1-58)** | Ficha unificada con pestañas (datos, turnos, historia clínica y odontograma para el personal clínico, cuenta y cobertura, presupuestos), paneles de inicio de la recepción (turnos por profesional, llegadas, pendientes de facturar y cobros) y del odontólogo (agenda, pacientes recientes y alertas médicas), y "Mis datos" en el portal (teléfono, email y contraseña). | Completado |
 | **Operación diaria y documentos (S1-59)** | Llegada del paciente (sala de espera en el panel), reprogramación con vínculo al turno original, caja del día, pacientes con saldo o cuotas vencidas, y comprobante de pago, presupuesto y copia de historia clínica imprimibles. | Completado |
+| **Administración (S1-60)** | Gestión del personal (alta de odontólogos y secretarías, baja, reactivación y contraseña provisoria), datos de la clínica configurables usados en documentos, planillas y recordatorios, e indicadores del mes (atendidos, ausentismo, facturado y cobrado). | Completado |
 | **Posterior** | Pasarela de pago real, envío real de recordatorios (email o WhatsApp), recuperación de contraseña y liquidación a profesionales. | Planificado |
 
 ---
@@ -222,6 +223,7 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 | [`docs/diseno-odontograma-portal.md`](docs/diseno-odontograma-portal.md) | Odontograma a una fecha, historial de pieza y cambios por atención en el portal del paciente. |
 | [`docs/diseno-ficha-paneles.md`](docs/diseno-ficha-paneles.md) | Ficha unificada del paciente, paneles de inicio por rol y "Mis datos" del portal. |
 | [`docs/diseno-operacion-diaria.md`](docs/diseno-operacion-diaria.md) | Llegada, reprogramación, caja, saldos y documentos imprimibles. |
+| [`docs/diseno-administracion.md`](docs/diseno-administracion.md) | Personal, datos de la clínica e indicadores del mes. |
 | [`docs/diseno-portal-paciente.md`](docs/diseno-portal-paciente.md) | Registro y portal del paciente, reglas de reserva en línea, correcciones de la historia clínica e integraciones futuras. |
 | [`docs/matriz-autorizacion.md`](docs/matriz-autorizacion.md) | Qué rol puede usar cada endpoint (verificada por pruebas de integración). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo de ramas, commits y pull requests. |

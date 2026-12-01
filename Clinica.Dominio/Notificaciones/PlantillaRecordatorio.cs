@@ -22,16 +22,20 @@ public sealed record MensajeNotificacion(int PacienteId, string? Email, string? 
 /// </summary>
 public static class PlantillaRecordatorio
 {
-    public const string NombreClinica = "Centro Odontológico";
+    public const string NombreClinicaPredeterminado = "Centro Odontológico";
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-AR");
 
-    public static MensajeNotificacion Armar(TurnoARecordar turno)
+    /// <param name="nombreClinica">Nombre configurado de la clínica.</param>
+    /// <param name="telefonoClinica">Teléfono para avisar; si no está cargado, se pide llamar a la clínica.</param>
+    public static MensajeNotificacion Armar(
+        TurnoARecordar turno, string nombreClinica = NombreClinicaPredeterminado, string? telefonoClinica = null)
     {
         var dia = turno.Fecha.ToString("dddd d 'de' MMMM", Cultura);
         var hora = turno.Hora.ToString("HH:mm", Cultura);
         var texto =
-            $"Hola, {turno.Paciente}. Te recordamos tu turno en {NombreClinica} el {dia} a las {hora} " +
-            $"con {turno.Odontologo}. Si no podés asistir, avisanos llamando a la clínica.";
+            $"Hola, {turno.Paciente}. Te recordamos tu turno en {nombreClinica} el {dia} a las {hora} " +
+            $"con {turno.Odontologo}. Si no podés asistir, avisanos " +
+            (string.IsNullOrWhiteSpace(telefonoClinica) ? "llamando a la clínica." : $"al {telefonoClinica}.");
 
         return new MensajeNotificacion(turno.PacienteId, turno.Email, turno.Telefono, $"Recordatorio de turno: {dia}", texto);
     }
