@@ -77,6 +77,7 @@ builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<BearerSe
 
 // 3. Errores -> respuestas HTTP
 builder.Services.AddProblemDetails();
+builder.Services.AddLimiteIntentos(builder.Configuration);
 builder.Services.AddExceptionHandler<ManejadorExcepciones>();
 
 // 4. CORS (orígenes leídos desde la configuración)
@@ -283,6 +284,9 @@ app.UseHttpsRedirection();
 
 // CORS antes de Authentication y Authorization
 app.UseCors("Frontend");
+
+// Límite de intentos en login y registro (por IP)
+app.UseRateLimiter();
 
 // El orden importa: primero "quién sos", después "qué podés hacer"
 app.UseAuthentication();

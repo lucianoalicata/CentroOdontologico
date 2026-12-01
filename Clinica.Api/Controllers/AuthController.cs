@@ -1,7 +1,9 @@
 ﻿using Clinica.Aplicacion.Identidad;
 using Clinica.Aplicacion.Identidad.Dtos;
 using Clinica.Aplicacion.Identidad.Servicios;
+using Clinica.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Clinica.Api.Controllers;
@@ -27,6 +29,8 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(PoliticasLimite.Login)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<AuthResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto, CancellationToken ct) =>
@@ -38,6 +42,8 @@ public class AuthController : ControllerBase
     /// </summary>
     [HttpPost("registro")]
     [AllowAnonymous]
+    [EnableRateLimiting(PoliticasLimite.Registro)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<AuthResponseDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<AuthResponseDto>> Registrar(RegistroPacienteDto dto, CancellationToken ct)
