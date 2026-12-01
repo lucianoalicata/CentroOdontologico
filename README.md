@@ -61,10 +61,10 @@ El circuito tradicional de un consultorio odontológico depende de soporte físi
 
 | Perfil | Funcionalidades principales |
 |---|---|
-| **Odontólogo** | Configuración de su disponibilidad semanal. Visualización de su agenda diaria. Atención con odontograma interactivo, historia clínica, diagnósticos y adjuntos (radiografías y estudios). |
-| **Secretaría** | Registro y búsqueda de pacientes. Alta de turnos y entre-turnos. Consulta de disponibilidad. Seguimiento de pagos y gestión de obras sociales. |
-| **Paciente** | Solicitud de turnos en línea. Consulta de turnos anteriores, odontogramas e informes. Estado de cuenta y pago de saldos con billetera virtual o tarjeta. |
-| **Administrador** | Alta y baja de personal, asignación de roles, mantenimiento del nomenclador y de las obras sociales. |
+| **Odontólogo** | Panel de inicio con agenda, pacientes recientes y alertas médicas. Configuración de su disponibilidad semanal. Atención con odontograma interactivo, historia clínica, prestaciones y adjuntos. Presupuestos y copia imprimible de la historia clínica. |
+| **Secretaría** | Panel de inicio del día. Pacientes con ficha unificada. Turnos, entre-turnos, llegadas y reprogramaciones. Facturación de atenciones, cobros, caja del día, saldos y cuotas vencidas, comprobantes y presentaciones a obras sociales. |
+| **Paciente** | Registro de su cuenta, reserva y cancelación de turnos en línea, atenciones y odontogramas (también a la fecha de cada atención), copia de su historia clínica, estado de cuenta y cobertura, y sus datos de contacto. El pago en línea queda preparado para conectar una pasarela. |
+| **Administrador** | Alta, baja y contraseñas del personal, datos de la clínica, indicadores del mes, nomenclador, obras sociales y envío de recordatorios. |
 
 ### Entre-turnos
 
@@ -84,11 +84,13 @@ Un entre-turno permite incorporar a un paciente sin ocupar una franja horaria de
 | **Cobertura y cuenta corriente (S1-48 a S1-50)** | Obras sociales con los tres circuitos (planilla para el Círculo, portal y particular), afiliaciones con verificación simulada, presupuestos, cargos, cuotas, pagos y presentaciones mensuales. | Completado |
 | **Odontograma y pacientes (S1-51)** | Superficies según la pieza, inicial corregible hasta su cierre, evolutivo con historial completo; padrón con dados de baja, reactivación y baja bloqueada con turnos pendientes. | Completado |
 | **Portal del paciente y consulta clínica (S1-52 a S1-54)** | Registro e inicio de sesión del paciente, reserva y cancelación de turnos en línea, atenciones, odontograma, cuenta y cobertura en el portal; atenciones anteriores y odontograma por fecha en la atención, correcciones auditables; contratos para pago en línea y recordatorios; identidad visual clínica. | Completado |
+| **Flujos y consistencia (S1-55)** | Edición y baja de horarios, ver la atención de turnos finalizados, confirmaciones y estados de carga unificados, y horarios de ejemplo en desarrollo. | Completado |
 | **Historial de turnos (S1-56)** | Búsqueda de turnos atendidos por fecha, profesional, paciente, estado y cobertura (incluida la bandeja de atenciones sin facturar), detalle administrativo sin datos clínicos y acceso a la atención o a la cuenta según el rol. | Completado |
 | **Odontogramas pasados en el portal (S1-57)** | El paciente ve su odontograma como estaba el día de cada atención, los cambios registrados en cada consulta (pieza, cara, condición, etapa y observaciones) y el detalle de cada pieza con su historial; el mismo panel de pieza se usa en la vista de lectura del odontólogo. | Completado |
 | **Ficha del paciente y paneles por rol (S1-58)** | Ficha unificada con pestañas (datos, turnos, historia clínica y odontograma para el personal clínico, cuenta y cobertura, presupuestos), paneles de inicio de la recepción (turnos por profesional, llegadas, pendientes de facturar y cobros) y del odontólogo (agenda, pacientes recientes y alertas médicas), y "Mis datos" en el portal (teléfono, email y contraseña). | Completado |
 | **Operación diaria y documentos (S1-59)** | Llegada del paciente (sala de espera en el panel), reprogramación con vínculo al turno original, caja del día, pacientes con saldo o cuotas vencidas, y comprobante de pago, presupuesto y copia de historia clínica imprimibles. | Completado |
 | **Administración (S1-60)** | Gestión del personal (alta de odontólogos y secretarías, baja, reactivación y contraseña provisoria), datos de la clínica configurables usados en documentos, planillas y recordatorios, e indicadores del mes (atendidos, ausentismo, facturado y cobrado). | Completado |
+| **Entrega (S1-61)** | Datos de demostración completos en desarrollo, catálogos y migraciones al iniciar en todos los entornos, límite de intentos en el inicio de sesión y el registro, y documentación actualizada. | Completado |
 | **Posterior** | Pasarela de pago real, envío real de recordatorios (email o WhatsApp), recuperación de contraseña y liquidación a profesionales. | Planificado |
 
 ---
@@ -205,9 +207,17 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 | Rol | Correo | Ruta inicial |
 |---|---|---|
 | Administrador | `admin@clinica.test` | `/administrador` |
-| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` |
-| Odontólogo | `odontologo@clinica.test` | `/odontologo` |
+| Secretaría | `secretaria@clinica.test` | `/secretaria` (panel de recepción) |
+| Odontólogo | `odontologo@clinica.test` | `/odontologo/inicio` (panel del odontólogo) |
 | Paciente | `paciente@clinica.test` | `/paciente` |
+
+En desarrollo, sobre una base nueva, se cargan además **datos de demostración**: seis pacientes (dos con obra social), turnos atendidos en las últimas semanas con su atención, odontogramas, cargos particulares y con cobertura, un plan en cuotas con una cuota vencida, pagos (uno de hoy, para la caja), un presupuesto, un ausente, una cancelación y la agenda de hoy y de mañana. Se desactivan con `Seed:DatosDemo = false`.
+
+### Fuera de desarrollo
+
+- Al iniciar, la API aplica las migraciones pendientes (`BaseDeDatos:MigrarAlIniciar`) y carga los catálogos que necesita para operar: nomenclador, condiciones dentales y obras sociales. Son idempotentes y no pisan lo que la clínica modificó.
+- No se crean usuarios de prueba ni datos de demostración. El primer administrador se crea al iniciar si se configura `AdministradorInicial` (Nombre, Apellido, Email y Password, por variables de entorno o un gestor de secretos) y todavía no existe ninguno; el resto del personal se da de alta desde **Administración > Personal**.
+- El inicio de sesión y el registro tienen límite de intentos por IP (`LimiteIntentos`); ver [`docs/matriz-autorizacion.md`](docs/matriz-autorizacion.md).
 
 ---
 
@@ -217,7 +227,7 @@ Todos comparten la contraseña configurada en `Seed:Password` (`Dev12345!`).
 |---|---|
 | [`LEVANTAR-PROYECTO.md`](LEVANTAR-PROYECTO.md) | Guía completa de instalación, configuración y resolución de problemas. |
 | [`convenciones-dominio.md`](CONVENCIONES-DOMINIO.md) | Convenciones de arquitectura, dominio, persistencia y seguridad. |
-| [`docs/sprints/sprint-1.md`](docs/sprints/sprint-1.md) | Planificación y alcance del Sprint 1. |
+| [`docs/sprints/sprint-1.md`](docs/sprints/sprint-1.md) | Planificación, alcance e informe de cierre del Sprint 1. |
 | [`docs/diseno-cobertura-cuenta-corriente.md`](docs/diseno-cobertura-cuenta-corriente.md) | Modelo de obras sociales, presentaciones, presupuestos, cargos, cuotas y pagos. |
 | [`docs/diseno-historial-turnos.md`](docs/diseno-historial-turnos.md) | Búsqueda de turnos atendidos, filtros, permisos por rol y detalle administrativo. |
 | [`docs/diseno-odontograma-portal.md`](docs/diseno-odontograma-portal.md) | Odontograma a una fecha, historial de pieza y cambios por atención en el portal del paciente. |

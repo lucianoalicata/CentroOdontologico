@@ -191,7 +191,7 @@ Now listening on: https://localhost:7068
 
 ### Verificar la API en Scalar
 
-Abrí en el navegador `https://localhost:7068/scalar/v1`. En el primer arranque, EF Core aplica automáticamente todas las migraciones pendientes y carga los datos iniciales (4 usuarios de prueba, 1 odontóloga y 2 pacientes).
+Abrí en el navegador `https://localhost:7068/scalar/v1`. En el primer arranque, EF Core aplica automáticamente todas las migraciones pendientes y carga los catálogos (nomenclador, condiciones dentales y obras sociales), los usuarios de prueba y, en desarrollo, los datos de demostración (ver la [sección 8](#8-usuarios-de-prueba-y-pantallas-disponibles)).
 
 Para probar endpoints protegidos en Scalar:
 1. Ejecutá `POST /api/auth/login` con `"email": "secretaria@clinica.test"` y `"password": "Dev12345!"`.
@@ -222,12 +222,14 @@ Todos usan la contraseña `Dev12345!`:
 
 | Rol | Correo electrónico | Ruta inicial | Qué podés probar hoy |
 | :--- | :--- | :--- | :--- |
-| Secretaría | `secretaria@clinica.test` | `/recepcion/agenda` | **Agenda del día**, **Turnos atendidos** (búsqueda y bandeja sin facturar), **Pacientes** (con la cuenta, cobertura y presupuestos de cada paciente), **Presentaciones** y **Horarios** |
-| Odontólogo | `odontologo@clinica.test` | `/odontologo` | **Mi agenda**, **Turnos atendidos**, **Pacientes** (con accesos a historia clínica y odontograma) y **Horarios** |
-| Administrador | `admin@clinica.test` | `/administrador` | **Administración** (accesos y envío de recordatorios), **Prestaciones**, **Obras sociales**, **Presentaciones** y **Pacientes** |
-| Paciente | `paciente@clinica.test` | `/paciente` | **Portal del paciente**: inicio, mis turnos, reservar turno, mi salud bucal (atenciones y odontograma) y cuenta y cobertura |
+| Secretaría | `secretaria@clinica.test` | `/secretaria` | **Inicio** (panel del día), **Agenda del día** (llegadas y reprogramaciones), **Turnos atendidos** (búsqueda y bandeja sin facturar), **Pacientes** (ficha unificada), **Caja y saldos**, **Presentaciones** y **Horarios** |
+| Odontólogo | `odontologo@clinica.test` | `/odontologo/inicio` | **Inicio** (agenda, pacientes recientes y alertas médicas), **Mi agenda**, **Turnos atendidos**, **Pacientes** (ficha con historia clínica y odontograma) y **Horarios** |
+| Administrador | `admin@clinica.test` | `/administrador` | **Administración** (datos de la clínica y recordatorios), **Indicadores**, **Personal**, **Recepción**, **Prestaciones**, **Obras sociales**, **Presentaciones**, **Caja y saldos** y **Pacientes** |
+| Paciente | `paciente@clinica.test` | `/paciente` | **Portal del paciente**: inicio, mis turnos, reservar turno, mi salud bucal (atenciones, odontograma a una fecha y copia de la historia clínica), cuenta y cobertura y mis datos |
 
 Un paciente también puede crear su propia cuenta desde **Creá tu cuenta** en la pantalla de inicio de sesión (`/registro`). Si ya tiene ficha en la clínica, se vincula con el mismo DNI y fecha de nacimiento. Para reservar turnos en línea, el odontólogo tiene que tener horarios cargados en **Horarios**; en desarrollo se carga una semana típica (lunes a viernes de 9 a 13, y martes y jueves de 16 a 20) a cada odontólogo que no tenga horarios.
+
+**Datos de demostración.** Sobre una base nueva (sin turnos), en desarrollo se cargan seis pacientes (dos con obra social), turnos atendidos en las últimas semanas con su atención y prestaciones, odontogramas inicial y evolutivo, cargos particulares y con cobertura, un plan en cuotas con una cuota vencida, pagos (uno de hoy), un presupuesto, un ausente, una cancelación y la agenda de hoy (con un paciente en sala de espera) y de mañana. Las fechas son relativas al día de la carga. Para desactivarlos: `dotnet user-secrets set "Seed:DatosDemo" "false"`. Si tu base ya tenía turnos, reiniciala con la [sección 9.4](#94-reiniciar-la-base-de-datos-desde-cero-si-hubo-cambios-en-el-seeder-o-migraciones) para verlos.
 
 ---
 
@@ -283,6 +285,8 @@ dotnet run --project Clinica.Api --launch-profile https
 ### Backend
 * **Autorización:** Los endpoints administrativos/clínicos usan `[Authorize(Policy = Politicas.SoloPersonal)]` (permite `Secretaria`, `Odontologo` y `Administrador`).
 * **Errores:** Lanzá `DomainException` (devuelve `400 Bad Request`) o `NoEncontradoException` (devuelve `404 Not Found`); el middleware `ManejadorExcepciones` los convierte automáticamente a `ProblemDetails`.
+* **Arranque de la base:** `InicializadorBaseDatos` aplica las migraciones y carga los catálogos en todos los entornos; los usuarios de prueba (`DbSeeder`) solo en `Development` e `Integracion`, y los horarios y datos de demostración (`DatosDemoSeeder`) solo en `Development`. En una instalación nueva fuera de desarrollo, el primer administrador se crea con la configuración `AdministradorInicial`.
+* **Límite de intentos:** `POST /api/auth/login` y `/registro` tienen límite por IP (`LimiteIntentos` en `appsettings.json`). Las pruebas de integración lo amplían en `ApiFixture`.
 * **Migraciones:** Si agregás o modificás entidades, generá la migración desde la raíz y avisá al equipo antes de mergear:
   ```bash
   dotnet ef migrations add NombreMigracion --project Clinica.Infraestructura --startup-project Clinica.Api
@@ -304,6 +308,7 @@ El frontend sigue **Clean Architecture + Atomic Design**:
 * **La API pide `Jwt:SecretKey`:** Revisá `dotnet user-secrets list --project Clinica.Api` y repetí la [sección 5](#5-configurar-los-secretos-locales).
 * **`Unable to connect to any of the specified MySQL hosts`:** Verificá que Docker Desktop esté iniciado y que `docker compose ps` muestre MySQL arriba en el puerto 3306.
 * **Login devuelve `401` con `Dev12345!`:** La base se inicializó antes de configurar `Seed:Password`. Ejecutá el reinicio de base de datos de la [sección 9.4](#94-reiniciar-la-base-de-datos-desde-cero-si-hubo-cambios-en-el-seeder-o-migraciones).
+* **El login responde `429 Demasiados intentos`:** Se superó el límite de intentos por IP (10 por minuto). Esperá el tiempo que indica el mensaje o, solo en desarrollo, subí `LimiteIntentos:Login:Permitidos` en user-secrets.
 * **Error de certificado HTTPS o conexión en el frontend:** Confirmá que el backend corra con `--launch-profile https` (puerto `7068`) y volvé a correr `dotnet dev-certs https --trust`.
 * **Conflictos en migraciones (`ClinicaDbContextModelSnapshot.cs`):** No edites el snapshot manualmente ni borres migraciones previas; coordiná con el equipo antes de mergear.
 

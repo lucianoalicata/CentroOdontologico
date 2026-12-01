@@ -11,16 +11,24 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `SoloPersonal` | S, O, A | Pacientes, odontólogos y horarios, catálogo de prestaciones y obras sociales (lectura), afiliaciones |
 | `ConsultaHistoriaClinica` | O, A | Lectura de historia clínica, adjuntos y odontograma |
 | `SoloOdontologo` | O | Registrar entradas, editar alertas, subir adjuntos, cargar, corregir y cerrar el odontograma |
-| `SoloAdministrador` | A | Alta, edición, baja y reactivación de prestaciones y obras sociales; listados completos |
-| `GestionCobros` | S, A | Pagos, cuotas, cargos manuales y anulaciones; presentaciones a obras sociales |
+| `SoloAdministrador` | A | Prestaciones y obras sociales (alta, edición, baja y reactivación), personal, datos de la clínica, indicadores del mes y recordatorios |
+| `GestionCobros` | S, A | Pagos, cuotas, cargos manuales y anulaciones; presentaciones a obras sociales; caja, saldos y panel de recepción |
 | `SoloPaciente` | P | Portal del paciente (`/api/portal`), siempre sobre su propio perfil |
 | Autenticado | S, O, A, P | Turnos: la regla por rol y pertenencia está en cada caso de uso |
+
+## Límite de intentos
+
+El inicio de sesión y el registro no exigen sesión, por eso se limitan por dirección IP en ventanas fijas
+(`LimiteIntentos` en la configuración): 10 intentos de login por minuto y 5 registros cada 15 minutos.
+Al superarlos, la API responde **429** con `Retry-After` y un `ProblemDetails` en español. Lo verifica
+`LimiteIntentosTests`. Si la API se publica detrás de un proxy inverso, hay que configurar los encabezados
+reenviados para que la IP sea la del cliente.
 
 ## Endpoints
 
 | Endpoint | S | O | A | P |
 |---|---|---|---|---|
-| `POST /api/auth/login`, `POST /api/auth/registro` | Anónimo | Anónimo | Anónimo | Anónimo |
+| `POST /api/auth/login`, `POST /api/auth/registro` (con límite de intentos por IP) | Anónimo | Anónimo | Anónimo | Anónimo |
 | `GET /api/auth/me` | Sí | Sí | Sí | Sí |
 | `GET, POST /api/pacientes` (con `?inactivos=true`, los dados de baja) | Sí | Sí | Sí | No |
 | `GET, PUT, DELETE /api/pacientes/{id}`, `PATCH .../reactivar` | Sí | Sí | Sí | No |
