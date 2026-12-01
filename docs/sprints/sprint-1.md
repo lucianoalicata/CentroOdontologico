@@ -12,6 +12,7 @@
 6. [Configuración del tablero](#6-configuración-del-tablero)
 7. [Cierre del sprint](#7-cierre-del-sprint)
 8. [Backlog posterior](#8-backlog-posterior)
+9. [Informe de cierre](#9-informe-de-cierre)
 
 ---
 
@@ -238,3 +239,75 @@ Candidatas para el Sprint 2 y siguientes, a ordenar según lo aprendido:
 - Pasarela de pago online.
 - Notificaciones y recordatorios.
 - Reportes y tablero de indicadores.
+
+---
+
+## 9. Informe de cierre
+
+**Fecha del informe:** 30/11/2026. **Rama de integración:** `development`.
+
+### 9.1 Objetivo
+
+El objetivo del sprint (cada módulo funcionando con su API, pantallas y reglas probadas) se cumplió y se
+superó: además de los módulos planificados (S1-01 a S1-44) se integró la atención de punta a punta y se
+incorporaron varias tareas del backlog posterior (sección 8).
+
+### 9.2 Entregado
+
+| Etapa | Contenido |
+|---|---|
+| S1-01 a S1-44 | Backlog planificado: transversal, identidad y pacientes, turnos y agenda, historia clínica y prestaciones, odontograma. |
+| S1-45 a S1-47 | Conexión de pantallas, atención integrada (turno, historia clínica y odontograma) y robustez: pruebas de integración, matriz de autorización y CI. |
+| S1-48 a S1-50 | Obras sociales con los tres circuitos relevados, afiliaciones, presupuestos, cargos, cuotas, pagos, cuenta corriente y presentaciones mensuales. |
+| S1-51 | Correcciones del odontograma (superficies, cierre del inicial, evolutivo) y del padrón de pacientes. |
+| S1-52 a S1-54 | Registro y portal del paciente, reserva en línea, consulta clínica con atenciones anteriores y correcciones auditables. |
+| S1-55 | Flujos cortados y consistencia de la interfaz (horarios, ver atención, confirmaciones y estados de carga). |
+| S1-56 | Historial de turnos atendidos con filtros y bandeja sin facturar. |
+| S1-57 | Odontogramas pasados y cambios por atención en el portal. |
+| S1-58 | Ficha unificada del paciente, paneles de inicio por rol y "Mis datos". |
+| S1-59 | Llegada y reprogramación de turnos, caja, saldos y documentos imprimibles. |
+| S1-60 | Gestión del personal, datos de la clínica e indicadores del mes. |
+| S1-61 | Entrega: datos de demostración, catálogos y administrador inicial fuera de desarrollo, límite de intentos y documentación. |
+
+Del backlog posterior quedaron incorporados: atención integrada, cuenta web del paciente, gestión de
+personal, portal del paciente, reprogramación, presupuestos y cuenta corriente, cargos y pagos, obras
+sociales con sus circuitos, planilla para el Círculo y seguimiento mensual, recordatorios (con envío
+simulado) e indicadores.
+
+### 9.3 Calidad
+
+Medido al cierre sobre la rama de entrega:
+
+| Verificación | Resultado |
+|---|---|
+| Compilación del backend (Release) | Sin advertencias ni errores |
+| Pruebas unitarias (`Clinica.Tests`) | 766 correctas |
+| Pruebas de integración (`Clinica.Tests.Integracion`, MySQL en Testcontainers) | 566 correctas, incluida la matriz de autorización completa |
+| Migraciones | Sin cambios de modelo pendientes |
+| Frontend | `tsc` y `lint` sin errores, 99 pruebas de Vitest correctas y `build` correcto |
+
+### 9.4 Pendiente
+
+- Pasarela de pago real (el contrato `IPasarelaPago` está listo; hoy responde que no está habilitada).
+- Envío real de recordatorios por email o WhatsApp (contrato `INotificador`; hoy quedan en el registro).
+- Recuperación de contraseña por email, logo de la clínica en los documentos y liquidación a profesionales.
+- Configuración de producción: encabezados reenviados si la API queda detrás de un proxy (para el límite
+  de intentos por IP), quitar la contraseña de MySQL de `appsettings.json` cuando todo el equipo use
+  user-secrets, y activar la protección de las ramas `development` y `master` con los checks de CI.
+- Prueba manual completa en el navegador con los datos de demostración antes de la presentación.
+
+### 9.5 Aprendizajes técnicos
+
+- Las reglas en el dominio y la pertenencia en la capa de aplicación permitieron agregar portal, paneles
+  y documentos sin duplicar validaciones: las pantallas muestran lo que decide la API.
+- Las consultas de lectura entre módulos (historial, paneles, caja, indicadores) se resolvieron en
+  Infraestructura detrás de puertos, sin romper la regla de referenciar módulos solo por Id.
+- La matriz de autorización verificada por pruebas detectó a tiempo diferencias entre la política del
+  controlador y la regla del caso de uso.
+- Algunas expresiones de LINQ válidas en C# no se traducen a SQL (por ejemplo, `Contains` sobre un arreglo
+  en .NET 10); las pruebas de integración contra MySQL real las detectan antes que el uso manual.
+
+### 9.6 Retrospectiva del equipo
+
+A completar en la reunión de cierre: qué funcionó, qué no y qué se ajusta para el sprint siguiente.
+
