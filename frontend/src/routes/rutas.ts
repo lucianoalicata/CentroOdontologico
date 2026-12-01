@@ -21,6 +21,7 @@ export const RUTAS = {
   prestaciones: '/prestaciones',
   obrasSociales: '/obras-sociales',
   presentaciones: '/presentaciones',
+  caja: '/caja',
   fichaPaciente: '/pacientes/:pacienteId',
   cuentaPaciente: '/pacientes/:pacienteId/cuenta',
   historiaClinica: '/pacientes/:pacienteId/historia-clinica',

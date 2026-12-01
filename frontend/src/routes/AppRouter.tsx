@@ -82,6 +82,9 @@ const MisDatosPage = lazy(() =>
 const HistorialTurnosPage = lazy(() =>
   import('../features/turnos/HistorialTurnosPage').then((m) => ({ default: m.HistorialTurnosPage })),
 )
+const CajaPage = lazy(() =>
+  import('../features/caja/CajaPage').then((m) => ({ default: m.CajaPage })),
+)
 const InicioRecepcionPage = lazy(() =>
   import('../features/inicio/InicioRecepcionPage').then((m) => ({ default: m.InicioRecepcionPage })),
 )
@@ -173,6 +176,7 @@ export function AppRouter() {
           <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
             <Route path={RUTAS.secretaria} element={<InicioRecepcionPage />} />
             <Route path={RUTAS.presentaciones} element={<PresentacionesPage />} />
+            <Route path={RUTAS.caja} element={<CajaPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
