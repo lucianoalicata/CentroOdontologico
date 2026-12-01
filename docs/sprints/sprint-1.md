@@ -302,8 +302,8 @@ Medido al cierre sobre la rama de entrega:
   y documentos sin duplicar validaciones: las pantallas muestran lo que decide la API.
 - Las consultas de lectura entre módulos (historial, paneles, caja, indicadores) se resolvieron en
   Infraestructura detrás de puertos, sin romper la regla de referenciar módulos solo por Id.
-- La matriz de autorización verificada por pruebas detectó a tiempo diferencias entre la política del
-  controlador y la regla del caso de uso.
+- La matriz de autorización verificada por pruebas obliga a declarar, en cada endpoint nuevo, qué rol
+  lo puede usar, y distingue la política del controlador de la regla de pertenencia del caso de uso.
 - Algunas expresiones de LINQ válidas en C# no se traducen a SQL (por ejemplo, `Contains` sobre un arreglo
   en .NET 10); las pruebas de integración contra MySQL real las detectan antes que el uso manual.
 
