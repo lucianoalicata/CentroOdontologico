@@ -5,8 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinica.Infraestructura.HistoriaClinica.Datos;
 
 /// <summary>
-/// Nomenclador de ejemplo SOLO para desarrollo. Los códigos y precios son ilustrativos.
-/// Es idempotente: si ya hay prestaciones (incluidas las dadas de baja), no hace nada.
+/// Nomenclador inicial (se carga en todos los entornos). Los códigos y precios son una base que el
+/// administrador ajusta desde Prestaciones. Es idempotente: si ya hay prestaciones (incluidas las
+/// dadas de baja), no hace nada, así nunca pisa lo que la clínica modificó.
 /// </summary>
 public static class NomencladorSeeder
 {

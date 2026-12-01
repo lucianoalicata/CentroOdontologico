@@ -99,6 +99,10 @@ public sealed class SigoApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:SecretKey", "clave-solo-para-pruebas-de-integracion-0123456789");
         builder.UseSetting("Seed:Password", ApiFixture.Password);
         builder.UseSetting("Almacenamiento:RutaBase", _rutaAdjuntos);
+        // Las pruebas inician sesión y registran pacientes muchas veces desde la misma "IP":
+        // se amplía el límite; LimiteIntentosTests lo prueba con una instancia de límite bajo.
+        builder.UseSetting("LimiteIntentos:Login:Permitidos", "10000");
+        builder.UseSetting("LimiteIntentos:Registro:Permitidos", "10000");
     }
 }
 

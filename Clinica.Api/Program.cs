@@ -27,7 +27,6 @@ using Clinica.Dominio.Turnos;
 using Clinica.Infraestructura.Comun;
 using Clinica.Infraestructura.HistoriaClinica.Almacenamiento;
 using Clinica.Infraestructura.HistoriaClinica.Consultas;
-using Clinica.Infraestructura.HistoriaClinica.Datos;
 using Clinica.Infraestructura.HistoriaClinica.Repositorios;
 using Clinica.Infraestructura.Identidad.Consultas;
 using Clinica.Aplicacion.Configuracion;
@@ -37,11 +36,9 @@ using Clinica.Infraestructura.Identidad.Repositorios;
 using Clinica.Infraestructura.Identidad.Seguridad;
 using Clinica.Infraestructura.Notificaciones;
 using Clinica.Infraestructura.ObrasSociales.Consultas;
-using Clinica.Infraestructura.ObrasSociales.Datos;
 using Clinica.Infraestructura.ObrasSociales.Repositorios;
 using Clinica.Infraestructura.ObrasSociales.Servicios;
 using Clinica.Infraestructura.Odontograma.Consultas;
-using Clinica.Infraestructura.Odontograma.Datos;
 using Clinica.Infraestructura.Odontograma.Repositorios;
 using Clinica.Infraestructura.Pagos.Consultas;
 using Clinica.Infraestructura.Pagos.Repositorios;
@@ -80,6 +77,7 @@ builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer<BearerSe
 
 // 3. Errores -> respuestas HTTP
 builder.Services.AddProblemDetails();
+builder.Services.AddLimiteIntentos(builder.Configuration);
 builder.Services.AddExceptionHandler<ManejadorExcepciones>();
 
 // 4. CORS (orígenes leídos desde la configuración)
@@ -249,31 +247,39 @@ builder.Services.AddOptions<AlmacenamientoSettings>()
 builder.Services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoLocalArchivos>();
 var app = builder.Build();
 
-// 9. Migraciones automáticas + Seeder (desarrollo y pruebas de integración).
-// "Integracion" no carga user-secrets: las pruebas nunca toman la base local del desarrollador.
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosClinica.Integracion))
+// 9. Base de datos.
+// - Todos los entornos: migraciones (BaseDeDatos:MigrarAlIniciar, activo por defecto) y catálogos
+//   (nomenclador, condiciones dentales y obras sociales), que son necesarios para operar.
+// - Desarrollo y pruebas de integración: usuarios de prueba. Solo desarrollo: horarios y datos de
+//   demostración. "Integracion" no carga user-secrets: las pruebas nunca toman la base local.
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ClinicaDbContext>();
-    await db.Database.MigrateAsync();
+    await InicializadorBaseDatos.PrepararAsync(db, app.Configuration.GetValue("BaseDeDatos:MigrarAlIniciar", true));
 
-    var passwordSeed = app.Configuration["Seed:Password"];
-    if (string.IsNullOrWhiteSpace(passwordSeed))
+    // Instalación nueva (cualquier entorno): primer administrador desde la configuración, si se indicó.
+    var adminInicial = app.Configuration.GetSection("AdministradorInicial").Get<AdministradorInicialSeeder.Datos>();
+    if (adminInicial is not null
+        && await AdministradorInicialSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), adminInicial))
+        app.Logger.LogInformation("Se creó el administrador inicial {Email}.", adminInicial.Email);
+
+    if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(EntornosClinica.Integracion))
     {
-        app.Logger.LogWarning("Seed:Password no está configurada: no se cargan usuarios de prueba.");
-    }
-    else
-    {
-        await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), passwordSeed);
+        var passwordSeed = app.Configuration["Seed:Password"];
+        if (string.IsNullOrWhiteSpace(passwordSeed))
+            app.Logger.LogWarning("Seed:Password no está configurada: no se cargan usuarios de prueba.");
+        else
+            await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>(), passwordSeed);
     }
 
-    await NomencladorSeeder.SeedAsync(db);
-    await CondicionesDentalesSeeder.SeedAsync(db);
-    await ObrasSocialesSeeder.SeedAsync(db);
-
-    // Solo en desarrollo: las pruebas de integración cargan sus propios horarios.
+    // Solo en desarrollo: horarios típicos y datos de demostración (Seed:DatosDemo, activo por defecto).
+    // Las pruebas de integración cargan sus propios datos.
     if (app.Environment.IsDevelopment())
+    {
         await HorariosSeeder.SeedAsync(db);
+        if (app.Configuration.GetValue("Seed:DatosDemo", true))
+            await DatosDemoSeeder.SeedAsync(db);
+    }
 }
 
 // 10. Pipeline HTTP y Middlewares
@@ -289,6 +295,9 @@ app.UseHttpsRedirection();
 
 // CORS antes de Authentication y Authorization
 app.UseCors("Frontend");
+
+// Límite de intentos en login y registro (por IP)
+app.UseRateLimiter();
 
 // El orden importa: primero "quién sos", después "qué podés hacer"
 app.UseAuthentication();

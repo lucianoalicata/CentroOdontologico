@@ -5,8 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinica.Infraestructura.ObrasSociales.Datos;
 
 /// <summary>
-/// Obras sociales de ejemplo SOLO para desarrollo, una por cada circuito relevado.
-/// Los porcentajes son ilustrativos. Es idempotente: agrega solo los códigos que falten.
+/// Obras sociales iniciales (se cargan en todos los entornos), una por cada circuito relevado.
+/// Los porcentajes son una base que el administrador ajusta. Es idempotente: agrega solo los
+/// códigos que falten y no modifica las existentes.
 /// </summary>
 public static class ObrasSocialesSeeder
 {
