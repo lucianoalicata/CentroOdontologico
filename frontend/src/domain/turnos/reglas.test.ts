@@ -3,6 +3,8 @@ import {
   horarioTexto,
   puedeContinuarAtencion,
   puedeGestionarEnRecepcion,
+  puedeRegistrarLlegada,
+  puedeReprogramar,
   puedeIniciarAtencion,
   puedeVerAtencion,
   valoresInicialesDesdeTurno,
@@ -111,5 +113,36 @@ describe('puedeVerAtencion', () => {
     expect(puedeVerAtencion(base as never)).toBe(true)
     expect(puedeVerAtencion({ ...base, tieneFicha: false } as never)).toBe(false)
     expect(puedeVerAtencion({ ...base, turno: { estado: 'Ausente' } } as never)).toBe(false)
+  })
+})
+
+describe('puedeRegistrarLlegada y puedeReprogramar', () => {
+  const base = {
+    id: 1,
+    tipo: 'Programado' as const,
+    estado: 'Pendiente' as const,
+    odontologoId: 1,
+    pacienteId: 10,
+    fecha: '2026-11-30',
+    horaInicio: '09:00',
+    horaFin: '09:30',
+    ordenEntreTurno: null,
+    pacienteWalkInNombre: null,
+    pacienteWalkInTelefono: null,
+    pacienteWalkInDni: null,
+    motivo: null,
+    motivoCancelacion: null,
+  }
+
+  it('puedeRegistrarLlegada_CuandoEsPendienteDeHoySinLlegada_EntoncesDevuelveTrue', () => {
+    expect(puedeRegistrarLlegada(base, '2026-11-30')).toBe(true)
+    expect(puedeRegistrarLlegada({ ...base, horaLlegada: '08:55' }, '2026-11-30')).toBe(false)
+    expect(puedeRegistrarLlegada(base, '2026-12-01')).toBe(false)
+  })
+
+  it('puedeReprogramar_CuandoEsEntreTurnoONoEstaPendiente_EntoncesDevuelveFalse', () => {
+    expect(puedeReprogramar(base)).toBe(true)
+    expect(puedeReprogramar({ ...base, tipo: 'EntreTurno' })).toBe(false)
+    expect(puedeReprogramar({ ...base, estado: 'Cancelado' })).toBe(false)
   })
 })

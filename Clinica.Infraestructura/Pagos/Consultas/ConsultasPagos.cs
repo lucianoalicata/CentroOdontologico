@@ -108,3 +108,47 @@ public class ConsultaPresentaciones : IConsultaPresentaciones
     public Task<bool> CargoFuePresentadoAsync(int cargoId, CancellationToken ct = default) =>
         _context.ItemsPresentacion.AnyAsync(i => i.CargoId == cargoId, ct);
 }
+
+/// <summary>Caja del día y contactos de pacientes con saldo (cruza Pagos e Identidad).</summary>
+public class ConsultaCaja : IConsultaCaja
+{
+    private readonly ClinicaDbContext _context;
+
+    public ConsultaCaja(ClinicaDbContext context) => _context = context;
+
+    public async Task<IReadOnlyList<MovimientoCajaDto>> ListarPagosAsync(
+        DateTime desdeUtc, DateTime hastaUtc, CancellationToken ct = default) =>
+        await (
+            from pago in _context.Pagos.AsNoTracking()
+            where pago.Fecha >= desdeUtc && pago.Fecha < hastaUtc
+            join cargo in _context.Cargos.AsNoTracking() on pago.CargoId equals cargo.Id
+            join paciente in _context.Pacientes.IgnoreQueryFilters().AsNoTracking() on cargo.PacienteId equals paciente.Id
+            join usuario in _context.Usuarios.IgnoreQueryFilters().AsNoTracking() on pago.RegistradoPor equals usuario.Id into usuarios
+            from usuario in usuarios.DefaultIfEmpty()
+            orderby pago.Fecha, pago.Id
+            select new MovimientoCajaDto(
+                pago.Id,
+                pago.Fecha,
+                pago.Medio,
+                pago.Monto,
+                pago.NumeroCuota,
+                cargo.Id,
+                cargo.Concepto,
+                paciente.Id,
+                paciente.Apellido + ", " + paciente.Nombre,
+                usuario != null ? usuario.Apellido + ", " + usuario.Nombre : "Usuario #" + pago.RegistradoPor)
+        ).ToListAsync(ct);
+
+    public async Task<IReadOnlyDictionary<int, ContactoPacienteDto>> ObtenerContactosAsync(
+        IEnumerable<int> pacienteIds, CancellationToken ct = default)
+    {
+        var ids = pacienteIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return new Dictionary<int, ContactoPacienteDto>();
+
+        return await _context.Pacientes.IgnoreQueryFilters().AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .Select(p => new ContactoPacienteDto(p.Id, p.Apellido + ", " + p.Nombre, p.Dni, p.Telefono))
+            .ToDictionaryAsync(p => p.PacienteId, ct);
+    }
+}

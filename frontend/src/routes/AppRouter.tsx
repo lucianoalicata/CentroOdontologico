@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { LoginPage } from '../features/identidad/LoginPage'
 import { RegistroPacientePage } from '../features/identidad/RegistroPacientePage'
+import { LayoutDocumento } from '../layouts/LayoutDocumento'
 import { LayoutPrincipal } from '../layouts/LayoutPrincipal'
 import { NoEncontradoPage } from '../shared/pages/NoEncontradoPage'
 import { ProhibidoPage } from '../shared/pages/ProhibidoPage'
@@ -81,6 +82,9 @@ const MisDatosPage = lazy(() =>
 const HistorialTurnosPage = lazy(() =>
   import('../features/turnos/HistorialTurnosPage').then((m) => ({ default: m.HistorialTurnosPage })),
 )
+const CajaPage = lazy(() =>
+  import('../features/caja/CajaPage').then((m) => ({ default: m.CajaPage })),
+)
 const InicioRecepcionPage = lazy(() =>
   import('../features/inicio/InicioRecepcionPage').then((m) => ({ default: m.InicioRecepcionPage })),
 )
@@ -90,6 +94,15 @@ const InicioOdontologoPage = lazy(() =>
 const AtencionPage = lazy(() =>
   import('../features/atencion/AtencionPage').then((m) => ({ default: m.AtencionPage })),
 )
+
+const documento = (nombre: keyof typeof import('../features/documentos/DocumentosPages')) =>
+  lazy(() =>
+    import('../features/documentos/DocumentosPages').then((m) => ({ default: m[nombre] })),
+  )
+const ComprobantePagoPage = documento('ComprobantePagoPage')
+const PresupuestoImprimiblePage = documento('PresupuestoImprimiblePage')
+const HistoriaClinicaImprimiblePage = documento('HistoriaClinicaImprimiblePage')
+const MiHistoriaClinicaImprimiblePage = documento('MiHistoriaClinicaImprimiblePage')
 
 /** Redirige al usuario a su pantalla inicial según su sesión. */
 function RedirigirSegunSesion() {
@@ -110,6 +123,28 @@ export function AppRouter() {
       {/* Zona autenticada: exige sesión y muestra el layout principal.
           Cada módulo agrega sus rutas dentro del bloque del rol que corresponda. */}
       <Route element={<RutaProtegida />}>
+        {/* Documentos imprimibles: sin el layout, para que la hoja salga limpia. */}
+        <Route element={<LayoutDocumento />}>
+          <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
+            <Route path={RUTAS.imprimirComprobante} element={<ComprobantePagoPage />} />
+          </Route>
+          <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>
+            <Route path={RUTAS.imprimirPresupuesto} element={<PresupuestoImprimiblePage />} />
+          </Route>
+          <Route element={<RutaProtegida roles={['Odontologo', 'Administrador']} />}>
+            <Route
+              path={RUTAS.imprimirHistoriaClinica}
+              element={<HistoriaClinicaImprimiblePage />}
+            />
+          </Route>
+          <Route element={<RutaProtegida roles={['Paciente']} />}>
+            <Route
+              path={RUTAS.imprimirMiHistoriaClinica}
+              element={<MiHistoriaClinicaImprimiblePage />}
+            />
+          </Route>
+        </Route>
+
         <Route element={<LayoutPrincipal />}>
           <Route path={RUTAS.prohibido} element={<ProhibidoPage />} />
 
@@ -141,6 +176,7 @@ export function AppRouter() {
           <Route element={<RutaProtegida roles={['Secretaria', 'Administrador']} />}>
             <Route path={RUTAS.secretaria} element={<InicioRecepcionPage />} />
             <Route path={RUTAS.presentaciones} element={<PresentacionesPage />} />
+            <Route path={RUTAS.caja} element={<CajaPage />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['Secretaria', 'Odontologo', 'Administrador']} />}>

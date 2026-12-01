@@ -1,5 +1,10 @@
 import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
-import { horarioTexto, puedeGestionarEnRecepcion } from '../../../domain/turnos/reglas'
+import {
+  horarioTexto,
+  puedeGestionarEnRecepcion,
+  puedeRegistrarLlegada,
+  puedeReprogramar,
+} from '../../../domain/turnos/reglas'
 import type { TurnoAgendaItemDto } from '../../../domain/turnos/types'
 import { EstadoTurnoBadge } from '../../atoms/EstadoTurnoBadge/EstadoTurnoBadge'
 
@@ -8,6 +13,10 @@ export interface FilaTurnoRecepcionProps {
   ocupado?: boolean
   onSolicitarCancelar: (item: TurnoAgendaItemDto) => void
   onMarcarAusente: (turnoId: number) => void
+  onRegistrarLlegada: (turnoId: number) => void
+  onSolicitarReprogramar: (item: TurnoAgendaItemDto) => void
+  /** Día de hoy (YYYY-MM-DD): la llegada solo se registra en turnos del día. */
+  hoyIso: string
 }
 
 export function FilaTurnoRecepcion({
@@ -15,6 +24,9 @@ export function FilaTurnoRecepcion({
   ocupado = false,
   onSolicitarCancelar,
   onMarcarAusente,
+  onRegistrarLlegada,
+  onSolicitarReprogramar,
+  hoyIso,
 }: FilaTurnoRecepcionProps) {
   const { turno, nombrePaciente, tieneFicha } = item
   const esEntreTurno = turno.tipo === 'EntreTurno'
@@ -38,6 +50,17 @@ export function FilaTurnoRecepcion({
             )}
 
             <EstadoTurnoBadge estado={turno.estado} />
+
+            {turno.horaLlegada && turno.estado === 'Pendiente' && (
+              <Badge color="teal" variant="filled">
+                En sala desde las {turno.horaLlegada}
+              </Badge>
+            )}
+            {turno.turnoOriginalId && (
+              <Badge color="grape" variant="light">
+                Reprogramado
+              </Badge>
+            )}
           </Group>
 
           {(turno.motivo || turno.pacienteWalkInTelefono || turno.motivoCancelacion) && (
@@ -63,6 +86,26 @@ export function FilaTurnoRecepcion({
 
         {puedeGestionar && (
           <Group gap="xs" wrap="wrap">
+            {puedeRegistrarLlegada(turno, hoyIso) && (
+              <Button
+                size="xs"
+                color="teal"
+                loading={ocupado}
+                onClick={() => onRegistrarLlegada(turno.id)}
+              >
+                Llegó
+              </Button>
+            )}
+            {puedeReprogramar(turno) && (
+              <Button
+                size="xs"
+                variant="light"
+                disabled={ocupado}
+                onClick={() => onSolicitarReprogramar(item)}
+              >
+                Reprogramar
+              </Button>
+            )}
             <Button
               size="xs"
               variant="light"
@@ -87,4 +130,4 @@ export function FilaTurnoRecepcion({
       </Group>
     </Paper>
   )
-}   
+}

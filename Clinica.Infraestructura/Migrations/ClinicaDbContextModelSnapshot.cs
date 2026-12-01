@@ -1234,6 +1234,9 @@ namespace Clinica.Infraestructura.Migrations
                     b.Property<TimeOnly?>("HoraInicio")
                         .HasColumnType("time(6)");
 
+                    b.Property<TimeOnly?>("HoraLlegada")
+                        .HasColumnType("time(6)");
+
                     b.Property<string>("Motivo")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -1268,14 +1271,24 @@ namespace Clinica.Infraestructura.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
 
+                    b.Property<int?>("ReprogramadoATurnoId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<int?>("TurnoOriginalId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PacienteId");
+
+                    b.HasIndex("ReprogramadoATurnoId");
+
+                    b.HasIndex("TurnoOriginalId");
 
                     b.HasIndex("OdontologoId", "Fecha", "OrdenEntreTurno")
                         .IsUnique();
@@ -1539,6 +1552,16 @@ namespace Clinica.Infraestructura.Migrations
                     b.HasOne("Clinica.Dominio.Identidad.PacientePerfil", null)
                         .WithMany()
                         .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Dominio.Turnos.Turno", null)
+                        .WithMany()
+                        .HasForeignKey("ReprogramadoATurnoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Dominio.Turnos.Turno", null)
+                        .WithMany()
+                        .HasForeignKey("TurnoOriginalId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

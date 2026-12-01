@@ -41,7 +41,8 @@ public class PanelesService
         var cobros = await _consulta.CobrosAsync(inicioUtc, _reloj.AUtc(hoy.AddDays(1).ToDateTime(TimeOnly.MinValue)), ct);
 
         return new PanelRecepcionDto(
-            hoy, ResumirPorProfesional(turnos), ProximasLlegadas(turnos), pendientes, DiasPendientesFacturar, cobros);
+            hoy, ResumirPorProfesional(turnos), ProximasLlegadas(turnos), pendientes, DiasPendientesFacturar, cobros,
+            EnEspera: turnos.Count(EstaEnEspera));
     }
 
     public async Task<PanelOdontologoDto> ObtenerOdontologoAsync(CancellationToken ct = default)
@@ -88,11 +89,18 @@ public class PanelesService
             .OrderBy(r => r.Odontologo, StringComparer.CurrentCulture)
             .ToList();
 
-    /// <summary>Pacientes que se esperan o están siendo atendidos: en curso primero y después por horario.</summary>
+    /// <summary>Pendiente con la llegada registrada: el paciente está en la sala de espera.</summary>
+    public static bool EstaEnEspera(TurnoPanelDto turno) =>
+        turno.Estado == EstadoTurno.Pendiente && turno.HoraLlegada is not null;
+
+    /// <summary>
+    /// Pacientes en la clínica o que se esperan: primero los que están en atención, después los que
+    /// ya llegaron y por último los pendientes, cada grupo por horario.
+    /// </summary>
     public static IReadOnlyList<TurnoPanelDto> ProximasLlegadas(IEnumerable<TurnoPanelDto> turnos) =>
         turnos
             .Where(t => t.Estado is EstadoTurno.Pendiente or EstadoTurno.EnCurso)
-            .OrderBy(t => t.Estado == EstadoTurno.EnCurso ? 0 : 1)
+            .OrderBy(t => t.Estado == EstadoTurno.EnCurso ? 0 : EstaEnEspera(t) ? 1 : 2)
             .ThenBy(t => t.HoraInicio ?? "99:99")
             .Take(MaximoProximasLlegadas)
             .ToList();

@@ -300,4 +300,70 @@ public class TurnoTests
     {
         Assert.False(Programado().SeSolapaCon(EntreTurnoProvisorio()));
     }
+
+    // ---------- Llegada y reprogramación ----------
+
+    [Fact]
+    public void RegistrarLlegada_CuandoEstaPendiente_EntoncesGuardaLaHoraUnaSolaVez()
+    {
+        var turno = EntreTurnoProvisorio();
+
+        turno.RegistrarLlegada(new TimeOnly(8, 50));
+
+        Assert.True(turno.LlegoElPaciente);
+        Assert.Equal(new TimeOnly(8, 50), turno.HoraLlegada);
+        Assert.Throws<DomainException>(() => turno.RegistrarLlegada(new TimeOnly(9, 0)));
+    }
+
+    [Fact]
+    public void RegistrarLlegada_CuandoNoEstaPendiente_EntoncesLanzaDomainException()
+    {
+        var turno = Programado();
+        turno.Cancelar("Viaje", 99);
+
+        Assert.Throws<DomainException>(() => turno.RegistrarLlegada(new TimeOnly(9, 0)));
+    }
+
+    [Fact]
+    public void MarcarReprogramado_CuandoEstaPendiente_EntoncesQuedaCanceladoYLuegoApuntaAlNuevo()
+    {
+        var original = AsignadorId.ConId(Programado(), 5);
+
+        original.MarcarReprogramado(99);
+        original.AsignarTurnoReprogramado(8);
+
+        Assert.Equal(EstadoTurno.Cancelado, original.Estado);
+        Assert.Equal(Turno.MotivoReprogramacion, original.MotivoCancelacion);
+        Assert.Equal(8, original.ReprogramadoATurnoId);
+        Assert.Throws<DomainException>(() => original.AsignarTurnoReprogramado(9));
+    }
+
+    [Fact]
+    public void MarcarReprogramado_CuandoEsEntreTurno_EntoncesLanzaDomainException()
+    {
+        Assert.Throws<DomainException>(() => AsignadorId.ConId(EntreTurnoProvisorio(), 3).MarcarReprogramado(99));
+    }
+
+    [Fact]
+    public void AsignarTurnoReprogramado_CuandoSoloFueCanceladoOEsElMismo_EntoncesLanzaDomainException()
+    {
+        var cancelado = AsignadorId.ConId(Programado(), 5);
+        cancelado.Cancelar("Viaje", 99);
+        Assert.Throws<DomainException>(() => cancelado.AsignarTurnoReprogramado(8));
+
+        var reprogramado = AsignadorId.ConId(Programado(), 6);
+        reprogramado.MarcarReprogramado(99);
+        Assert.Throws<DomainException>(() => reprogramado.AsignarTurnoReprogramado(6));
+    }
+
+    [Fact]
+    public void VincularTurnoOriginal_CuandoYaTieneOriginal_EntoncesLanzaDomainException()
+    {
+        var nuevo = AsignadorId.ConId(Programado(), 8);
+
+        nuevo.VincularTurnoOriginal(5);
+
+        Assert.Equal(5, nuevo.TurnoOriginalId);
+        Assert.Throws<DomainException>(() => nuevo.VincularTurnoOriginal(6));
+    }
 }

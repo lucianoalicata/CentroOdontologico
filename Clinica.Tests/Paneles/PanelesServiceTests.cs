@@ -46,6 +46,21 @@ public class PanelesServiceTests
     }
 
     [Fact]
+    public async Task ObtenerRecepcion_CuandoAlguienLlego_EntoncesVaAntesQueLosPendientesYSeCuentaEnEspera()
+    {
+        _consulta.Turnos.AddRange([
+            Turno(1, "09:00", EstadoTurno.Pendiente),
+            Turno(2, "10:00", EstadoTurno.Pendiente) with { HoraLlegada = "09:40" },
+            Turno(3, "11:00", EstadoTurno.EnCurso),
+        ]);
+
+        var panel = await Crear(FakeUsuarioActual.Secretaria()).ObtenerRecepcionAsync();
+
+        Assert.Equal([3, 2, 1], panel.ProximasLlegadas.Select(t => t.TurnoId));
+        Assert.Equal(1, panel.EnEspera);
+    }
+
+    [Fact]
     public async Task ObtenerRecepcion_CuandoEsOdontologo_EntoncesLanzaAccesoDenegado()
     {
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>

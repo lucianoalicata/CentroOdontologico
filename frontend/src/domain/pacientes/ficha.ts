@@ -51,6 +51,9 @@ export interface TurnoFichaDto {
   odontologo: string
   motivo: string | null
   esProximo: boolean
+  motivoCancelacion?: string | null
+  turnoOriginalId?: number | null
+  reprogramadoATurnoId?: number | null
 }
 
 /** Separa los turnos en próximos y anteriores, respetando el orden que da la API. */

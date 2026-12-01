@@ -47,7 +47,10 @@ public class ListarTurnosDePacienteUseCase
                 t.OdontologoId,
                 odontologos.GetValueOrDefault(t.OdontologoId)?.Nombre ?? $"Odontólogo #{t.OdontologoId}",
                 t.Motivo,
-                EsProximo: t.EstaActivo && t.Fecha >= hoy))
+                EsProximo: t.EstaActivo && t.Fecha >= hoy,
+                t.MotivoCancelacion,
+                t.TurnoOriginalId,
+                t.ReprogramadoATurnoId))
             .ToList();
 
         return dtos.Where(t => t.EsProximo).OrderBy(t => t.Fecha).ThenBy(t => t.HoraInicio)

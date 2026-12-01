@@ -4,6 +4,7 @@ import type {
   CrearEntreTurnoDto,
   CrearTurnoProgramadoDto,
   FranjaLibreDto,
+  ReprogramarTurnoDto,
   TurnoAgendaItemDto,
   TurnoItemDto,
 } from '../../domain/turnos/types'
@@ -13,10 +14,7 @@ import type {
  * Encapsula todas las llamadas HTTP del módulo de turnos.
  */
 export const turnosRepository = {
-  async obtenerFranjasLibres(
-    odontologoId: number,
-    fecha: string,
-  ): Promise<FranjaLibreDto[]> {
+  async obtenerFranjasLibres(odontologoId: number, fecha: string): Promise<FranjaLibreDto[]> {
     const { data } = await apiClient.get<FranjaLibreDto[]>('/api/turnos/franjas-libres', {
       params: { odontologoId, fecha },
     })
@@ -49,6 +47,17 @@ export const turnosRepository = {
     return data
   },
 
+  async registrarLlegada(turnoId: number): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/llegada`)
+    return data
+  },
+
+  /** Devuelve el turno nuevo; el original queda cancelado como reprogramado. */
+  async reprogramar(turnoId: number, dto: ReprogramarTurnoDto): Promise<TurnoItemDto> {
+    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/reprogramar`, dto)
+    return data
+  },
+
   async marcarAusente(turnoId: number): Promise<TurnoItemDto> {
     const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/ausente`)
     return data
@@ -71,9 +80,12 @@ export const turnosRepository = {
   },
 
   async vincularPaciente(turnoId: number, pacienteId: number): Promise<TurnoItemDto> {
-    const { data } = await apiClient.post<TurnoItemDto>(`/api/turnos/${turnoId}/vincular-paciente`, {
-      pacienteId,
-    })
+    const { data } = await apiClient.post<TurnoItemDto>(
+      `/api/turnos/${turnoId}/vincular-paciente`,
+      {
+        pacienteId,
+      },
+    )
     return data
   },
 }

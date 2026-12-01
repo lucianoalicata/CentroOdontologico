@@ -283,4 +283,34 @@ public class AccionesTurnoServiceTests
 
         Assert.Equal(EstadoTurno.Cancelado, resultado.Estado);
     }
+
+    // ---------- Llegada ----------
+
+    [Fact]
+    public async Task RegistrarLlegada_CuandoEsUnTurnoDeHoy_EntoncesGuardaLaHoraDeLaClinica()
+    {
+        var turno = Programado();
+
+        var resultado = await Crear(FakeUsuarioActual.Secretaria()).RegistrarLlegadaAsync(turno.Id);
+
+        Assert.Equal("10:00", resultado.HoraLlegada);
+        Assert.Equal(1, _uow.Guardados);
+    }
+
+    [Fact]
+    public async Task RegistrarLlegada_CuandoElTurnoEsDeOtroDia_EntoncesLanzaDomainException()
+    {
+        var turno = Programado(Hoy.AddDays(1));
+
+        await Assert.ThrowsAsync<DomainException>(() => Crear(FakeUsuarioActual.Secretaria()).RegistrarLlegadaAsync(turno.Id));
+    }
+
+    [Fact]
+    public async Task RegistrarLlegada_CuandoEsOdontologoDeOtraAgenda_EntoncesLanzaAccesoDenegado()
+    {
+        var turno = Programado();
+
+        await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
+            Crear(FakeUsuarioActual.Odontologo(7)).RegistrarLlegadaAsync(turno.Id));
+    }
 }

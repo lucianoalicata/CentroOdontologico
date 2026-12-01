@@ -1,3 +1,5 @@
+using Clinica.Dominio.Pagos;
+
 namespace Clinica.Aplicacion.Pagos.Puertos;
 
 /// <summary>Una prestación tal como se registró o cotizó (código, título y precio del momento).</summary>
@@ -59,4 +61,29 @@ public interface IConsultaPresentaciones
 public interface IConsultaPacientesPagos
 {
     Task<bool> ExistePacienteActivoAsync(int pacienteId, CancellationToken ct = default);
+}
+
+/// <summary>Pago registrado en la caja, con los datos para identificarlo (sin datos clínicos).</summary>
+public record MovimientoCajaDto(
+    int PagoId,
+    DateTime FechaUtc,
+    MedioPago Medio,
+    decimal Monto,
+    int? NumeroCuota,
+    int CargoId,
+    string Concepto,
+    int PacienteId,
+    string Paciente,
+    string RegistradoPor);
+
+/// <summary>Datos de contacto de un paciente para gestionar su saldo.</summary>
+public record ContactoPacienteDto(int PacienteId, string Paciente, string Dni, string Telefono);
+
+/// <summary>Lecturas de la caja y de los pacientes con saldo (cruzan Pagos e Identidad).</summary>
+public interface IConsultaCaja
+{
+    /// <summary>Pagos registrados en [desde, hasta) en UTC, del más antiguo al más reciente.</summary>
+    Task<IReadOnlyList<MovimientoCajaDto>> ListarPagosAsync(DateTime desdeUtc, DateTime hastaUtc, CancellationToken ct = default);
+
+    Task<IReadOnlyDictionary<int, ContactoPacienteDto>> ObtenerContactosAsync(IEnumerable<int> pacienteIds, CancellationToken ct = default);
 }

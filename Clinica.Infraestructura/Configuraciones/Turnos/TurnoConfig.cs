@@ -25,11 +25,16 @@ public class TurnoConfig : IEntityTypeConfiguration<Turno>
         // Propiedades calculadas del dominio: no se guardan
         builder.Ignore(t => t.TienePacienteVinculado);
         builder.Ignore(t => t.EstaActivo);
+        builder.Ignore(t => t.LlegoElPaciente);
+        builder.Ignore(t => t.Inicio);
 
         // El orden del entre-turno no se repite en el día del odontólogo.
         // MySQL admite varios NULL en un índice único, así que los programados (sin orden) no chocan.
         // Este índice también sirve para buscar la agenda por odontólogo y fecha (prefijo del índice).
         builder.HasIndex(t => new { t.OdontologoId, t.Fecha, t.OrdenEntreTurno }).IsUnique();
+        // Reprogramación: referencias entre turnos del mismo módulo, sin borrado en cascada.
+        builder.HasOne<Turno>().WithMany().HasForeignKey(t => t.TurnoOriginalId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Turno>().WithMany().HasForeignKey(t => t.ReprogramadoATurnoId).OnDelete(DeleteBehavior.Restrict);
 
         // Referencias a otros módulos solo por Id, sin navegación
         builder.HasOne<OdontologoPerfil>()

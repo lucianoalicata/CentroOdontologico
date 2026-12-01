@@ -16,7 +16,7 @@ import { usePresupuestos } from '../../application/pagos/usePresupuestos'
 import { useAuth } from '../../auth/useAuth'
 import type { AtencionPendienteDto, CargoDto } from '../../domain/pagos/types'
 import type { AfiliacionDto } from '../../domain/obrasSociales/types'
-import { RUTAS } from '../../routes/rutas'
+import { RUTAS, rutaImprimirComprobante, rutaImprimirPresupuesto } from '../../routes/rutas'
 import { EstadoVacio } from '../../ui/atoms/EstadoVacio/EstadoVacio'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { ModalConfirmacion } from '../../ui/molecules/ModalConfirmacion/ModalConfirmacion'
@@ -145,6 +145,9 @@ export function CuentaPacienteContenido({
                 onPagar={(c) => setAccion({ tipo: 'pagar', cargo: c })}
                 onFinanciar={(c) => setAccion({ tipo: 'financiar', cargo: c })}
                 onAnular={(c) => setAccion({ tipo: 'anular', cargo: c })}
+                urlComprobante={
+                  puedeCobrar ? (pagoId) => rutaImprimirComprobante(pacienteId, pagoId) : undefined
+                }
               />
               {!puedeCobrar && (
                 <Text size="xs" c="dimmed">
@@ -181,6 +184,7 @@ export function CuentaPacienteContenido({
               onCrear={presupuestos.crear}
               onAceptar={presupuestos.aceptar}
               onRechazar={presupuestos.rechazar}
+              urlImprimir={(id) => rutaImprimirPresupuesto(pacienteId, id)}
             />
           )}
         </Tabs.Panel>

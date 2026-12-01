@@ -36,3 +36,22 @@ body {
     padding: 16px;
   }
 }
+
+/* Documentos imprimibles (comprobantes, presupuestos, copia de historia clínica): en pantalla se
+   ven con su barra de acciones; al imprimir sale solo el documento. */
+@media print {
+  .documento-imprimible,
+  .documento-imprimible * {
+    visibility: visible;
+  }
+  .documento-imprimible {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-imprimir {
+    display: none !important;
+  }
+}

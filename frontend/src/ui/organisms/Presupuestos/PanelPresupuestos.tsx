@@ -15,7 +15,7 @@ import {
   TextInput,
   Textarea,
 } from '@mantine/core'
-import { IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconPlus, IconPrinter, IconTrash } from '@tabler/icons-react'
 import { usePrestacionesActivas } from '../../../application/prestaciones/usePrestacionesActivas'
 import type { AfiliacionDto } from '../../../domain/obrasSociales/types'
 import type { ItemPresupuestoPedidoDto, PresupuestoDto } from '../../../domain/pagos/types'
@@ -36,6 +36,8 @@ interface Props {
     primerVencimiento: string | null,
   ) => Promise<boolean>
   onRechazar: (id: number) => Promise<boolean>
+  /** Dirección del presupuesto imprimible. */
+  urlImprimir?: (presupuestoId: number) => string
 }
 
 const COLOR = { Pendiente: 'blue', Aceptado: 'teal', Rechazado: 'gray' } as const
@@ -48,6 +50,7 @@ export function PanelPresupuestos({
   onCrear,
   onAceptar,
   onRechazar,
+  urlImprimir,
 }: Props) {
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
   const [aceptando, setAceptando] = useState<PresupuestoDto | null>(null)
@@ -84,6 +87,19 @@ export function PanelPresupuestos({
                 <Badge color={p.vencido ? 'orange' : COLOR[p.estado]} variant="light">
                   {p.vencido ? 'Vencido' : p.estado}
                 </Badge>
+                {urlImprimir && (
+                  <Button
+                    component="a"
+                    href={urlImprimir(p.id)}
+                    target="_blank"
+                    rel="noopener"
+                    size="xs"
+                    variant="default"
+                    leftSection={<IconPrinter size={14} />}
+                  >
+                    Imprimir
+                  </Button>
+                )}
                 {p.estado === 'Pendiente' && !p.vencido && (
                   <>
                     <Button size="xs" onClick={() => setAceptando(p)}>

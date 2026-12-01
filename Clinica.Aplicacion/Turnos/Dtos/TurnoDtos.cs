@@ -62,4 +62,15 @@ public record TurnoDto(
     string? PacienteWalkInDni,
     string? Motivo,
     OrigenCreacion Origen,
-    string? MotivoCancelacion);
+    string? MotivoCancelacion,
+    string? HoraLlegada = null,
+    int? TurnoOriginalId = null,
+    int? ReprogramadoATurnoId = null);
+
+/// <summary>Nueva fecha y franja para un turno pendiente; opcionalmente con otro profesional.</summary>
+public record ReprogramarTurnoDto(
+    DateOnly Fecha,
+    string HoraInicio,
+    int? OdontologoId = null,
+    string? Motivo = null,
+    OrigenCreacion? Origen = null);

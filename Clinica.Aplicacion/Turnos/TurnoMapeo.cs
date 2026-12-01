@@ -23,7 +23,10 @@ public static class TurnoMapeo
         t.PacienteWalkInDni,
         t.Motivo,
         t.Origen,
-        t.MotivoCancelacion);
+        t.MotivoCancelacion,
+        t.HoraLlegada.HasValue ? AHoraTexto(t.HoraLlegada.Value) : null,
+        t.TurnoOriginalId,
+        t.ReprogramadoATurnoId);
 
     /// <summary>
     /// Turno con el nombre a mostrar: el de la ficha si está vinculada, o el provisorio

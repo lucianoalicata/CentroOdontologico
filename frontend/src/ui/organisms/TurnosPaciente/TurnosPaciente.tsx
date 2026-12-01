@@ -37,7 +37,19 @@ function TablaTurnos({ turnos }: Props) {
                     {estado.etiqueta}
                   </Badge>
                 </Table.Td>
-                <Table.Td>{t.motivo ?? '—'}</Table.Td>
+                <Table.Td>
+                  {t.motivo ?? '—'}
+                  {t.reprogramadoATurnoId && (
+                    <Text size="xs" c="dimmed">
+                      Reprogramado a otro turno
+                    </Text>
+                  )}
+                  {t.turnoOriginalId && (
+                    <Text size="xs" c="dimmed">
+                      Viene de un turno reprogramado
+                    </Text>
+                  )}
+                </Table.Td>
               </Table.Tr>
             )
           })}

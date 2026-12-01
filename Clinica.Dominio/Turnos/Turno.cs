@@ -42,7 +42,17 @@ public class Turno : Entidad
     public int? CanceladoPor { get; private set; }
     public DateTime? FechaCancelacion { get; private set; }
 
+    /// <summary>Hora (en la clínica) en que la recepción registró la llegada del paciente.</summary>
+    public TimeOnly? HoraLlegada { get; private set; }
+
+    // Reprogramación: el turno original queda cancelado y apunta al nuevo; el nuevo apunta al original.
+    public int? TurnoOriginalId { get; private set; }
+    public int? ReprogramadoATurnoId { get; private set; }
+
+    public const string MotivoReprogramacion = "Reprogramado";
+
     public bool TienePacienteVinculado => PacienteId.HasValue;
+    public bool LlegoElPaciente => HoraLlegada.HasValue;
     public bool EstaActivo => Estado is EstadoTurno.Pendiente or EstadoTurno.EnCurso;
 
     protected Turno() { }
@@ -147,6 +157,58 @@ public class Turno : Entidad
             throw new DomainException("Solo se puede marcar como ausente un turno pendiente.");
 
         Estado = EstadoTurno.Ausente;
+    }
+
+    /// <summary>
+    /// Registra que el paciente está en la clínica. Solo para un turno pendiente con paciente
+    /// (o datos provisorios) y una sola vez: la hora queda como constancia.
+    /// </summary>
+    public void RegistrarLlegada(TimeOnly horaEnClinica)
+    {
+        if (Estado != EstadoTurno.Pendiente)
+            throw new DomainException("Solo se registra la llegada de un turno pendiente.");
+        if (LlegoElPaciente)
+            throw new DomainException("La llegada del paciente ya está registrada.");
+
+        HoraLlegada = horaEnClinica;
+    }
+
+    /// <summary>
+    /// Deja el turno cancelado con el motivo "Reprogramado" para liberar su horario. Después se
+    /// informa el turno nuevo con <see cref="AsignarTurnoReprogramado"/>.
+    /// </summary>
+    public void MarcarReprogramado(int usuarioId)
+    {
+        if (Tipo != TipoTurno.Programado)
+            throw new DomainException("Solo se reprograma un turno programado.");
+        if (Estado != EstadoTurno.Pendiente)
+            throw new DomainException("Solo se puede reprogramar un turno pendiente.");
+
+        Cancelar(MotivoReprogramacion, usuarioId);
+    }
+
+    /// <summary>Referencia al turno que reemplaza a este (solo en un turno reprogramado).</summary>
+    public void AsignarTurnoReprogramado(int nuevoTurnoId)
+    {
+        if (Estado != EstadoTurno.Cancelado || MotivoCancelacion != MotivoReprogramacion)
+            throw new DomainException("El turno no fue reprogramado.");
+        if (ReprogramadoATurnoId.HasValue)
+            throw new DomainException("El turno ya tiene asignado el turno que lo reemplaza.");
+        if (Guard.IdValido(nuevoTurnoId, "Turno nuevo") == Id)
+            throw new DomainException("El turno nuevo debe ser distinto del original.");
+
+        ReprogramadoATurnoId = nuevoTurnoId;
+    }
+
+    /// <summary>Registra de qué turno proviene este (cuando se creó al reprogramar otro).</summary>
+    public void VincularTurnoOriginal(int turnoOriginalId)
+    {
+        if (TurnoOriginalId.HasValue)
+            throw new DomainException("El turno ya está vinculado a un turno original.");
+        if (Guard.IdValido(turnoOriginalId, "Turno original") == Id)
+            throw new DomainException("Un turno no puede ser su propio original.");
+
+        TurnoOriginalId = turnoOriginalId;
     }
 
     /// <summary>

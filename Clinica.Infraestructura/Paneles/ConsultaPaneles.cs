@@ -44,7 +44,8 @@ public class ConsultaPaneles : IConsultaPaneles
                 f.Paciente ?? f.Turno.PacienteWalkInNombre ?? "Paciente sin nombre",
                 f.Turno.OdontologoId,
                 f.Odontologo,
-                f.Turno.Motivo))
+                f.Turno.Motivo,
+                f.Turno.HoraLlegada is { } llegada ? TurnoMapeo.AHoraTexto(llegada) : null))
             .ToList();
     }
 

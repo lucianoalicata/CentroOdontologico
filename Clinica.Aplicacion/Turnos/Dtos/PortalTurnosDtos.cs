@@ -36,4 +36,7 @@ public record TurnoFichaDto(
     int OdontologoId,
     string Odontologo,
     string? Motivo,
-    bool EsProximo);
+    bool EsProximo,
+    string? MotivoCancelacion = null,
+    int? TurnoOriginalId = null,
+    int? ReprogramadoATurnoId = null);
