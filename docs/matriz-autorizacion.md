@@ -27,6 +27,10 @@ Referencias: **S** secretaría, **O** odontólogo, **A** administrador, **P** pa
 | `GET /api/pacientes/{id}/turnos` (sin datos clínicos) | Sí | Sí | Sí | No |
 | `GET /api/paneles/recepcion` | Sí | No | Sí | No |
 | `GET /api/caja`, `GET /api/cuentas/saldos` | Sí | No | Sí | No |
+| `GET /api/paneles/indicadores` | No | No | Sí | No |
+| `GET /api/personal`, `POST .../odontologos`, `.../secretarias`, `.../{id}/baja`, `/reactivar`, `/restablecer-contrasena` | No | No | Sí | No |
+| `GET /api/clinica` | Sí | Sí | Sí | Sí |
+| `PUT /api/clinica` | No | No | Sí | No |
 | `GET /api/paneles/odontologo` (incluye alertas médicas) | No | Solo el propio | No | No |
 | `GET /api/odontologos`, `GET, POST .../{id}/horarios` | Sí | Sí | Sí | No |
 | `GET /api/prestaciones`, `GET /api/prestaciones/{id}` | Sí | Sí | Sí | No |
