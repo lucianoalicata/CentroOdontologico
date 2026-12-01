@@ -70,4 +70,28 @@ public class PanelesTests
         var luego = await odontologo.GetFromJsonAsync<JsonElement>("/api/paneles/odontologo");
         Assert.Contains(luego.GetProperty("pacientesRecientes").EnumerateArray(), p => p.GetProperty("pacienteId").GetInt32() == pacienteId);
     }
+
+    [Fact]
+    public async Task Indicadores_CuandoSeAtiendeYSeCobraEnElMes_EntoncesSumanAlMesActual()
+    {
+        var admin = await _api.ClienteComoAsync(Rol.Administrador);
+        var secretaria = await _api.ClienteComoAsync(Rol.Secretaria);
+        var antes = await admin.GetFromJsonAsync<JsonElement>("/api/paneles/indicadores");
+
+        var alta = await secretaria.PostAsJsonAsync("/api/pacientes", new
+        {
+            nombre = "Indicador", apellido = "Mensual", dni = "46000202", telefono = "3815550401", fechaNacimiento = "1986-04-04",
+        });
+        var pacienteId = (await Json(alta)).GetProperty("id").GetInt32();
+        var cargo = await secretaria.PostAsJsonAsync($"/api/pacientes/{pacienteId}/cargos", new { concepto = "Indicador", importe = 2000 });
+        var cargoId = (await Json(cargo)).GetProperty("id").GetInt32();
+        (await secretaria.PostAsJsonAsync($"/api/cargos/{cargoId}/pagos", new { monto = 500, medio = "Efectivo" })).EnsureSuccessStatusCode();
+
+        var luego = await admin.GetFromJsonAsync<JsonElement>("/api/paneles/indicadores");
+
+        Assert.Equal(antes.GetProperty("facturado").GetProperty("total").GetDecimal() + 2000m,
+            luego.GetProperty("facturado").GetProperty("total").GetDecimal());
+        Assert.Equal(antes.GetProperty("cobrado").GetDecimal() + 500m, luego.GetProperty("cobrado").GetDecimal());
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/paneles/indicadores?anio=2026&mes=13")).StatusCode);
+    }
 }

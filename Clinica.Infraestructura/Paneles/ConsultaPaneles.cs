@@ -109,4 +109,43 @@ public class ConsultaPaneles : IConsultaPaneles
             .Where(h => ids.Contains(h.PacienteId) && h.AlertasMedicas != null)
             .ToDictionaryAsync(h => h.PacienteId, h => h.AlertasMedicas!, ct);
     }
+
+    public async Task<IReadOnlyList<TurnosProfesionalMesDto>> TurnosPorProfesionalAsync(
+        DateOnly desde, DateOnly hasta, CancellationToken ct = default)
+    {
+        var conteos = await _db.Turnos.AsNoTracking()
+            .Where(t => t.Fecha >= desde && t.Fecha <= hasta)
+            .GroupBy(t => t.OdontologoId)
+            .Select(g => new
+            {
+                OdontologoId = g.Key,
+                Atendidos = g.Count(t => t.Estado == EstadoTurno.Finalizado),
+                Ausentes = g.Count(t => t.Estado == EstadoTurno.Ausente),
+                Cancelados = g.Count(t => t.Estado == EstadoTurno.Cancelado),
+            })
+            .ToListAsync(ct);
+
+        var ids = conteos.Select(c => c.OdontologoId).ToList();
+        var nombres = await (
+            from o in _db.Odontologos.IgnoreQueryFilters().AsNoTracking()
+            join u in _db.Usuarios.IgnoreQueryFilters().AsNoTracking() on o.UsuarioId equals u.Id
+            where ids.Contains(o.Id)
+            select new { o.Id, Nombre = u.Apellido + ", " + u.Nombre }
+        ).ToDictionaryAsync(x => x.Id, x => x.Nombre, ct);
+
+        return conteos
+            .Select(c => new TurnosProfesionalMesDto(
+                c.OdontologoId, nombres.GetValueOrDefault(c.OdontologoId) ?? $"Odontólogo #{c.OdontologoId}",
+                c.Atendidos, c.Ausentes, c.Cancelados, 0m))
+            .ToList();
+    }
+
+    public async Task<FacturacionMesDto> FacturadoAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default)
+    {
+        var cargos = _db.Cargos.AsNoTracking().Where(c => !c.Anulado && c.Fecha >= desde && c.Fecha <= hasta);
+        return new FacturacionMesDto(
+            await cargos.SumAsync(c => c.Total, ct),
+            await cargos.SumAsync(c => c.MontoObraSocial, ct),
+            await cargos.SumAsync(c => c.MontoPaciente, ct));
+    }
 }

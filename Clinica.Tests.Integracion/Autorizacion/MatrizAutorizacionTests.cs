@@ -48,6 +48,7 @@ public class MatrizAutorizacionTests
         ("POST", $"/api/personal/{Inexistente}/restablecer-contrasena", SoloAdministrador, new { passwordNueva = "clave2026" }),
         ("GET", "/api/cuentas/saldos", Cobros, null),
         ("GET", "/api/paneles/odontologo", SoloOdontologo, null),
+        ("GET", "/api/paneles/indicadores", SoloAdministrador, null),
         ("POST", "/api/pacientes", Personal, new { }),
         ("PUT", $"/api/pacientes/{Inexistente}", Personal, new { }),
         ("DELETE", $"/api/pacientes/{Inexistente}", Personal, null),
