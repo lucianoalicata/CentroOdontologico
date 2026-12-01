@@ -32,6 +32,16 @@ export function puedeGestionarEnRecepcion(estado: EstadoTurno): boolean {
   return estado === 'Pendiente'
 }
 
+/** La llegada se registra una vez, en un turno pendiente del día. */
+export function puedeRegistrarLlegada(turno: TurnoItemDto, hoyIso: string): boolean {
+  return turno.estado === 'Pendiente' && turno.fecha === hoyIso && !turno.horaLlegada
+}
+
+/** Se reprograma un turno programado pendiente con paciente (la API valida la franja nueva). */
+export function puedeReprogramar(turno: TurnoItemDto): boolean {
+  return turno.tipo === 'Programado' && turno.estado === 'Pendiente' && turno.pacienteId !== null
+}
+
 export function horarioTexto(turno: TurnoItemDto): string {
   if (turno.tipo === 'EntreTurno') {
     return `Entre-turno${turno.ordenEntreTurno ? ` #${turno.ordenEntreTurno}` : ''}`

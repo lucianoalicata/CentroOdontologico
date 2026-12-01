@@ -45,6 +45,19 @@ export interface TurnoItemDto {
   motivo: string | null
   origen?: string | null
   motivoCancelacion: string | null
+  /** Hora (en la clínica) en que la recepción registró la llegada. */
+  horaLlegada?: string | null
+  /** Turno del que proviene, si se creó al reprogramar otro. */
+  turnoOriginalId?: number | null
+  /** Turno que reemplaza a este, si se reprogramó. */
+  reprogramadoATurnoId?: number | null
+}
+
+/** Cuerpo de POST /api/turnos/{id}/reprogramar. */
+export interface ReprogramarTurnoDto {
+  fecha: string
+  horaInicio: string
+  motivo?: string | null
 }
 
 export interface TurnoAgendaItemDto {

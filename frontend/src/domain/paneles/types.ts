@@ -12,6 +12,8 @@ export interface TurnoPanelDto {
   odontologoId: number
   odontologo: string
   motivo: string | null
+  /** Hora en que se registró la llegada del paciente, si ya llegó. */
+  horaLlegada?: string | null
 }
 
 export interface ResumenProfesionalDto {
@@ -38,6 +40,8 @@ export interface PanelRecepcionDto {
   pendientesFacturar: number
   diasPendientesFacturar: number
   cobros: CobrosDelDiaDto
+  /** Pacientes que ya llegaron y esperan ser atendidos. */
+  enEspera: number
 }
 
 export interface PanelOdontologoDto {

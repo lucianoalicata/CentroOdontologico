@@ -1,4 +1,4 @@
-import { Alert, Button, Group, SimpleGrid, Stack, Table, Text } from '@mantine/core'
+import { Alert, Badge, Button, Group, SimpleGrid, Stack, Table, Text } from '@mantine/core'
 import {
   IconCalendarEvent,
   IconCash,
@@ -70,7 +70,7 @@ export function InicioRecepcionPage() {
         <IndicadorPanel
           etiqueta="Por atender"
           valor={totales.activos}
-          detalle="Pendientes y en curso"
+          detalle={`${panel.enEspera} en sala de espera`}
           icono={<IconDoorEnter size={20} />}
           color="blue"
         />
@@ -118,7 +118,13 @@ export function InicioRecepcionPage() {
                       </Text>
                     </Table.Td>
                     <Table.Td ta="right">
-                      <EstadoTurnoBadge estado={t.estado} />
+                      {t.estado === 'Pendiente' && t.horaLlegada ? (
+                        <Badge color="teal" variant="filled">
+                          En sala desde las {t.horaLlegada}
+                        </Badge>
+                      ) : (
+                        <EstadoTurnoBadge estado={t.estado} />
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))}

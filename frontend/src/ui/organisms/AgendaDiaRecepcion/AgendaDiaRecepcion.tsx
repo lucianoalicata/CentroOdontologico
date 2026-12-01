@@ -12,6 +12,9 @@ export interface AgendaDiaRecepcionProps {
   accionandoTurnoId: number | null
   onSolicitarCancelar: (item: TurnoAgendaItemDto) => void
   onMarcarAusente: (turnoId: number) => void
+  onRegistrarLlegada: (turnoId: number) => void
+  onSolicitarReprogramar: (item: TurnoAgendaItemDto) => void
+  hoyIso: string
 }
 
 interface SeccionProps {
@@ -22,6 +25,9 @@ interface SeccionProps {
   accionandoTurnoId: number | null
   onSolicitarCancelar: (item: TurnoAgendaItemDto) => void
   onMarcarAusente: (turnoId: number) => void
+  onRegistrarLlegada: (turnoId: number) => void
+  onSolicitarReprogramar: (item: TurnoAgendaItemDto) => void
+  hoyIso: string
 }
 
 function SeccionTurnos({

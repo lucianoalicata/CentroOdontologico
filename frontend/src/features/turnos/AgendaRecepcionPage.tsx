@@ -7,6 +7,7 @@ import type { TurnoAgendaItemDto } from '../../domain/turnos/types'
 import { CabeceraPagina } from '../../ui/molecules/CabeceraPagina/CabeceraPagina'
 import { AgendaDiaRecepcion } from '../../ui/organisms/AgendaDiaRecepcion/AgendaDiaRecepcion'
 import { ModalCancelarTurno } from '../../ui/organisms/ModalCancelarTurno/ModalCancelarTurno'
+import { ModalReprogramarTurno } from '../../ui/organisms/ModalReprogramarTurno/ModalReprogramarTurno'
 import { TurnoFormModal } from '../../ui/organisms/TurnoFormModal/TurnoFormModal'
 
 function obtenerFechaHoyLocal(): string {
@@ -29,6 +30,7 @@ export function AgendaRecepcionPage() {
   const [incluirCancelados, setIncluirCancelados] = useState(false)
   const [turnoACancelar, setTurnoACancelar] = useState<TurnoAgendaItemDto | null>(null)
   const [altaAbierta, setAltaAbierta] = useState(false)
+  const [turnoAReprogramar, setTurnoAReprogramar] = useState<TurnoAgendaItemDto | null>(null)
 
   const odontologoId = odontologoSeleccionadoId ?? odontologos[0]?.id ?? null
 
@@ -41,6 +43,8 @@ export function AgendaRecepcionPage() {
     recargar,
     cancelarTurno,
     marcarAusente,
+    registrarLlegada,
+    reprogramar,
   } = useAgendaRecepcion({ odontologoId, fecha, incluirCancelados })
 
   async function handleConfirmarCancelacion(turnoId: number, motivo: string) {
@@ -62,7 +66,9 @@ export function AgendaRecepcionPage() {
         <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md" style={{ alignItems: 'end' }}>
           <Select
             label="Odontólogo"
-            placeholder={cargandoOdontologos ? 'Cargando odontólogos...' : 'Sin odontólogos activos'}
+            placeholder={
+              cargandoOdontologos ? 'Cargando odontólogos...' : 'Sin odontólogos activos'
+            }
             data={odontologos.map((od) => ({ value: String(od.id), label: nombreOdontologo(od) }))}
             value={odontologoId ? String(odontologoId) : null}
             onChange={(valor) => setOdontologoSeleccionadoId(valor ? Number(valor) : null)}
@@ -102,6 +108,17 @@ export function AgendaRecepcionPage() {
         accionandoTurnoId={accionandoTurnoId}
         onSolicitarCancelar={(item) => setTurnoACancelar(item)}
         onMarcarAusente={(turnoId) => void marcarAusente(turnoId)}
+        onRegistrarLlegada={(turnoId) => void registrarLlegada(turnoId)}
+        onSolicitarReprogramar={setTurnoAReprogramar}
+        hoyIso={obtenerFechaHoyLocal()}
+      />
+
+      <ModalReprogramarTurno
+        key={turnoAReprogramar?.turno.id ?? 'cerrado-reprogramar'}
+        item={turnoAReprogramar}
+        enviando={turnoAReprogramar ? accionandoTurnoId === turnoAReprogramar.turno.id : false}
+        onCerrar={() => setTurnoAReprogramar(null)}
+        onConfirmar={reprogramar}
       />
 
       <ModalCancelarTurno

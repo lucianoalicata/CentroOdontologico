@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { turnosRepository } from '../../infrastructure/turnos/turnosRepository'
-import { avisarError } from '../../shared/utils/avisos'
+import { avisarError, avisarExito } from '../../shared/utils/avisos'
 import type {
   AgendaDiaDto,
+  ReprogramarTurnoDto,
   TurnoAgendaItemDto,
 } from '../../domain/turnos/types'
 
@@ -32,16 +33,11 @@ export function useAgendaRecepcion({
     setCargando(true)
     setError(null)
     try {
-      const data = await turnosRepository.obtenerAgenda(
-        odontologoId,
-        fecha,
-        incluirCancelados,
-      )
+      const data = await turnosRepository.obtenerAgenda(odontologoId, fecha, incluirCancelados)
       setAgenda(data)
     } catch (err) {
       avisarError(err)
-      const mensaje =
-        err instanceof Error ? err.message : 'No se pudo cargar la agenda del día.'
+      const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la agenda del día.'
       setError(mensaje)
     } finally {
       setCargando(false)
@@ -77,8 +73,7 @@ export function useAgendaRecepcion({
       .catch((err) => {
         if (!activo) return
         avisarError(err)
-        const mensaje =
-          err instanceof Error ? err.message : 'No se pudo cargar la agenda del día.'
+        const mensaje = err instanceof Error ? err.message : 'No se pudo cargar la agenda del día.'
         setError(mensaje)
       })
       .finally(() => {
@@ -139,8 +134,44 @@ export function useAgendaRecepcion({
     [recargar],
   )
 
+  const registrarLlegada = useCallback(
+    async (turnoId: number) => {
+      setAccionandoTurnoId(turnoId)
+      try {
+        await turnosRepository.registrarLlegada(turnoId)
+        await recargar()
+      } catch (err) {
+        avisarError(err)
+      } finally {
+        setAccionandoTurnoId(null)
+      }
+    },
+    [recargar],
+  )
+
+  /** Devuelve true si se reprogramó; el error lo informa la API (franja ocupada, etc.). */
+  const reprogramar = useCallback(
+    async (turnoId: number, dto: ReprogramarTurnoDto): Promise<boolean> => {
+      setAccionandoTurnoId(turnoId)
+      try {
+        await turnosRepository.reprogramar(turnoId, dto)
+        avisarExito('El turno quedó reprogramado.')
+        await recargar()
+        return true
+      } catch (err) {
+        avisarError(err, 'No se pudo reprogramar')
+        return false
+      } finally {
+        setAccionandoTurnoId(null)
+      }
+    },
+    [recargar],
+  )
+
   return {
     agenda,
+    registrarLlegada,
+    reprogramar,
     turnos: agenda?.turnos ?? [],
     turnosProgramados,
     entreTurnos,
