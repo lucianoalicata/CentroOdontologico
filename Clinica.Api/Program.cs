@@ -127,6 +127,9 @@ builder.Services.AddAuthorization(PoliticasDeAutorizacion.Configurar);
 // 7. Inyección de dependencias de Identidad
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IPerfilRepository, PerfilRepository>();
+builder.Services.AddScoped<IPersonalRepository, PersonalRepository>();
+builder.Services.AddScoped<IConsultaPersonal, ConsultaPersonal>();
+builder.Services.AddScoped<PersonalService>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtProvider, JwtProvider>();
 builder.Services.AddScoped<IAuthService, AuthService>();
